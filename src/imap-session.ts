@@ -5,6 +5,7 @@ import {
 } from "./config.js";
 import { formatImapError, redactError } from "./redact.js";
 import { createImapFlowConnection } from "./imapflow-connection.js";
+import { parseImapClientCommand } from "./readonly-guard.js";
 import type { ImapConnection, ImapConnectionFactory } from "./types.js";
 
 async function withTimeout<T>(
@@ -78,7 +79,11 @@ export class ImapSession {
       pass: this.account.appPassword,
       commandPolicy: this.commandPolicy,
       onClientCommand: (line) => {
-        this.commands.push(line);
+        // Record only command names: LOGIN arguments and AUTH continuations contain secrets.
+        const command = parseImapClientCommand(line);
+        if (!command) return;
+        this.commands.push(`${command.uid ? "UID " : ""}${command.verb}`);
+        if (this.commands.length > 200) this.commands.shift();
       },
     });
     await withTimeout(client.connect(), CONNECTION_TIMEOUT_MS, "IMAP connect");

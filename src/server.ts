@@ -4,6 +4,7 @@ import { CalendarService } from "./calendar/service.js";
 import {
   PACKAGE_NAME,
   PACKAGE_VERSION,
+  MAX_TOOL_INPUT_ELEMENTS,
   loadConfig,
   mailAccountFromConfig,
   serviceEnabled,
@@ -43,7 +44,10 @@ export interface FullIcloudApp extends IcloudApp {
 export function createApp(deps: AppDependencies = {}): FullIcloudApp {
   const config = deps.config ?? loadConfig(deps.env ?? process.env);
   const mailSupported = deps.mailSupported ?? true;
-  const server = new McpServer({ name: PACKAGE_NAME, version: PACKAGE_VERSION });
+  const server = new McpServer(
+    { name: PACKAGE_NAME, version: PACKAGE_VERSION },
+    { maxToolInputElements: MAX_TOOL_INPUT_ELEMENTS },
+  );
   const app: FullIcloudApp = { server, config };
 
   if (mailSupported && serviceEnabled(config, "mail")) {

@@ -22,6 +22,11 @@ export interface UserPermissionFlags {
 
 export function permissionsFromFlags(flags: UserPermissionFlags = {}): WritePermissions {
   const base = defaultWritePermissions();
+  // Hosted accounts opt in to writes, independently of the local stdio defaults.
+  base.allowSend = false;
+  base.allowMailWrite = false;
+  base.allowCalendarWrite = false;
+  base.allowContactsWrite = false;
   return applyReadOnly({
     readOnly: flags.readOnly ?? base.readOnly,
     allowSend: flags.allowSend ?? base.allowSend,

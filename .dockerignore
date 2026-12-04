@@ -1,0 +1,15 @@
+.git
+node_modules
+dist
+coverage
+data
+.env
+.env.*
+!.env.example
+*.log
+*.db
+*.sqlite
+*.tmp
+**/users.json
+.wrangler
+.vercel

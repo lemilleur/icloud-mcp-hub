@@ -5,6 +5,7 @@ import {
   type IcloudConfig,
 } from "../config.js";
 import { DavClient } from "../dav/client.js";
+import { assertDavResourceUrl, assertIcloudDavUrl } from "../dav/http.js";
 import { calendarDataOf, resourceTypesOf } from "../dav/xml.js";
 import { clampLimit } from "../mail-service.js";
 import { buildVcard, mergeVcard, parseVcard, type ParsedContact } from "./vcard.js";
@@ -76,6 +77,11 @@ export class ContactsService {
     return books[0]!;
   }
 
+  private async assertContactResource(href: string): Promise<void> {
+    assertIcloudDavUrl(href);
+    assertDavResourceUrl(href, (await this.listAddressBooks()).map((book) => book.href));
+  }
+
   async listContacts(input: {
     query?: string;
     limit?: number;
@@ -114,6 +120,7 @@ export class ContactsService {
 
   async getContact(input: { href?: string; uid?: string }): Promise<ParsedContact> {
     if (input.href) {
+      await this.assertContactResource(input.href);
       const got = await this.dav.get(input.href);
       return parseVcard(got.text, input.href, got.etag ?? undefined);
     }
@@ -154,6 +161,7 @@ export class ContactsService {
     members?: string[];
   }): Promise<{ href: string }> {
     assertAllowed(this.config.permissions, "allowContactsWrite", "update a contact");
+    await this.assertContactResource(input.href);
     const got = await this.dav.get(input.href);
     const merged = mergeVcard(got.text, input);
     await this.dav.put(input.href, merged, "text/vcard; charset=utf-8", got.etag ?? "*");
@@ -162,6 +170,7 @@ export class ContactsService {
 
   async deleteContact(href: string): Promise<{ href: string; deleted: true }> {
     assertAllowed(this.config.permissions, "allowDelete", "delete a contact");
+    await this.assertContactResource(href);
     await this.dav.delete(href);
     return { href, deleted: true };
   }

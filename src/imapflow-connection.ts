@@ -110,7 +110,11 @@ export function createImapFlowConnection(options: {
       }
     },
     list: (listOptions) => client.list(listOptions),
-    status: (path, query) => client.status(path, query),
+    status: async (path, query) => {
+      const status = await client.status(path, query);
+      if (!status) throw new Error("IMAP STATUS failed.");
+      return status;
+    },
     getMailboxLock: async (path, lockOptions) => {
       const lock = await client.getMailboxLock(path, {
         readOnly: lockOptions.readOnly,
@@ -124,7 +128,7 @@ export function createImapFlowConnection(options: {
     mailboxCreate: async (path) => {
       await client.mailboxCreate(path);
     },
-    search: (query, searchOptions) => client.search(query, searchOptions),
+    search: async (query, searchOptions) => (await client.search(query, searchOptions)) || false,
     fetch: (range, query, fetchOptions) =>
       client.fetch(range, query, fetchOptions),
     fetchOne: (range, query, fetchOptions) =>

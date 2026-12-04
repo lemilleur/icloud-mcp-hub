@@ -99,7 +99,7 @@ export function buildVcard(input: {
   const lines = [
     "BEGIN:VCARD",
     "VERSION:3.0",
-    `UID:${uid}`,
+    `UID:${escapeVcard(uid)}`,
     `FN:${escapeVcard(input.fn)}`,
     `N:${escapeVcard(input.fn)};;;;`,
   ];
@@ -113,12 +113,12 @@ export function buildVcard(input: {
     lines.push(`ORG:${escapeVcard(input.org)}`);
   }
   if (input.note) {
-    lines.push(`NOTE:${escapeVcard(input.note.replace(/\n/gu, "\\n"))}`);
+    lines.push(`NOTE:${escapeVcard(input.note)}`);
   }
   if (input.kind === "group") {
     lines.push("X-ADDRESSBOOKSERVER-KIND:group");
     for (const member of input.members ?? []) {
-      lines.push(`X-ADDRESSBOOKSERVER-MEMBER:urn:uuid:${member}`);
+      lines.push(`X-ADDRESSBOOKSERVER-MEMBER:urn:uuid:${escapeVcard(member)}`);
     }
   }
   lines.push("END:VCARD");
@@ -126,7 +126,7 @@ export function buildVcard(input: {
 }
 
 function escapeVcard(value: string): string {
-  return value.replace(/\\/gu, "\\\\").replace(/,/gu, "\\,").replace(/;/gu, "\\;");
+  return value.replace(/\\/gu, "\\\\").replace(/\r\n?|\n/gu, "\\n").replace(/,/gu, "\\,").replace(/;/gu, "\\;");
 }
 
 export function mergeVcard(

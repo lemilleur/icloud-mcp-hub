@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.2.0] - 2026-12-04
+
+### Security
+
+- Bind MCP sessions to their owner and stored configuration; invalidate stale sessions after credential, token or permission changes.
+- Validate Apple DAV destinations and redirects before authentication; limit resource operations to accessible collections.
+- Fix sensitive log field redaction; bound HTTP input, tool validation, DAV responses, mail downloads and session/limiter memory.
+- Require explicit write permissions for new hosted users; accept CLI app passwords through stdin.
+- Serialize file-store writes across processes and run containers without root privileges.
+- Update direct and transitive dependencies and adapt to current library APIs.
+
+### Project
+
+- Rename this fork to `icloud-mcp-hub`, maintained by WebCreww; preserve Michal Sevcik's original MIT attribution and history.
+- Add English/Russian setup, security, contribution and EasyPanel documentation.
+- Require Node.js 22.13+ and use Node.js 24 for Docker; make the build cross-platform.
+
+### Upgrade notes
+
+- Compose now uses service `hub`, a persistent named volume and localhost-only port publishing. Migrate existing bind-mounted data explicitly.
+- Existing users keep their stored permissions. Review them before enabling remote access.
+- The dashboard, signup and PostgreSQL integration remain planned.
+
 ## [0.1.0] - 2026-10-01
 
 ### Added

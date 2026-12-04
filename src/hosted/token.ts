@@ -38,7 +38,7 @@ export function timingSafeEqualHex(left: string, right: string): boolean {
   return diff === 0;
 }
 
-const BEARER = /^Bearer\s+(\S+)/iu;
+const BEARER = /^Bearer ([A-Za-z0-9_-]{43})$/iu;
 
 export function extractBearerToken(header: string | null): string | null {
   if (!header) {

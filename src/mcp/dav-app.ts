@@ -3,6 +3,7 @@ import { CalendarService } from "../calendar/service.js";
 import {
   PACKAGE_NAME,
   PACKAGE_VERSION,
+  MAX_TOOL_INPUT_ELEMENTS,
   serviceEnabled,
   type IcloudConfig,
 } from "../config.js";
@@ -21,7 +22,10 @@ export interface DavAppDependencies {
 /** Calendar + Contacts only. Safe to import from Cloudflare Workers (no IMAP/SMTP). */
 export function createDavApp(deps: DavAppDependencies): IcloudApp {
   const { config } = deps;
-  const server = new McpServer({ name: PACKAGE_NAME, version: PACKAGE_VERSION });
+  const server = new McpServer(
+    { name: PACKAGE_NAME, version: PACKAGE_VERSION },
+    { maxToolInputElements: MAX_TOOL_INPUT_ELEMENTS },
+  );
   const app: IcloudApp = { server, config };
 
   if (serviceEnabled(config, "calendar")) {

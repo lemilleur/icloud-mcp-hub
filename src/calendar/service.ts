@@ -5,6 +5,7 @@ import {
   type IcloudConfig,
 } from "../config.js";
 import { DavClient } from "../dav/client.js";
+import { assertDavResourceUrl, assertIcloudDavUrl } from "../dav/http.js";
 import { calendarDataOf, resourceTypesOf } from "../dav/xml.js";
 import { clampLimit } from "../mail-service.js";
 import {
@@ -97,6 +98,13 @@ export class CalendarService {
       .filter((cal) => cal.vevent);
   }
 
+  private async assertEventResource(href: string): Promise<void> {
+    assertIcloudDavUrl(href);
+    const calendars = await this.listCalendars();
+    const { inbox } = await this.ensureHome();
+    assertDavResourceUrl(href, [...calendars.map((calendar) => calendar.href), ...(inbox ? [inbox] : [])]);
+  }
+
   async resolveCalendar(nameOrHref?: string): Promise<CalendarInfo> {
     const calendars = await this.listCalendars();
     if (calendars.length === 0) {
@@ -158,6 +166,7 @@ export class CalendarService {
   }): Promise<CalendarOccurrence> {
     const zone = input.timezone ?? this.config.timezone;
     if (input.href) {
+      await this.assertEventResource(input.href);
       const got = await this.dav.get(input.href);
       const details = parseEventDetails(got.text, zone, input.href, got.etag ?? undefined);
       const found = details[0];
@@ -216,6 +225,7 @@ export class CalendarService {
     attendees?: Attendee[];
   }): Promise<{ href: string }> {
     assertAllowed(this.config.permissions, "allowCalendarWrite", "update a calendar event");
+    await this.assertEventResource(input.href);
     const got = await this.dav.get(input.href);
     const merged = mergeEventIcs(got.text, {
       timezone: input.timezone ?? this.config.timezone,
@@ -239,6 +249,7 @@ export class CalendarService {
 
   async deleteEvent(href: string): Promise<{ href: string; deleted: true }> {
     assertAllowed(this.config.permissions, "allowDelete", "delete a calendar event");
+    await this.assertEventResource(href);
     await this.dav.delete(href);
     return { href, deleted: true };
   }
@@ -301,6 +312,7 @@ export class CalendarService {
     partstat: "ACCEPTED" | "DECLINED" | "TENTATIVE";
   }): Promise<{ href: string; partstat: string }> {
     assertAllowed(this.config.permissions, "allowCalendarWrite", "respond to an invitation");
+    await this.assertEventResource(input.href);
     const got = await this.dav.get(input.href);
     const replied = applyAttendeePartstat(got.text, this.config.email, input.partstat);
     await this.dav.put(input.href, replied, "text/calendar; charset=utf-8", got.etag ?? "*");

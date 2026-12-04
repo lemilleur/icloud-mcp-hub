@@ -3,6 +3,7 @@ import {
   DEFAULT_SEARCH_LIMIT,
   MAX_BODY_CHAR_LIMIT,
   MAX_SEARCH_LIMIT,
+  MAX_MESSAGE_SOURCE_BYTES,
   assertAllowed,
   type WritePermissions,
 } from "./config.js";
@@ -168,7 +169,7 @@ async function summaryFromFetched(
   message: FetchedMessage,
 ): Promise<MessageSummary> {
   const envelope = message.envelope;
-  let snippet = "";
+  let snippet: string;
   if (message.source) {
     const parsed = await parseRfc822(message.source);
     snippet = snippetFromText(parsed.text);
@@ -296,7 +297,7 @@ export class IcloudMailService {
             internalDate: true,
             headers: true,
             bodyStructure: true,
-            source: true,
+            source: { start: 0, maxLength: MAX_MESSAGE_SOURCE_BYTES },
           },
           { uid: true },
         );
@@ -323,7 +324,7 @@ export class IcloudMailService {
           headers,
           messageId: headers["message-id"] ?? null,
           body: body.text,
-          truncated: body.truncated,
+          truncated: body.truncated || (message.source?.byteLength ?? 0) >= MAX_MESSAGE_SOURCE_BYTES,
           attachments: parsed.attachments,
         };
       });

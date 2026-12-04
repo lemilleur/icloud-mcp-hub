@@ -2,6 +2,7 @@ import { createReadStream } from "node:fs";
 import { realpath, stat } from "node:fs/promises";
 import path from "node:path";
 import nodemailer from "nodemailer";
+import type { SendMailOptions } from "nodemailer";
 import MailComposer from "nodemailer/lib/mail-composer/index.js";
 import type SMTPTransport from "nodemailer/lib/smtp-transport/index.js";
 import { assertAllowed, type IcloudConfig } from "./config.js";
@@ -20,7 +21,7 @@ export interface SendEmailInput {
 }
 
 export interface MailSender {
-  send(mail: nodemailer.SendMailOptions): Promise<{ messageId: string }>;
+  send(mail: SendMailOptions): Promise<{ messageId: string }>;
 }
 
 export function createSmtpSender(config: IcloudConfig): MailSender {
@@ -29,6 +30,8 @@ export function createSmtpSender(config: IcloudConfig): MailSender {
     port: config.smtp.port,
     secure: config.smtp.port === 465,
     requireTLS: config.smtp.port !== 465,
+    disableFileAccess: !config.allowFileAttachments,
+    disableUrlAccess: true,
     auth: {
       user: config.email,
       pass: config.appPassword,

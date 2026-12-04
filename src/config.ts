@@ -1,5 +1,5 @@
-export const PACKAGE_NAME = "icloud-mail-calendar-contacts-mcp";
-export const PACKAGE_VERSION = "0.1.0";
+export const PACKAGE_NAME = "icloud-mcp-hub";
+export const PACKAGE_VERSION = "0.2.0";
 
 export const DEFAULT_IMAP_HOST = "imap.mail.me.com";
 export const DEFAULT_IMAP_PORT = 993;
@@ -16,6 +16,8 @@ export const DEFAULT_EVENT_LIMIT = 100;
 export const MAX_EVENT_LIMIT = 500;
 export const DEFAULT_CONTACT_LIMIT = 50;
 export const MAX_CONTACT_LIMIT = 200;
+export const MAX_TOOL_INPUT_ELEMENTS = 2_000;
+export const MAX_MESSAGE_SOURCE_BYTES = 2 * 1024 * 1024;
 export const CONNECTION_TIMEOUT_MS = 20_000;
 export const OPERATION_TIMEOUT_MS = 45_000;
 export const DAV_TIMEOUT_MS = 30_000;

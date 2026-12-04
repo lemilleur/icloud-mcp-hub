@@ -41,6 +41,6 @@ async function runtimeFromEnv(env: WorkerEnv): Promise<HostedRuntime> {
 export default {
   async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     const runtime = await runtimeFromEnv(env);
-    return handleFetch(request, runtime);
+    return handleFetch(request, runtime, request.headers.get("cf-connecting-ip") ?? "unknown");
   },
 };

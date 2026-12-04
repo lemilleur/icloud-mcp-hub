@@ -1,5 +1,6 @@
-const SENSITIVE =
-  /app[-_]?password|authorization|bearer\s+\S+|icloud_mcp_encryption_key|tokenHash|encryptedAppPassword/giu;
+const SENSITIVE_FIELD = /password|token|authorization|secret|key/iu;
+const AUTH_VALUE = /\b(?:bearer|basic)\s+\S+/giu;
+const SECRET_ASSIGNMENT = /\b(?:app[-_]?password|password|token|secret|authorization|icloud_mcp_encryption_key)\s*[:=]\s*(?:"[^"]*"|'[^']*'|[^\s,;]+)/giu;
 
 export interface LogFields {
   [key: string]: unknown;
@@ -11,11 +12,11 @@ export function structuredLog(message: string, fields: LogFields = {}): void {
 }
 
 function redactReplacer(_key: string, value: unknown): unknown {
-  if (typeof value === "string") {
-    return value.replace(SENSITIVE, "[redacted]");
-  }
-  if (_key.toLowerCase().includes("password") || _key.toLowerCase().includes("token") || _key.toLowerCase().includes("authorization") || _key.toLowerCase().includes("secret") || _key.toLowerCase().includes("key")) {
+  if (SENSITIVE_FIELD.test(_key)) {
     return "[redacted]";
+  }
+  if (typeof value === "string") {
+    return value.replace(AUTH_VALUE, "[redacted]").replace(SECRET_ASSIGNMENT, "[redacted]");
   }
   return value;
 }

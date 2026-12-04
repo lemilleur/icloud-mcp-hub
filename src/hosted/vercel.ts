@@ -34,7 +34,7 @@ export default async function vercelHandler(req: IncomingMessage, res: ServerRes
   const hosted = await runtime();
   try {
     const request = await nodeToFetchRequest(req, hosted.maxBodyBytes);
-    const response = await handleFetch(request, hosted);
+    const response = await handleFetch(request, hosted, req.socket.remoteAddress);
     await writeNodeResponse(res, response);
   } catch (error) {
     if (error instanceof Error && error.name === "PayloadTooLarge") {

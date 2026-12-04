@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { buildConfig, defaultWritePermissions } from "../src/config.js";
+import { buildConfig } from "../src/config.js";
 import { decryptSecret, encryptSecret, importEncryptionKey } from "../src/hosted/crypto.js";
 import { FileUserStore } from "../src/hosted/file-store.js";
 import { authenticateRequest, findUserByToken } from "../src/hosted/auth.js";
@@ -116,8 +116,11 @@ describe("user store + auth", () => {
 });
 
 describe("per-user permissions", () => {
-  it("defaults match local env flags (writes on, delete off)", () => {
-    expect(permissionsFromFlags({})).toEqual(defaultWritePermissions());
+  it("requires explicit opt-in to every hosted write capability", () => {
+    expect(permissionsFromFlags({})).toEqual({
+      readOnly: false, allowSend: false, allowMailWrite: false,
+      allowCalendarWrite: false, allowContactsWrite: false, allowDelete: false, allowExpunge: false,
+    });
   });
 
   it("omits write tools for a read-only hosted user", async () => {

@@ -2,19 +2,20 @@
 import { isCliCommand, runAdminCommand } from "./hosted/cli.js";
 import { startHostedNodeServer } from "./hosted/serve.js";
 import { startStdioServer } from "./server.js";
+import { PACKAGE_NAME } from "./config.js";
 
 function usage(): string {
-  return `icloud-mail-calendar-contacts-mcp
+  return `${PACKAGE_NAME}
 
 Local stdio (option 1):
-  ICLOUD_EMAIL=... ICLOUD_APP_PASSWORD=... icloud-mail-calendar-contacts-mcp
+  ICLOUD_EMAIL=... ICLOUD_APP_PASSWORD=... icloud-mcp-hub
 
 Hosted HTTP (option 2):
-  icloud-mail-calendar-contacts-mcp serve
-  icloud-mail-calendar-contacts-mcp add-user --email you@icloud.com --app-password xxxx-xxxx-xxxx-xxxx
-  icloud-mail-calendar-contacts-mcp list-users
-  icloud-mail-calendar-contacts-mcp rotate-token --id you
-  icloud-mail-calendar-contacts-mcp revoke-user --id you
+  icloud-mcp-hub serve
+  icloud-mcp-hub add-user --email you@icloud.com --app-password-stdin
+  icloud-mcp-hub list-users
+  icloud-mcp-hub rotate-token --id you
+  icloud-mcp-hub revoke-user --id you
 `;
 }
 

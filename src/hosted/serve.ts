@@ -1,4 +1,4 @@
-import { readEnv } from "../config.js";
+import { readEnv, PACKAGE_NAME } from "../config.js";
 import { createApp } from "../server.js";
 import { openEncryptionKey, openUserStore } from "./cli.js";
 import { defaultMaxBodyBytes, type HostedRuntime } from "./http.js";
@@ -28,5 +28,5 @@ export async function startHostedNodeServer(env: NodeJS.ProcessEnv = process.env
     hostEnv: env,
   };
   const { url } = await startNodeHttpServer(runtime, { bind, port });
-  process.stderr.write(`icloud-mail-calendar-contacts-mcp listening on ${url}/mcp\n`);
+  process.stderr.write(`${PACKAGE_NAME} listening on ${url}/mcp\n`);
 }

@@ -1,22 +1,23 @@
 {
-  "name": "icloud-mail-calendar-contacts-mcp",
-  "version": "0.1.0",
-  "description": "MCP server for iCloud Mail (IMAP/SMTP), Calendar (CalDAV), and Contacts (CardDAV). Local stdio or hosted Streamable HTTP for a few friends.",
-  "author": "Michal Sevcik",
+  "name": "icloud-mcp-hub",
+  "version": "0.2.0",
+  "description": "Self-hosted iCloud MCP hub with per-user tokens, explicit permissions, and secure HTTP transport.",
+  "author": "WebCreww",
+  "contributors": ["Michal Sevcik (original project)"],
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/eruveo/icloud-mail-calendar-contacts-mcp.git"
+    "url": "git+https://github.com/lemilleur/icloud-mcp-hub.git"
   },
-  "homepage": "https://github.com/eruveo/icloud-mail-calendar-contacts-mcp",
+  "homepage": "https://github.com/lemilleur/icloud-mcp-hub",
   "bugs": {
-    "url": "https://github.com/eruveo/icloud-mail-calendar-contacts-mcp/issues"
+    "url": "https://github.com/lemilleur/icloud-mcp-hub/issues"
   },
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "bin": {
-    "icloud-mail-calendar-contacts-mcp": "dist/index.js"
+    "icloud-mcp-hub": "dist/index.js"
   },
   "files": [
     "dist",
@@ -32,10 +33,10 @@
     "vercel.json"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=22.13.0"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && chmod +x dist/index.js",
+    "build": "tsc -p tsconfig.build.json && node -e \"require('node:fs').chmodSync('dist/index.js', 0o755)\"",
     "clean": "rm -rf dist",
     "lint": "eslint src test",
     "test": "vitest run",
@@ -52,25 +53,25 @@
     "carddav"
   ],
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.20.1",
-    "fast-xml-parser": "^5.2.5",
-    "html-to-text": "^9.0.5",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "fast-xml-parser": "^5.12.1",
+    "html-to-text": "^10.0.1",
     "ical.js": "^2.2.1",
-    "imapflow": "^1.0.186",
+    "imapflow": "^2.12.2",
     "luxon": "^3.7.2",
-    "nodemailer": "^7.0.6",
-    "postal-mime": "^2.4.4",
-    "zod": "^3.25.76"
+    "nodemailer": "^10.6.3",
+    "postal-mime": "^4.2.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@eslint/js": "^9.36.0",
+    "@eslint/js": "^10.0.1",
     "@types/html-to-text": "^9.0.4",
-    "@types/luxon": "^3.7.1",
-    "@types/node": "^22.18.6",
-    "@types/nodemailer": "^7.0.1",
-    "eslint": "^9.36.0",
-    "typescript": "^5.9.2",
-    "typescript-eslint": "^8.44.1",
-    "vitest": "^3.2.4"
+    "@types/luxon": "^3.7.6",
+    "@types/node": "^24.0.0",
+    "@types/nodemailer": "^8.0.2",
+    "eslint": "^10.16.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
   }
 }

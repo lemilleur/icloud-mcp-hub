@@ -1,98 +1,96 @@
-# icloud-mail-calendar-contacts-mcp
+# iCloud MCP Hub
 
-MIT-licensed [Model Context Protocol](https://modelcontextprotocol.io) server for one iCloud account (or a handful, in Cloud mode). It talks to Apple with an **app-specific password** over IMAP + SMTP, CalDAV, and CardDAV — the same third-party surface Mail.app / Calendar.app use.
+[English](README.md) · [Русский](README.ru.md)
 
-There is no official Apple MCP. This is a small open-source one.
+Self-hosted access to **iCloud Calendar, Contacts and Mail** from AI agents through the Model Context Protocol. Run locally over stdio or provide an HTTPS endpoint with a separate token and permissions for each user.
 
-**GitHub:** [eruveo/icloud-mail-calendar-contacts-mcp](https://github.com/eruveo/icloud-mail-calendar-contacts-mcp)  
-**Author:** Michal Sevcik ([@eruveo](https://github.com/eruveo))  
-**License:** MIT
+**Author of this fork: WebCreww. License: MIT.** Based on [Michal Sevcik's original project](https://github.com/eruveo/icloud-mail-calendar-contacts-mcp). Original attribution and Git history are preserved.
 
-## Two ways to run it
+> **Development version.** The MCP backend and CLI administration work. Web registration, a personal dashboard and PostgreSQL are planned, not implemented. Real Apple accounts and the production deployment still need acceptance testing. This is an independent project, not an Apple product.
 
-| | Local (your machine) | Cloud (hosted for you + friends) |
+## Features
+
+| Service | Read | Write, when enabled |
 | --- | --- | --- |
-| Who | You, on your machine | You plus a few friends |
-| Transport | MCP stdio (Claude Desktop, Cursor, any local client) | Streamable HTTP at `/mcp` (current MCP spec) |
-| Credentials | Env vars in the client config | Per-user iCloud login, encrypted at rest; friends authenticate with a bearer token |
-| Docs | [docs/setup-local.md](docs/setup-local.md) | [docs/setup-hosted.md](docs/setup-hosted.md) |
+| Calendar / CalDAV | Calendars, events, recurrences, invitations | Create/update events and calendars, RSVP, delete events |
+| Contacts / CardDAV | Contacts and groups | Create/update contacts and groups, delete contacts |
+| Mail / IMAP + SMTP | Folders, search, messages | Send/reply/forward, drafts, flags, moves, trash, permanent deletion |
 
-Keep Local as the default. Cloud mode is opt-in (`serve` + a user-admin CLI).
+Notes, modern Reminders, iMessage, Safari, Photos, Drive and Keychain are outside this project's supported app-password interfaces.
 
-**Using Grok Bot?** Run Local on your bot's own always-on computer (the box): no hosting, no cost, and every one of your bots gets the tools. See [docs/setup-grok-bot.md](docs/setup-grok-bot.md).
+## Requirements
 
-Once this package is on npm you will be able to run:
+- Node.js **22.13+**; Docker uses Node.js 24.
+- Apple Account with two-factor authentication and a dedicated [app-specific password](https://support.apple.com/en-ie/102654).
+- For remote access: persistent storage, a domain and HTTPS.
+
+## Quick start with Docker
 
 ```bash
-npx -y icloud-mail-calendar-contacts-mcp
+git clone https://github.com/lemilleur/icloud-mcp-hub.git
+cd icloud-mcp-hub
+cp .env.example .env
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-This repository does **not** publish to npm as part of development. Until then, `npm install && npm run build && node dist/index.js`.
-
-## What it can do
-
-| Service | Protocol | Reads | Writes |
-| --- | --- | --- | --- |
-| Mail | IMAP `imap.mail.me.com:993` + SMTP `smtp.mail.me.com:587` STARTTLS | List folders, search, fetch bodies (never implicitly marked seen) | Send, reply/forward threading, drafts, flags, move, create folders, trash |
-| Calendar | CalDAV `https://caldav.icloud.com` | List calendars, list/get events with timezones and expanded recurrences, list invitations | Create calendars, create/update events, attendees (iCloud sends the invites), RSVP |
-| Contacts | CardDAV `https://contacts.icloud.com` | Search/list/get, list groups | Create/update contacts and groups |
-
-**Delete** is off unless you opt in (`ICLOUD_ALLOW_DELETE` in Local mode, or `--allow-delete` per Cloud user). **Permanent IMAP expunge** is a separate opt-in.
-
-## What it cannot do
-
-No app-specific-password API suitable for a third-party MCP:
-
-- **Photos**, **iCloud Drive**, **Notes**, **Passwords / iCloud Keychain**
-- **Reminders** — modern lists live on CloudKit, not reliable CalDAV `VTODO`. `ICLOUD_SERVICES=reminders` is rejected.
-
-### Platform limits (cloud)
-
-| Host | Calendar / Contacts | Mail (IMAP/SMTP) |
-| --- | --- | --- |
-| **Node / Docker / VPS** | Yes | Yes |
-| **Vercel** (Node serverless) | Yes | Yes (new TCP connection per request; fine for light use) |
-| **Cloudflare Workers** | Yes (`fetch` to CalDAV/CardDAV) | **No.** `imapflow` and `nodemailer` need Node `net`/`tls`. Workers `cloudflare:sockets` `connect()` is not a drop-in for those libraries. |
-
-Put **Cloudflare Access** (email allowlist) or **Tailscale** in front of any public URL. Bearer tokens are necessary, not sufficient, if the endpoint is on the internet. See [SECURITY.md](SECURITY.md).
-
-## Permission model
-
-Defaults suit a personal assistant that may send mail and create events, but must not destroy data:
-
-| Flag | Default | Effect |
-| --- | --- | --- |
-| `ICLOUD_READ_ONLY` / `--read-only` | `false` | Master switch. Disables every write and omits write tools. |
-| `ICLOUD_ALLOW_SEND` / `--allow-send` | `true` | SMTP `send_email`. |
-| `ICLOUD_ALLOW_MAIL_WRITE` / `--allow-mail-write` | `true` | Flags, move, create mailbox, save draft. |
-| `ICLOUD_ALLOW_CALENDAR_WRITE` / `--allow-calendar-write` | `true` | Create/update events and calendars, RSVP. |
-| `ICLOUD_ALLOW_CONTACTS_WRITE` / `--allow-contacts-write` | `true` | Create/update contacts and groups. |
-| `ICLOUD_ALLOW_DELETE` / `--allow-delete` | **`false`** | `trash_message`, `delete_event`, `delete_contact`. |
-| `ICLOUD_ALLOW_EXPUNGE` / `--allow-expunge` | **`false`** | `expunge_message` (permanent). |
-
-`read-only` wins. Write tool descriptions start with **`[WRITE]`**. IMAP reads still use `EXAMINE` + `BODY.PEEK`.
-
-## Tools
-
-Mail: `list_mailboxes`, `search_messages`, `list_recent_messages`, `get_message`, `send_email`, `mark_message`, `move_message`, `create_mailbox`, `save_draft`, `trash_message`, `expunge_message`.
-
-Calendar: `list_calendars`, `list_events`, `get_event`, `list_invitations`, `create_calendar`, `create_event`, `update_event`, `respond_to_invitation`, `delete_event`.
-
-Contacts: `list_contacts`, `list_contact_groups`, `get_contact`, `create_contact`, `update_contact`, `create_contact_group`, `delete_contact`.
-
-## Develop
-
-Node 20+.
+Paste the generated key into `ICLOUD_MCP_ENCRYPTION_KEY` in `.env`, then:
 
 ```bash
-npm install
-npm test
+docker compose up -d --build
+curl http://127.0.0.1:8788/healthz
+```
+
+Compose publishes **localhost only**. Place an HTTPS proxy in front for remote access. The `icloud-data` named volume keeps encrypted user records; back it up separately from the encryption key. Losing the key makes stored Apple passwords unreadable.
+
+Create users using the [hosted guide](docs/setup-hosted.md). All writes are **off by default for new hosted users**. Enable only the required operations.
+
+## Connect an agent
+
+For a client supporting Streamable HTTP and custom headers:
+
+```json
+{
+  "mcpServers": {
+    "icloud": {
+      "url": "https://icloud.example.com/mcp",
+      "headers": { "Authorization": "Bearer YOUR_PERSONAL_TOKEN" }
+    }
+  }
+}
+```
+
+The JSON wrapper depends on the agent. Never put tokens in URLs or chat messages. Clients requiring OAuth instead of a configurable Bearer header need an additional authorization integration; OAuth is not implemented here.
+
+## Documentation
+
+| Topic | English | Русский |
+| --- | --- | --- |
+| Hosted setup, users, permissions, tokens | [Guide](docs/setup-hosted.md) | [Инструкция](docs/setup-hosted.ru.md) |
+| EasyPanel | [Guide](docs/easypanel.md) | [Инструкция](docs/easypanel.ru.md) |
+| Local stdio | [Guide](docs/setup-local.md) | [Инструкция](docs/setup-local.ru.md) |
+| Security | [Policy](SECURITY.md) | [Безопасность](SECURITY.ru.md) |
+| Contributing | [Guide](CONTRIBUTING.md) | [Участие](CONTRIBUTING.ru.md) |
+
+## Development
+
+```bash
+npm ci
+npm run typecheck
 npm run lint
+npm test
 npm run build
+npm audit
 ```
 
-Tests mock IMAP, SMTP, and DAV. They do not need a live iCloud account.
+Tests use mocked Apple services and local HTTP servers; no Apple credentials are needed. The build supports Windows, Linux and macOS. No npm package or prebuilt container has been published by this fork; build from source.
 
-## License
+## Roadmap
 
-MIT © Michal Sevcik
+- Registration, email verification, login and account recovery.
+- Dashboard for Apple connections, service permissions and tokens.
+- PostgreSQL-backed users, browser sessions and indexed token lookup.
+- Independent security review before public onboarding.
+
+## Authors and license
+
+**WebCreww** maintains this fork and its security hardening. **Michal Sevcik / [eruveo](https://github.com/eruveo)** created the original integration. Both are credited in [LICENSE](LICENSE). Distributed under MIT, without warranty. Apple and iCloud names belong to their respective owners.

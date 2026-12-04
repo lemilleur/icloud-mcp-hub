@@ -102,6 +102,18 @@ function writeLine(text: string): void {
   process.stdout.write(`${text}\n`);
 }
 
+export async function readAppPassword(input: AsyncIterable<Uint8Array | string>): Promise<string> {
+  let value = "";
+  for await (const chunk of input) {
+    value += typeof chunk === "string" ? chunk : new TextDecoder().decode(chunk);
+    if (value.length > 1_024) throw new Error("App-specific password input is too long.");
+    if (value.includes("\n")) break;
+  }
+  const password = value.split(/\r?\n/u)[0]?.trim() ?? "";
+  if (!password) throw new Error("App-specific password input is empty.");
+  return password;
+}
+
 export async function runAdminCommand(argv: string[], env: NodeJS.ProcessEnv = process.env): Promise<void> {
   const parsed = parseCli(argv);
   const store = openUserStore(env);
@@ -115,9 +127,13 @@ export async function runAdminCommand(argv: string[], env: NodeJS.ProcessEnv = p
 
   if (parsed.command === "add-user") {
     const email = flagString(parsed.flags, "email");
-    const appPassword = flagString(parsed.flags, "app-password");
+    const fromStdin = flagBool(parsed.flags, "app-password-stdin");
+    if (fromStdin && flagString(parsed.flags, "app-password")) {
+      throw new Error("Choose --app-password-stdin or --app-password, not both.");
+    }
+    const appPassword = fromStdin ? await readAppPassword(process.stdin) : flagString(parsed.flags, "app-password");
     if (!email || !appPassword) {
-      throw new Error("add-user requires --email and --app-password.");
+      throw new Error("add-user requires --email and --app-password-stdin (or --app-password).");
     }
     const result = await addUser(store, key, {
       id: flagString(parsed.flags, "id"),

@@ -1,61 +1,39 @@
 # Security
 
-This MCP server can send mail, create calendar events, and change contacts for every configured iCloud account. Treat it like a mail client with API access, not a toy.
+[English](SECURITY.md) · [Русский](SECURITY.ru.md)
 
-## Trust boundaries
+## Trust model
 
-**Local stdio (option 1).** The MCP client (Cursor, Claude Desktop, …) spawns the process and passes `ICLOUD_EMAIL` / `ICLOUD_APP_PASSWORD`. Anyone who can read that client config can use the mailbox. The model you attach can call every enabled tool. Prefer OS secret storage. Never commit `.env`.
+This service holds app-specific passwords that can access users' iCloud services. The operator controls the encryption key and can decrypt credentials and observe Apple responses. Encryption at rest does not hide data from the operator. Data returned to an agent is also subject to that agent provider's processing.
 
-**Hosted HTTP (option 2).** You operate a Streamable HTTP server at `/mcp`. Friends present a per-user bearer token. Apple credentials are encrypted at rest. You (the operator) are a privileged party: you hold `ICLOUD_MCP_ENCRYPTION_KEY` and can decrypt app-specific passwords, read iCloud addresses, and see structured request logs.
+Use a dedicated app password for this connection. The service's own code includes no telemetry or maintainer-controlled collection endpoint. Standard traffic goes to Apple, the connected agent, and an operator-configured store if enabled.
 
-## What the operator can see
+## Implemented controls
 
-| Data | Operator |
-| --- | --- |
-| Friend iCloud email | Yes (plaintext in the user store, needed to log in to Apple) |
-| Permission / service flags | Yes |
-| Bearer token | No (only SHA-256). Shown once at `add-user` / `rotate-token` |
-| App-specific password | Not in logs, not in tool results, ciphertext at rest. **Yes if they use the encryption key** |
-| Mail/event/contact contents | Yes, whenever a tool runs on the host (the process sees Apple’s responses) |
+- AES-256-GCM encryption for Apple passwords; random 32-byte Bearer tokens stored as SHA-256 hashes.
+- User-bound MCP sessions, invalidated on configuration/token changes. Foreign or unknown session IDs return 404.
+- Explicit write opt-in for new hosted users. Existing permissions are preserved on upgrade.
+- DAV credentials sent only to exact trusted Apple HTTPS host patterns, including validated shard redirects; non-default ports, URL credentials and unsafe paths are rejected.
+- Individual event/contact URLs must belong to collections discovered for the connected account; collection deletion through resource tools is blocked.
+- Sensitive log fields and authorization strings are redacted. Hosted error logs omit arbitrary upstream messages.
+- User and pre-authentication rate limits; bounded limiter memory; 4 sessions/user, 128/process; 30-minute idle expiry.
+- Default 256 KiB HTTP input cap, 2,000 tool input elements, 16 MiB DAV response cap, and 2 MiB downloaded mail source cap. Truncated mail is marked accordingly.
+- Hosted file attachments blocked; SMTP URL loading disabled. Local attachment paths can be constrained with `ICLOUD_ATTACHMENT_ROOT`.
+- Exclusive locking and atomic replacement for JSON writes; private file permissions on systems that support them.
+- Container runs as unprivileged `node`. Standalone Compose publishes only localhost; remote access uses a TLS proxy.
 
-There is no “admin” HTTP route. User management is a local CLI.
+Local stdio retains its original write-enabled defaults. `ICLOUD_READ_ONLY=true` disables all writes. A permitted calendar write with attendees may cause Apple to send invitation emails.
 
-## Controls
+## Remaining limits
 
-- AES-256-GCM for app-specific passwords (`ICLOUD_MCP_ENCRYPTION_KEY`, 32 bytes).
-- Bearer tokens: ≥32 random bytes, SHA-256 stored, constant-time compare of hashes, scan of the small user list.
-- Defaults: delete and expunge off; `read-only` wins.
-- Rate limit per token hash; 1 MiB body cap; no CORS; bind `127.0.0.1` unless you override.
-- Structured logs with password/token/authorization fields redacted.
-- Hosted mode refuses `send_email` **file** attachments (stdio can still attach local files, optionally sandboxed with `ICLOUD_ATTACHMENT_ROOT`).
+This version has CLI administration, not a public signup service. Browser sessions, OAuth, PostgreSQL accounts, indexed token lookup and distributed session storage are not implemented. Run one backend replica. Legacy KV adapters have non-transactional indexes. Access to data remains limited by Apple's account authorization as well as the service checks.
 
-## Extra perimeter (do this)
+Revocation takes effect on subsequent requests; in-flight writes cannot be recalled. Memory/cap limits reduce abuse but do not replace proxy limits, monitoring or independent review. Passing tests or a clean dependency audit is not proof that all vulnerabilities are absent.
 
-If `/mcp` is reachable from the internet:
+## Operating checklist
 
-1. **Cloudflare Access** with an email allowlist of the same friends who have tokens, or
-2. **Tailscale** (serve/funnel, or a VPS only on the tailnet).
+Use HTTPS; keep private volumes and the encryption key out of Git; back them up separately. Review existing users' rights before exposing an upgraded service. Remove a stale store lock only after confirming its writer has exited. Keep dependencies and container images maintained. For a restricted deployment, an additional perimeter such as Tailscale or Cloudflare Access can be used if the agent supports it.
 
-Tokens in client JSON will leak (screenshots, backups, chat logs). Access/Tailscale stops strangers from presenting a stolen token to a public URL *and* stops scanner noise.
+## Report a vulnerability
 
-TLS at the proxy. HTTP from the Node process to the proxy can stay on localhost.
-
-## Rotation and revocation
-
-```bash
-node dist/index.js rotate-token --id alice   # new token; old hash replaced
-node dist/index.js revoke-user --id alice    # token stops working immediately
-```
-
-Also revoke the Apple app-specific password at [account.apple.com](https://account.apple.com) if you believe it leaked. That is Apple’s kill switch, independent of this server.
-
-## What this is not
-
-- Not an Apple product. IMAP/CalDAV/CardDAV and folder names can change.
-- Not a multi-tenant SaaS. Designed for a handful of trusted people.
-- Not a substitute for 2FA on the Apple Account. App-specific passwords still require 2FA to be created; they remain a full mailbox credential.
-- Cloudflare Workers cannot run IMAP/SMTP from this codebase; do not assume mail is isolated just because you deployed a Worker — calendar/contacts on that Worker still use each user’s Apple password.
-
-## Reporting
-
-Open a GitHub issue on [eruveo/icloud-mail-calendar-contacts-mcp](https://github.com/eruveo/icloud-mail-calendar-contacts-mcp) for non-sensitive bugs. For a credential-handling flaw, email the maintainer via GitHub (@eruveo) rather than filing a public issue with secrets.
+Use GitHub private vulnerability reporting if enabled for this repository. Otherwise contact the maintainer through [their profile](https://github.com/lemilleur) to arrange a private channel. Do not publish real tokens, passwords, user data or a working exploit against another person's deployment in a public issue. No report is sent automatically by this application.
