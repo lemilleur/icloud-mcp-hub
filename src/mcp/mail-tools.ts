@@ -223,7 +223,7 @@ export function registerMailTools(
       async (args) => {
         try {
           const raw = await smtp.composeDraft({
-            to: args.to ?? config.email,
+            to: args.to ?? config.mailEmail ?? config.email,
             cc: args.cc,
             bcc: args.bcc,
             subject: args.subject,
