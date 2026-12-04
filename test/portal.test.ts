@@ -5,6 +5,13 @@ import { PortalModel, PostgresUserStore } from "../src/portal/model.js";
 import { createPortalHandler } from "../src/portal/http.js";
 import { importEncryptionKey, decryptSecret } from "../src/hosted/crypto.js";
 import { findUserByToken } from "../src/hosted/auth.js";
+import {
+  handleFetch,
+  closeUserSessions,
+  type HostedRuntime,
+} from "../src/hosted/http.js";
+import { TokenRateLimiter } from "../src/hosted/rate-limit.js";
+import { createApp } from "../src/server.js";
 import { canDelete, type WritePermissions } from "../src/config.js";
 
 // Execute the production migrations and queries in PostgreSQL/WASM. Advisory
@@ -308,6 +315,81 @@ describe("PostgreSQL dashboard and HTTP security", () => {
     await call("/api/tokens/current", "DELETE", undefined, alice);
     expect(await findUserByToken(store, second)).toBeNull();
     expect(invalidate).toHaveBeenCalledWith(alice.id);
+  });
+
+  it("uses PostgreSQL-issued tokens through MCP and invalidates sessions after permission changes", async () => {
+    const runtime: HostedRuntime = {
+      store: new PostgresUserStore(pool),
+      encryptionKey: await importEncryptionKey(keyHex),
+      createApp: (config) => createApp({ config }),
+      mailSupported: true,
+      platform: "test",
+      rateLimiter: new TokenRateLimiter(60, 60_000),
+      maxBodyBytes: 262_144,
+    };
+    const token = (await model.issueToken(alice.id)).secret;
+    const rpc = (method: string, params: unknown = {}, session?: string) =>
+      handleFetch(
+        new Request(`${origin}/mcp`, {
+          method: "POST",
+          headers: {
+            authorization: `Bearer ${token}`,
+            "content-type": "application/json",
+            accept: "application/json, text/event-stream",
+            ...(session
+              ? {
+                  "mcp-session-id": session,
+                  "mcp-protocol-version": "2025-03-26",
+                }
+              : {}),
+          },
+          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+        }),
+        runtime,
+      );
+    try {
+      const initialized = await rpc("initialize", {
+        protocolVersion: "2025-03-26",
+        capabilities: {},
+        clientInfo: { name: "portal-test", version: "1" },
+      });
+      expect(initialized.status).toBe(200);
+      const session = initialized.headers.get("mcp-session-id")!;
+      expect(session).toBeTruthy();
+      const tools = await rpc("tools/list", {}, session);
+      expect(tools.status).toBe(200);
+      const names = (await tools.json()).result.tools.map(
+        (tool: { name: string }) => tool.name,
+      ) as string[];
+      expect(names).toEqual(
+        expect.arrayContaining([
+          "list_calendars",
+          "list_contacts",
+          "create_event",
+          "delete_event",
+        ]),
+      );
+      for (const forbidden of [
+        "create_contact",
+        "delete_contact",
+        "send_email",
+        "trash_message",
+      ])
+        expect(names).not.toContain(forbidden);
+      await model.permissions(alice.id, ["calendar"], {
+        ...permissions,
+        readOnly: false,
+        allowCalendarWrite: false,
+        allowCalendarDelete: false,
+        allowDelete: false,
+        allowExpunge: false,
+      });
+      expect((await rpc("tools/list", {}, session)).status).toBe(404);
+      await model.issueToken(alice.id);
+      expect((await rpc("tools/list", {}, session)).status).toBe(401);
+    } finally {
+      await closeUserSessions(runtime, alice.id);
+    }
   });
 
   it("cascades disconnect and account deletion without exposing another user's data", async () => {

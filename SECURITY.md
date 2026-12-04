@@ -26,7 +26,7 @@ Local stdio retains its original write-enabled defaults. `ICLOUD_READ_ONLY=true`
 
 ## Remaining limits
 
-This version has CLI administration, not a public signup service. Browser sessions, OAuth, PostgreSQL accounts, indexed token lookup and distributed session storage are not implemented. Run one backend replica. Legacy KV adapters have non-transactional indexes. Access to data remains limited by Apple's account authorization as well as the service checks.
+PostgreSQL mode includes public registration, salted scrypt password hashes, hashed browser sessions, Origin/CSRF checks and indexed MCP token lookup. See the [dashboard security model](docs/dashboard.md). Email ownership verification, password recovery, MFA, OAuth and distributed MCP session storage are not implemented. Run one backend replica. Legacy KV adapters have non-transactional indexes. Access to data remains limited by Apple's account authorization as well as the service checks.
 
 Revocation takes effect on subsequent requests; in-flight writes cannot be recalled. Memory/cap limits reduce abuse but do not replace proxy limits, monitoring or independent review. Passing tests or a clean dependency audit is not proof that all vulnerabilities are absent.
 

@@ -830,6 +830,7 @@ function Overview({ data, t, go, lang }: Context) {
                   <p>
                     {active
                       ? data.connection?.permissions[writeKeys[service]] ||
+                        data.connection?.permissions[deleteKeys[service]] ||
                         (service === "mail" &&
                           data.connection?.permissions.allowSend)
                         ? t.readWrite

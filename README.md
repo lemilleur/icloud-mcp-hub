@@ -88,9 +88,9 @@ Tests use mocked Apple services and local HTTP servers; no Apple credentials are
 
 ## Roadmap
 
-- Registration, email verification, login and account recovery.
-- Dashboard for Apple connections, service permissions and tokens.
-- PostgreSQL-backed users, browser sessions and indexed token lookup.
+- Email ownership verification, account recovery and optional MFA.
+- OAuth authorization for agents requiring it.
+- Distributed MCP sessions and rate limiting for multiple replicas.
 - Independent security review before public onboarding.
 
 ## Authors and license
