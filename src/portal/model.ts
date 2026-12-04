@@ -11,16 +11,24 @@ export class ApiError extends Error {
     public status: number,
     public code: string,
     message = code,
+    public details?: { statuses: ConnectionStatuses },
   ) {
     super(message);
   }
 }
-export type ServiceStatus = { state: "connected" | "error"; checkedAt: string };
+export type ServiceStatus = {
+  state: "connected" | "error";
+  checkedAt: string;
+  code?: "AUTH_FAILED" | "NETWORK_ERROR" | "CONNECTION_ERROR";
+  smtpState?: "connected" | "error";
+  smtpCode?: "AUTH_FAILED" | "NETWORK_ERROR" | "CONNECTION_ERROR";
+};
 export type ConnectionStatuses = Partial<
   Record<IcloudServiceName, ServiceStatus>
 >;
 export interface ConnectionInput {
   email: string;
+  mailEmail?: string;
   password: string;
   services: IcloudServiceName[];
   timezone: string;
@@ -140,7 +148,7 @@ export class PortalModel {
   async dashboard(userId: string) {
     const [connectionResult, tokenResult, events] = await Promise.all([
       this.pool.query(
-        "SELECT id,email,services,permissions,statuses,timezone,created_at,updated_at FROM apple_connections WHERE user_id=$1",
+        "SELECT id,email,mail_email,services,permissions,statuses,timezone,created_at,updated_at FROM apple_connections WHERE user_id=$1",
         [userId],
       ),
       this.pool.query(
@@ -159,6 +167,7 @@ export class PortalModel {
         ? {
             id: row.id,
             email: row.email,
+            mailEmail: row.mail_email ?? row.email,
             services: row.services as IcloudServiceName[],
             permissions: row.permissions as WritePermissions,
             statuses: row.statuses as ConnectionStatuses,
@@ -192,7 +201,10 @@ export class PortalModel {
       const services = input.services.filter(
         (service) => statuses[service]?.state === "connected",
       );
-      if (!services.length) throw new ApiError(422, "APPLE_CONNECTION_FAILED");
+      if (!services.length)
+        throw new ApiError(422, "APPLE_CONNECTION_FAILED", undefined, {
+          statuses,
+        });
       const permissions: WritePermissions = {
         readOnly: false,
         allowSend: false,
@@ -210,10 +222,10 @@ export class PortalModel {
           userId,
         ]);
         await client.query(
-          `INSERT INTO apple_connections(id,user_id,email,encrypted_app_password,services,permissions,statuses,timezone)
-          VALUES($1,$2,$3,$4,$5,$6,$7,$8)
+          `INSERT INTO apple_connections(id,user_id,email,encrypted_app_password,services,permissions,statuses,timezone,mail_email)
+          VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)
           ON CONFLICT(user_id) DO UPDATE SET email=EXCLUDED.email,encrypted_app_password=EXCLUDED.encrypted_app_password,
-          services=EXCLUDED.services,permissions=EXCLUDED.permissions,statuses=EXCLUDED.statuses,timezone=EXCLUDED.timezone,
+          services=EXCLUDED.services,permissions=EXCLUDED.permissions,statuses=EXCLUDED.statuses,timezone=EXCLUDED.timezone,mail_email=EXCLUDED.mail_email,
           revision=apple_connections.revision+1,updated_at=now()`,
           [
             randomUUID(),
@@ -224,6 +236,7 @@ export class PortalModel {
             JSON.stringify(permissions),
             JSON.stringify(statuses),
             input.timezone,
+            input.mailEmail ?? input.email,
           ],
         );
         await client.query(
@@ -255,6 +268,12 @@ export class PortalModel {
       const statuses = row.statuses as ConnectionStatuses;
       if (services.some((service) => statuses[service]?.state !== "connected"))
         throw new ApiError(400, "SERVICE_NOT_VERIFIED");
+      if (
+        services.includes("mail") &&
+        permissions.allowSend &&
+        statuses.mail?.smtpState === "error"
+      )
+        throw new ApiError(400, "SMTP_NOT_VERIFIED");
       // Disabled services cannot retain hidden write capabilities.
       if (!services.includes("calendar")) {
         permissions.allowCalendarWrite = false;
@@ -396,6 +415,7 @@ export class PostgresUserStore implements UserStore {
     return {
       id: String(row.user_id),
       email: String(row.email),
+      mailEmail: String(row.mail_email ?? row.email),
       tokenHash: String(row.token_hash),
       encryptedAppPassword: String(row.encrypted_app_password),
       services: row.services as IcloudServiceName[],

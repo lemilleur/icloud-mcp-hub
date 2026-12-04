@@ -8,6 +8,25 @@ export const copy = {
     calendar: "Календари",
     contacts: "Контакты",
     mail: "Почта",
+    mailOnly:
+      "Поддерживается только iCloud Mail. Почту Gmail, Outlook/live.ru и других внешних провайдеров через этот сервер подключить нельзя, даже если этот адрес — ваш логин Apple.",
+    mailEmail: "Адрес почты iCloud",
+    mailEmailHint:
+      "Адрес самого ящика iCloud: например, name@icloud.com, @me.com или @mac.com. Он может отличаться от логина Apple. Пароль приложения — от того же Apple-аккаунта.",
+    checkResults: "Результат проверки служб",
+    partialConnection:
+      "Подключены не все возможности. Проверьте результат ниже.",
+    smtpReady: "Отправка писем: подключена",
+    smtpUnavailable:
+      "Отправка писем недоступна. Чтение почты работает; повторите проверку SMTP перед включением отправки.",
+    checkErrors: {
+      AUTH_FAILED:
+        "Служба отклонила вход. Проверьте адрес и пароль приложения; для почты нужен адрес ящика iCloud.",
+      NETWORK_ERROR:
+        "Сервер не смог связаться со службой Apple. Возможна блокировка соединения или тайм-аут.",
+      CONNECTION_ERROR:
+        "Проверка службы не прошла. Проверьте настройки и повторите подключение.",
+    } as Record<string, string>,
     help: "Помощь",
     logout: "Выйти",
     cancel: "Отмена",
@@ -203,6 +222,7 @@ export const copy = {
       CHECK_IN_PROGRESS: "Проверка уже выполняется. Подождите её завершения.",
       CONNECT_APPLE_FIRST: "Сначала подключите Apple Account.",
       SERVICE_NOT_VERIFIED: "Сначала проверьте выбранные службы Apple.",
+      SMTP_NOT_VERIFIED: "Отправка писем ещё не прошла проверку SMTP.",
       INVALID_CSRF: "Обновите страницу и повторите действие.",
       INVALID_ORIGIN: "Адрес сайта не совпадает с настройками сервера.",
       INTERNAL_ERROR: "Не удалось выполнить запрос. Повторите чуть позже.",
@@ -218,6 +238,25 @@ export const copy = {
     calendar: "Calendars",
     contacts: "Contacts",
     mail: "Mail",
+    mailOnly:
+      "Only iCloud Mail is supported. Gmail, Outlook/live.ru and other external mail providers cannot be connected through this server, even when that address is your Apple login.",
+    mailEmail: "iCloud Mail address",
+    mailEmailHint:
+      "Your actual iCloud mailbox, for example name@icloud.com, @me.com or @mac.com. It may differ from your Apple login. Use an app password from the same Apple Account.",
+    checkResults: "Service connection results",
+    partialConnection:
+      "Some capabilities could not be connected. Check the results below.",
+    smtpReady: "Sending mail: connected",
+    smtpUnavailable:
+      "Sending mail is unavailable. Reading mail works; verify SMTP again before enabling sending.",
+    checkErrors: {
+      AUTH_FAILED:
+        "The service rejected sign-in. Check the address and app password; mail requires your iCloud mailbox address.",
+      NETWORK_ERROR:
+        "The server could not reach the Apple service. The connection may be blocked or timed out.",
+      CONNECTION_ERROR:
+        "The service check failed. Check your settings and try connecting again.",
+    } as Record<string, string>,
     help: "Help",
     logout: "Sign out",
     cancel: "Cancel",
@@ -411,6 +450,7 @@ export const copy = {
       CHECK_IN_PROGRESS: "A connection check is already running.",
       CONNECT_APPLE_FIRST: "Connect your Apple Account first.",
       SERVICE_NOT_VERIFIED: "Verify the selected Apple services first.",
+      SMTP_NOT_VERIFIED: "Sending mail has not passed SMTP verification yet.",
       INVALID_CSRF: "Refresh the page and try again.",
       INVALID_ORIGIN:
         "The site address does not match the server configuration.",

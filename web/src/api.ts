@@ -26,11 +26,21 @@ export interface User {
 export interface Connection {
   id: string;
   email: string;
+  mailEmail: string;
   services: Service[];
   permissions: Permissions;
   timezone: string;
   statuses: Partial<
-    Record<Service, { state: "connected" | "error"; checkedAt: string }>
+    Record<
+      Service,
+      {
+        state: "connected" | "error";
+        checkedAt: string;
+        code?: string;
+        smtpState?: "connected" | "error";
+        smtpCode?: string;
+      }
+    >
   >;
   createdAt: string;
   updatedAt: string;
@@ -53,6 +63,7 @@ export class ApiFailure extends Error {
   constructor(
     public code: string,
     public status: number,
+    public details?: { statuses?: Connection["statuses"] },
   ) {
     super(code);
   }
@@ -77,6 +88,7 @@ export async function api<T>(
     throw new ApiFailure(
       result.error?.code ?? "INTERNAL_ERROR",
       response.status,
+      result.error?.details,
     );
   return result as T;
 }

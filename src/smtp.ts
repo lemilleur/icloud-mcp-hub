@@ -33,7 +33,7 @@ export function createSmtpSender(config: IcloudConfig): MailSender {
     disableFileAccess: !config.allowFileAttachments,
     disableUrlAccess: true,
     auth: {
-      user: config.email,
+      user: config.mailEmail ?? config.email,
       pass: config.appPassword,
     },
     tls: { minVersion: "TLSv1.2" },
@@ -104,8 +104,13 @@ export class SmtpMailer {
 
   async send(input: SendEmailInput): Promise<{ messageId: string }> {
     assertAllowed(this.config.permissions, "allowSend", "send email");
-    if (!this.config.allowFileAttachments && (input.attachmentPaths?.length ?? 0) > 0) {
-      throw new Error("File attachments are only available in local stdio mode, not on the hosted HTTP server.");
+    if (
+      !this.config.allowFileAttachments &&
+      (input.attachmentPaths?.length ?? 0) > 0
+    ) {
+      throw new Error(
+        "File attachments are only available in local stdio mode, not on the hosted HTTP server.",
+      );
     }
     if (!input.subject.trim()) {
       throw new Error("subject is required.");
@@ -121,7 +126,7 @@ export class SmtpMailer {
         ),
       );
       return await this.sender.send({
-        from: this.config.email,
+        from: this.config.mailEmail ?? this.config.email,
         to: input.to,
         cc: input.cc,
         bcc: input.bcc,
@@ -141,6 +146,10 @@ export class SmtpMailer {
   }
 
   async composeDraft(input: SendEmailInput): Promise<Buffer> {
-    return composeRfc822(this.config.email, input, this.config.attachmentRoot);
+    return composeRfc822(
+      this.config.mailEmail ?? this.config.email,
+      input,
+      this.config.attachmentRoot,
+    );
   }
 }

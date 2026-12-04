@@ -8,11 +8,17 @@ The React dashboard, REST API and Streamable HTTP MCP endpoint run in one Node.j
 
 1. Register with an email, name and a unique password of at least 12 characters. This creates a Hub account, separate from your Apple Account.
 2. Open **Apple Account** and enter your Apple login and a dedicated [app-specific password](https://support.apple.com/en-ie/102654). Never enter your main Apple password. Pick services and your time zone, then check the connection.
-3. Open **Services**. Choose the verified services the agent may use. Reading is enabled for selected services; writing, sending mail and deleting are separate opt-in permissions. Writes start disabled. Mail checking verifies both IMAP and SMTP. Failed services stay disabled; partial success is shown individually.
+3. Open **Services**. Choose the verified services the agent may use. Reading is enabled for selected services; writing, sending mail and deleting are separate opt-in permissions. Writes start disabled. IMAP and SMTP are checked independently: if SMTP fails, reading remains available and sending cannot be enabled until SMTP verification succeeds. Failed services stay disabled; partial success is shown individually.
 4. Open **Connect an agent**, issue a personal token and copy the endpoint and client configuration. The full token is shown once. Store it in your agent's secret configuration.
 5. Rotate or revoke a token at any time. Changing the Apple connection revokes its previous token and resets write permissions. Disconnecting removes stored Apple credentials and associated tokens; it does not delete Apple data.
 
 The UI supports Russian and English and saves only the language preference in local storage. Tokens and passwords are never saved there.
+
+## Apple login and mailbox address
+
+Calendar and Contacts accept an Apple login with any email domain. For mail, enter the **actual iCloud mailbox address** in the separate iCloud Mail address field, using an app password from the same Apple Account. iCloud Mail includes `@icloud.com`, `@me.com`, `@mac.com` and custom domains hosted by iCloud Mail.
+
+This server cannot connect Gmail, Outlook/live.ru, Mail.ru or other external mail providers, even when that address is your Apple login. This does not affect Calendar or Contacts.
 
 ## Deployment configuration
 

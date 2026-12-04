@@ -88,6 +88,7 @@ async function register(email: string): Promise<Session> {
 }
 const connection = {
   email: "apple@example.com",
+  mailEmail: "mailbox@icloud.com",
   password: applePassword,
   services: ["calendar", "contacts", "mail"],
   timezone: "Europe/Moscow",
@@ -225,6 +226,7 @@ describe("PostgreSQL dashboard and HTTP security", () => {
     expect(text).not.toContain("encrypted_app_password");
     const data = JSON.parse(text);
     expect(data.connection.services).toEqual(["calendar", "contacts"]);
+    expect(data.connection.mailEmail).toBe("mailbox@icloud.com");
     expect(data.connection.statuses.mail.state).toBe("error");
     expect(data.connection.permissions.allowCalendarWrite).toBe(false);
     const stored = (
@@ -247,6 +249,9 @@ describe("PostgreSQL dashboard and HTTP security", () => {
       alice,
     );
     expect(failed.status).toBe(422);
+    expect((await failed.json()).error.details.statuses.mail.state).toBe(
+      "error",
+    );
     expect((await model.dashboard(alice.id)).connection?.services).toEqual([
       "calendar",
       "contacts",
@@ -297,6 +302,9 @@ describe("PostgreSQL dashboard and HTTP security", () => {
     const first = (await response.json()).secret as string;
     expect(first).toMatch(/^[A-Za-z0-9_-]{43}$/);
     expect((await findUserByToken(store, first))?.id).toBe(alice.id);
+    expect((await findUserByToken(store, first))?.mailEmail).toBe(
+      "mailbox@icloud.com",
+    );
     const metadata = JSON.stringify(await model.dashboard(alice.id));
     expect(metadata).not.toContain(first);
     expect(
@@ -390,6 +398,44 @@ describe("PostgreSQL dashboard and HTTP security", () => {
     } finally {
       await closeUserSessions(runtime, alice.id);
     }
+  });
+
+  it("allows verified IMAP while preventing unverified SMTP sending", async () => {
+    const mailModel = new PortalModel(
+      pool,
+      await importEncryptionKey(keyHex),
+      async () => ({
+        mail: {
+          state: "connected",
+          smtpState: "error",
+          smtpCode: "NETWORK_ERROR",
+          checkedAt: new Date().toISOString(),
+        },
+      }),
+      invalidate,
+    );
+    await mailModel.connect(bob.id, { ...connection, services: ["mail"] });
+    const attempted = await call(
+      "/api/apple/permissions",
+      "PUT",
+      { services: ["mail"], permissions: { ...permissions, allowSend: true } },
+      bob,
+    );
+    expect(attempted.status).toBe(400);
+    expect((await attempted.json()).error.code).toBe("SMTP_NOT_VERIFIED");
+    const allowed = await call(
+      "/api/apple/permissions",
+      "PUT",
+      {
+        services: ["mail"],
+        permissions: { ...permissions, allowSend: false, allowMailWrite: true },
+      },
+      bob,
+    );
+    expect(allowed.status).toBe(200);
+    expect((await allowed.json()).connection.permissions.allowMailWrite).toBe(
+      true,
+    );
   });
 
   it("cascades disconnect and account deletion without exposing another user's data", async () => {

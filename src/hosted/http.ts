@@ -134,7 +134,7 @@ async function handleMcp(
   runtime.sessions = sessions;
   await pruneHostedSessions(runtime);
   const userStateHash = await hashToken(JSON.stringify([
-    user.id, user.email, user.tokenHash, user.encryptedAppPassword,
+    user.id, user.email, user.mailEmail, user.tokenHash, user.encryptedAppPassword,
     user.services, user.timezone, user.permissions, user.updatedAt, user.revokedAt,
   ]));
   // Changing permissions, credentials or token invalidates all previous sessions for this owner.
@@ -192,6 +192,7 @@ async function createMcpSession(
 
   const config = buildConfig({
     email: user.email,
+    mailEmail: user.mailEmail,
     appPassword,
     services,
     timezone: user.timezone,

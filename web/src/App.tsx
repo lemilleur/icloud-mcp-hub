@@ -32,6 +32,7 @@ import {
   ApiFailure,
   emptyPermissions,
   type Dashboard,
+  type Connection,
   type Service,
   type PermissionKey,
   type Permissions,
@@ -86,7 +87,7 @@ interface Context {
   report: Report;
   refresh: () => Promise<void>;
   notify: (text: string) => void;
-  mutate: (path: string, method: string, body?: unknown) => Promise<void>;
+  mutate: (path: string, method: string, body?: unknown) => Promise<Dashboard>;
 }
 
 function Button({
@@ -351,6 +352,53 @@ function Empty({ t, go }: { t: Text; go: Go }) {
   );
 }
 
+function CheckResults({
+  statuses,
+  t,
+}: {
+  statuses: Connection["statuses"];
+  t: Text;
+}) {
+  return (
+    <section className="check-results" aria-live="polite">
+      <h3>{t.checkResults}</h3>
+      {serviceNames
+        .filter((service) => statuses[service])
+        .map((service) => {
+          const status = statuses[service]!;
+          return (
+            <div className="check-result" key={service}>
+              <strong>{t[service]}</strong>
+              <span
+                className={
+                  status.state === "connected" ? "check-success" : "check-error"
+                }
+              >
+                {status.state === "connected"
+                  ? t.connected
+                  : (t.checkErrors[status.code ?? "CONNECTION_ERROR"] ??
+                    t.checkFailed)}
+              </span>
+              {service === "mail" && status.smtpState && (
+                <span
+                  className={
+                    status.smtpState === "connected"
+                      ? "check-success"
+                      : "check-error"
+                  }
+                >
+                  {status.smtpState === "connected"
+                    ? t.smtpReady
+                    : `${t.smtpUnavailable} ${t.checkErrors[status.smtpCode ?? "CONNECTION_ERROR"] ?? ""}`}
+                </span>
+              )}
+            </div>
+          );
+        })}
+    </section>
+  );
+}
+
 export function App() {
   const [lang, setLang] = useState<Language>(() =>
     localStorage.getItem("hub-language") === "en" ? "en" : "ru",
@@ -379,7 +427,9 @@ export function App() {
   };
   const mutate = async (path: string, method: string, body?: unknown) => {
     await api(path, method, body, data?.csrf);
-    await refresh();
+    const next = await api<Dashboard>("/me");
+    setData(next);
+    return next;
   };
   useEffect(() => {
     void api<Dashboard>("/me")
@@ -900,8 +950,20 @@ function ConnectionPage({
 }: Context) {
   const [email, setEmail] = useState(data.connection?.email ?? ""),
     [password, setPassword] = useState("");
+  const [mailEmail, setMailEmail] = useState(() => {
+    const saved = data.connection?.mailEmail ?? data.connection?.email ?? "";
+    return data.connection?.statuses.mail?.state === "connected" ||
+      /@(icloud\.com|me\.com|mac\.com)$/iu.test(saved)
+      ? saved
+      : "";
+  });
+  const [lastStatuses, setLastStatuses] = useState<
+    Connection["statuses"] | null
+  >(null);
   const [selected, setSelected] = useState<Service[]>(
-    data.connection?.services ?? ["calendar", "contacts"],
+    data.connection
+      ? serviceNames.filter((service) => !!data.connection!.statuses[service])
+      : ["calendar", "contacts"],
   );
   const [timezone, setTimezone] = useState(
     data.connection?.timezone ??
@@ -915,22 +977,29 @@ function ConnectionPage({
   async function submit(event: FormEvent) {
     event.preventDefault();
     setLocalError("");
+    setLastStatuses(null);
     if (!selected.length) {
       setLocalError(t.atLeastOne);
       return;
     }
     setBusy(true);
     try {
-      await mutate("/apple/connect", "POST", {
+      const updated = await mutate("/apple/connect", "POST", {
         email: email.trim(),
+        ...(selected.includes("mail") ? { mailEmail: mailEmail.trim() } : {}),
         password: password.trim(),
         services: selected,
         timezone,
       });
       setPassword("");
-      notify(t.connectedNotice);
-      go("/services");
+      const partial = Object.values(updated.connection?.statuses ?? {}).some(
+        (status) => status.state === "error" || status.smtpState === "error",
+      );
+      notify(partial ? t.partialConnection : t.connectedNotice);
+      if (!partial) go("/services");
     } catch (error) {
+      if (error instanceof ApiFailure && error.details?.statuses)
+        setLastStatuses(error.details.statuses);
       report(error);
     } finally {
       setBusy(false);
@@ -957,6 +1026,12 @@ function ConnectionPage({
             </div>
           )}
           <form onSubmit={submit} className="connection-form">
+            {(lastStatuses ?? data.connection?.statuses) && (
+              <CheckResults
+                statuses={lastStatuses ?? data.connection!.statuses}
+                t={t}
+              />
+            )}
             <Field id="apple-email" label={t.appleEmail}>
               <input
                 id="apple-email"
@@ -998,6 +1073,28 @@ function ConnectionPage({
                 </label>
               ))}
             </fieldset>
+            {selected.includes("mail") && (
+              <div className="mail-connection-fields">
+                <p className="mail-only-note">{t.mailOnly}</p>
+                <Field
+                  id="mail-email"
+                  label={t.mailEmail}
+                  hint={t.mailEmailHint}
+                >
+                  <input
+                    id="mail-email"
+                    type="email"
+                    autoComplete="off"
+                    value={mailEmail}
+                    onChange={(event) => setMailEmail(event.target.value)}
+                    required
+                    maxLength={254}
+                    placeholder="name@icloud.com"
+                    aria-describedby="mail-email-hint"
+                  />
+                </Field>
+              </div>
+            )}
             <Field id="timezone" label={t.timezone}>
               <select
                 id="timezone"
@@ -1147,6 +1244,9 @@ function ServicesPage({ data, t, go, report, mutate, notify }: Context) {
                 </div>
               </div>
               <div className="permission-body">
+                {service === "mail" && (
+                  <p className="mail-only-note">{t.mailOnly}</p>
+                )}
                 <Switch
                   label={t.access}
                   hint={t.accessHint}
@@ -1162,7 +1262,12 @@ function ServicesPage({ data, t, go, report, mutate, notify }: Context) {
                 />
                 {!verified ? (
                   <p className="not-verified">
-                    {t.notVerified}{" "}
+                    {data.connection!.statuses[service]?.state === "error"
+                      ? t.checkErrors[
+                          data.connection!.statuses[service]?.code ??
+                            "CONNECTION_ERROR"
+                        ]
+                      : t.notVerified}{" "}
                     <Link go={go} href="/connection">
                       {t.connection}
                     </Link>
@@ -1188,10 +1293,18 @@ function ServicesPage({ data, t, go, report, mutate, notify }: Context) {
                       <Switch
                         label={t.sendMail}
                         checked={permissions.allowSend}
-                        disabled={!enabled || busy}
+                        disabled={
+                          !enabled ||
+                          busy ||
+                          data.connection!.statuses.mail?.smtpState === "error"
+                        }
                         onChange={(value) => setPermission("allowSend", value)}
                       />
                     )}
+                    {service === "mail" &&
+                      data.connection!.statuses.mail?.smtpState === "error" && (
+                        <p className="not-verified">{t.smtpUnavailable}</p>
+                      )}
                     <Switch
                       label={
                         service === "calendar"

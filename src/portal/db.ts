@@ -44,20 +44,27 @@ export async function transaction<T>(
 }
 
 export async function migrate(pool: SqlPool): Promise<void> {
-  const sql = await readFile(
-    new URL("../../migrations/001_portal.sql", import.meta.url),
-    "utf8",
-  );
+  const migrations = ["001_portal.sql", "002_mail_email.sql"];
   await transaction(pool, async (client) => {
     await client.query("SELECT pg_advisory_xact_lock(918247301)");
     await client.query(
       "CREATE TABLE IF NOT EXISTS schema_migrations (version integer PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())",
     );
-    const applied = await client.query(
-      "SELECT version FROM schema_migrations WHERE version = 1",
-    );
-    if (applied.rows.length) return;
-    await client.query(sql);
-    await client.query("INSERT INTO schema_migrations(version) VALUES (1)");
+    for (const [index, file] of migrations.entries()) {
+      const version = index + 1;
+      const applied = await client.query(
+        "SELECT version FROM schema_migrations WHERE version=$1",
+        [version],
+      );
+      if (applied.rows.length) continue;
+      const sql = await readFile(
+        new URL(`../../migrations/${file}`, import.meta.url),
+        "utf8",
+      );
+      await client.query(sql);
+      await client.query("INSERT INTO schema_migrations(version) VALUES ($1)", [
+        version,
+      ]);
+    }
   });
 }

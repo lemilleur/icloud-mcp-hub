@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Separate Apple Account login from the iCloud mailbox address; preserve IMAP access when SMTP verification fails and show sanitized per-service diagnostics.
+- Replace time-zone suggestions with a native dropdown.
+
 - Add a Russian/English React dashboard with registration, login, account settings and password changes.
 - Add PostgreSQL persistence, transactional startup migrations, hashed browser sessions and CSRF protection.
 - Verify Apple services before storing encrypted credentials; enable services and write/delete permissions independently.

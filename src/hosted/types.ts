@@ -4,6 +4,7 @@ export interface StoredUser {
   id: string;
   /** iCloud address. Visible to the server operator. */
   email: string;
+  mailEmail?: string;
   tokenHash: string;
   encryptedAppPassword: string;
   services: IcloudServiceName[];

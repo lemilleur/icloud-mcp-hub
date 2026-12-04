@@ -243,6 +243,7 @@ export function createPortalHandler(
             z
               .object({
                 email,
+                mailEmail: email.optional(),
                 password: z.string().regex(/^[a-zA-Z]{4}(?:-[a-zA-Z]{4}){3}$/u),
                 services,
                 timezone: z
@@ -318,7 +319,12 @@ export function createPortalHandler(
       }
     } catch (error) {
       if (error instanceof ApiError)
-        return json(error.status, { error: { code: error.code } });
+        return json(error.status, {
+          error: {
+            code: error.code,
+            ...(error.details ? { details: error.details } : {}),
+          },
+        });
       if (error instanceof Error && error.message === "AUTH_BUSY")
         return json(429, { error: { code: "TOO_MANY_REQUESTS" } });
       structuredLog("portal_request_failed", { route: url.pathname });

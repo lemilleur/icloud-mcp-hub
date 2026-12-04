@@ -683,6 +683,39 @@ svg {
   line-height: 1.45;
   margin-top: 7px;
 }
+.mail-only-note {
+  margin: 0 0 18px;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.mail-connection-fields {
+  border-top: 1px solid var(--border);
+  padding-top: 22px;
+}
+.check-results {
+  padding: 18px;
+  margin-bottom: 28px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.check-results h3 {
+  margin: 0 0 14px;
+  font-size: 1rem;
+}
+.check-result {
+  display: grid;
+  gap: 5px;
+  margin-top: 13px;
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+.check-success {
+  color: #18743b;
+}
+.check-error {
+  color: #ad342b;
+}
 .password-field {
   position: relative;
 }

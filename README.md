@@ -16,6 +16,8 @@ Self-hosted access to **iCloud Calendar, Contacts and Mail** from AI agents thro
 | Contacts / CardDAV | Contacts and groups | Create/update contacts and groups, delete contacts |
 | Mail / IMAP + SMTP | Folders, search, messages | Send/reply/forward, drafts, flags, moves, trash, permanent deletion |
 
+Mail means **iCloud Mail only**, not Gmail, Outlook or another mailbox used as your Apple login. The dashboard accepts a separate iCloud mailbox address; Calendar and Contacts still use your Apple login.
+
 Notes, modern Reminders, iMessage, Safari, Photos, Drive and Keychain are outside this project's supported app-password interfaces.
 
 ## Requirements

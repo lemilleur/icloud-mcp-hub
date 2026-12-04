@@ -41,6 +41,8 @@ export interface WritePermissions {
 
 export interface IcloudConfig {
   email: string;
+  /** iCloud mailbox login, which can differ from the Apple Account login. */
+  mailEmail?: string;
   appPassword: string;
   services: readonly IcloudServiceName[];
   timezone: string;
@@ -196,6 +198,7 @@ export function serviceEnabled(config: IcloudConfig, name: IcloudServiceName): b
 
 export interface BuildConfigInput {
   email: string;
+  mailEmail?: string;
   appPassword: string;
   services?: readonly IcloudServiceName[];
   timezone?: string;
@@ -216,6 +219,7 @@ export function buildConfig(input: BuildConfigInput): IcloudConfig {
   const env = input.env ?? {};
   return {
     email: input.email,
+    mailEmail: input.mailEmail ?? input.email,
     appPassword: input.appPassword,
     services: input.services ?? parseServices(readEnv(env, "ICLOUD_SERVICES")),
     timezone: input.timezone ?? readEnv(env, "ICLOUD_TIMEZONE") ?? DEFAULT_TIMEZONE,
@@ -258,7 +262,7 @@ export function secretsFromConfig(config: IcloudConfig): string[] {
 
 export function mailAccountFromConfig(config: IcloudConfig): MailAccount {
   return {
-    email: config.email,
+    email: config.mailEmail ?? config.email,
     appPassword: config.appPassword,
     host: config.mail.host,
     port: config.mail.port,
