@@ -65,6 +65,8 @@ curl http://127.0.0.1:8788/healthz
 
 ## Документация
 
+- [Как подключить Алису AI — инструкция на сайте, без входа](https://apple.webcreww.ru/help/alice)
+
 - [Личный кабинет, PostgreSQL и модель защиты](docs/dashboard.ru.md)
 
 | Тема | Русский | English |

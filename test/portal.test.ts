@@ -1,4 +1,7 @@
 import { PGlite } from "@electric-sql/pglite";
+import { mkdtemp, writeFile, unlink, rmdir } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { migrate, type SqlPool, type SqlResult } from "../src/portal/db.js";
 import { PortalModel, PostgresUserStore } from "../src/portal/model.js";
@@ -498,6 +501,56 @@ describe("PostgreSQL dashboard and HTTP security", () => {
       ).status,
     ).toBe(200);
   }, 15_000);
+
+  it("serves the public Alice guide without login while keeping API authentication required", async () => {
+    const directory = await mkdtemp(
+      path.join(os.tmpdir(), "hub-public-guide-"),
+    );
+    const index = path.join(directory, "index.html");
+    await writeFile(
+      index,
+      "<!doctype html><title>Hub guide</title><div id='root'></div>",
+    );
+    const publicHandler = createPortalHandler(
+      model,
+      {
+        publicUrl: origin,
+        csrfKey: Buffer.from(keyHex, "hex"),
+        staticDirectory: directory,
+      },
+      async () => new Response("mcp"),
+    );
+    try {
+      const page = await publicHandler(
+        new Request(`${origin}/help/alice`),
+        "test-peer",
+      );
+      expect(page.status).toBe(200);
+      expect(page.headers.get("content-type")).toContain("text/html");
+      expect(await page.text()).toContain("Hub guide");
+      const head = await publicHandler(
+        new Request(`${origin}/help/alice`, { method: "HEAD" }),
+        "test-peer",
+      );
+      expect(head.status).toBe(200);
+      expect(await head.text()).toBe("");
+      expect(
+        (await publicHandler(new Request(`${origin}/api/me`), "test-peer"))
+          .status,
+      ).toBe(401);
+      expect(
+        (
+          await publicHandler(
+            new Request(`${origin}/help/../../.env`),
+            "test-peer",
+          )
+        ).status,
+      ).toBe(404);
+    } finally {
+      await unlink(index);
+      await rmdir(directory);
+    }
+  });
 
   it("checks database health, forwards MCP and prevents arbitrary static file reads", async () => {
     expect((await call("/healthz")).status).toBe(200);

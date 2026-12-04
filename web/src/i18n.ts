@@ -161,6 +161,16 @@ export const copy = {
     headerIssuedHint:
       "Для клиента с готовым HTTP-заголовком скопируйте это значение целиком. В поле API-токена Алисы нужен только сам токен без Bearer: префикс добавит её шаблон.",
     aliceTitle: "Как подключить Алису AI: 5 шагов",
+    aliceGuideLink: "Как подключить Алису AI",
+    alicePublicTitle: "Подключите свой iCloud к Алисе AI",
+    alicePublicIntro:
+      "Инструкция для пользователей: от регистрации до первого запроса. Её можно читать без входа. Оставьте эту страницу открытой, а сайт и Алису откройте в соседних вкладках.",
+    aliceGetStarted: "Зарегистрироваться",
+    aliceOpenDashboard: "Открыть мой кабинет",
+    aliceScreenshotForm: "Пример: форма «Новый плагин» в Алисе AI",
+    aliceScreenshotAuth:
+      "Пример: «Дополнительно», API-токен и поле «Токен аккаунта»",
+    aliceScreenshotZoom: "Открыть скриншот крупнее",
     aliceStepToken: "Получите токен на этом сайте",
     aliceStepTokenHelp:
       "В разделе «Аккаунт Apple» подключите свой аккаунт. В разделе «Функции» включите нужные службы. Затем здесь, в «Подключении агента», нажмите «Создать токен» и скопируйте всю строку кнопкой рядом с ней. Сохраните её: повторно открыть полный токен нельзя.",
@@ -452,6 +462,15 @@ export const copy = {
     headerIssuedHint:
       "Copy this complete value for clients accepting a ready-made HTTP header. Alice's API token field requires only the token without Bearer: its template adds the prefix.",
     aliceTitle: "Connect Alice AI in 5 steps",
+    aliceGuideLink: "How to connect Alice AI",
+    alicePublicTitle: "Connect your iCloud to Alice AI",
+    alicePublicIntro:
+      "A user guide from registration to your first request, available without signing in. Keep this page open and use neighboring tabs for the dashboard and Alice.",
+    aliceGetStarted: "Create an account",
+    aliceOpenDashboard: "Open my dashboard",
+    aliceScreenshotForm: "Example: Alice AI's New plugin form",
+    aliceScreenshotAuth: "Example: Advanced, API token and Account token field",
+    aliceScreenshotZoom: "Open the larger screenshot",
     aliceStepToken: "Get your token on this site",
     aliceStepTokenHelp:
       "Connect your account under Apple Account. Enable the services you need under Features. Then return to Connect an agent, click Create token and copy the complete string using its copy button. Save it: the full token cannot be displayed again.",

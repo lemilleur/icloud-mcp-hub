@@ -2,6 +2,7 @@
 
 [English](setup-alice.md) · [Русский](setup-alice.ru.md) · [Dashboard](https://apple.webcreww.ru/agent)
 
+This guide is also available [on the website with screenshots, without signing in](https://apple.webcreww.ru/help/alice).
 Get your personal token on our site, then fill in one form in Alice. No MCP knowledge is needed: copy the values below. This example uses WebCreww's server at `https://apple.webcreww.ru`.
 
 ## 1. Get your token on our site

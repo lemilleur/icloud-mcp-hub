@@ -65,6 +65,8 @@ The JSON wrapper depends on the agent. Never put tokens in URLs or chat messages
 
 ## Documentation
 
+- [Connect Alice AI — public guide, no login required](https://apple.webcreww.ru/help/alice)
+
 - [Dashboard, PostgreSQL and security model](docs/dashboard.md)
 
 | Topic | English | Русский |

@@ -38,6 +38,8 @@ import {
   type Permissions,
 } from "./api";
 import { copy, type Language, type Text } from "./i18n";
+import aliceFormImage from "./assets/alice-new-plugin.png";
+import aliceAuthImage from "./assets/alice-api-token.png";
 
 const serviceNames: Service[] = ["calendar", "contacts", "mail"];
 const commonTimezones = [
@@ -411,6 +413,7 @@ export function App() {
   const [help, setHelp] = useState(false),
     [busyLogout, setBusyLogout] = useState(false);
   const t = copy[lang];
+  const isPublicAliceGuide = location === "/help/alice";
   const go: Go = (path) => {
     window.history.pushState({}, "", path);
     setLocation(path);
@@ -530,7 +533,36 @@ export function App() {
           )}
         </div>
       </header>
-      {loading ? (
+      {isPublicAliceGuide ? (
+        <main id="main" className="main-container public-alice-guide">
+          {error && (
+            <div className="alert error" role="alert">
+              {error}
+            </div>
+          )}
+          <Heading title={t.alicePublicTitle} subtitle={t.alicePublicIntro} />
+          <div className="guide-start-actions">
+            <Link
+              href={data ? "/agent" : "/register"}
+              go={go}
+              className="button primary"
+            >
+              {data ? t.aliceOpenDashboard : t.aliceGetStarted}
+            </Link>
+            {!data && (
+              <Link href="/login" go={go}>
+                {t.login}
+              </Link>
+            )}
+          </div>
+          <AliceGuide
+            t={t}
+            report={report}
+            mcpUrl={data?.mcpUrl ?? `${window.location.origin}/mcp`}
+            showExamples
+          />
+        </main>
+      ) : loading ? (
         <main id="main" className="loading-screen">
           <CloudIcon
             size={60}
@@ -610,6 +642,9 @@ export function App() {
         <span>
           {t.brand} · {t.footer}
         </span>
+        <Link href="/help/alice" go={go}>
+          {t.aliceGuideLink}
+        </Link>
         <button type="button" onClick={() => setHelp(true)}>
           {t.about}
         </button>
@@ -636,6 +671,16 @@ export function App() {
             ))}
           </div>
           <p className="muted">{t.independent}</p>
+          <Link
+            href="/help/alice"
+            className="help-guide-link"
+            go={(path) => {
+              setHelp(false);
+              go(path);
+            }}
+          >
+            {t.aliceGuideLink}
+          </Link>
           <a
             className="text-link"
             href={`https://github.com/lemilleur/icloud-mcp-hub/blob/main/README${lang === "ru" ? ".ru" : ""}.md`}
@@ -718,6 +763,9 @@ function AuthPage({
           </span>
           <h2>{registering ? t.createTitle : t.welcome}</h2>
           <p>{t.accountHint}</p>
+          <Link href="/help/alice" go={go} className="auth-guide-link">
+            {t.aliceGuideLink}
+          </Link>
         </div>
         <form onSubmit={submit} key={mode}>
           {registering && (
@@ -1406,14 +1454,55 @@ function AccessHeader({
   );
 }
 
+function GuideScreenshot({
+  src,
+  caption,
+  width,
+  height,
+  t,
+}: {
+  src: string;
+  caption: string;
+  width: number;
+  height: number;
+  t: Text;
+}) {
+  return (
+    <figure className="guide-screenshot">
+      <a
+        href={src}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={`${caption}. ${t.aliceScreenshotZoom}`}
+      >
+        <img
+          src={src}
+          alt={caption}
+          width={width}
+          height={height}
+          loading="lazy"
+        />
+      </a>
+      <figcaption>
+        {caption} ·{" "}
+        <a href={src} target="_blank" rel="noreferrer">
+          {t.aliceScreenshotZoom}
+        </a>
+      </figcaption>
+    </figure>
+  );
+}
+
 function AliceGuide({
   t,
   report,
   mcpUrl,
+  showExamples = false,
 }: {
   t: Text;
   report: Report;
   mcpUrl: string;
+  showExamples?: boolean;
 }) {
   return (
     <section className="alice-guide">
@@ -1424,6 +1513,22 @@ function AliceGuide({
           <h3>{t.aliceStepToken}</h3>
           <p>{t.aliceStepTokenHelp}</p>
           <p className="field-hint">{t.aliceTokenAlready}</p>
+          <details className="optional-instruction">
+            <summary>{t.passwordGuide}</summary>
+            <ol className="instructions">
+              <li>{t.guide1}</li>
+              <li>{t.guide2}</li>
+              <li>{t.guide3}</li>
+            </ol>
+            <a
+              href="https://account.apple.com"
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t.openApple}
+            </a>
+            <p className="field-hint">{t.appPasswordHint}</p>
+          </details>
         </li>
         <li>
           <h3>{t.aliceStepForm}</h3>
@@ -1436,6 +1541,15 @@ function AliceGuide({
           >
             {t.openAlice}
           </a>
+          {showExamples && (
+            <GuideScreenshot
+              src={aliceFormImage}
+              caption={t.aliceScreenshotForm}
+              width={977}
+              height={1120}
+              t={t}
+            />
+          )}
           <dl className="connection-fields">
             <div>
               <dt>{t.aliceIcon}</dt>
@@ -1480,6 +1594,15 @@ function AliceGuide({
         <li>
           <h3>{t.aliceStepAdvanced}</h3>
           <p>{t.aliceStepAdvancedHelp}</p>
+          {showExamples && (
+            <GuideScreenshot
+              src={aliceAuthImage}
+              caption={t.aliceScreenshotAuth}
+              width={913}
+              height={1329}
+              t={t}
+            />
+          )}
           <dl className="connection-fields">
             <div>
               <dt>{t.aliceProtocol}</dt>
@@ -1582,6 +1705,9 @@ function AgentPage({
   return (
     <>
       <Heading title={t.agentTitle} subtitle={t.agentIntro} />
+      <Link href="/help/alice" go={go} className="agent-guide-link">
+        {t.aliceGuideLink}
+      </Link>
       {!data.connection ? (
         <>
           <Empty t={t} go={go} />

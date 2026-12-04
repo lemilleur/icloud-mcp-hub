@@ -140,6 +140,7 @@ export function createPortalHandler(
           "/services",
           "/agent",
           "/settings",
+          "/help/alice",
         ].includes(url.pathname)
       ) {
         return json(404, { error: { code: "NOT_FOUND" } });
