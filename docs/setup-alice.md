@@ -1,60 +1,82 @@
-# Connect to Alice AI
+# Connect Alice AI in 5 steps
 
-[English](setup-alice.md) · [Русский](setup-alice.ru.md) · [Dashboard](dashboard.md)
+[English](setup-alice.md) · [Русский](setup-alice.ru.md) · [Dashboard](https://apple.webcreww.ru/agent)
 
-This example follows Alice AI's **New plugin** form shown in the Russian UI. It uses WebCreww's deployment at `https://apple.webcreww.ru`; replace the domain for your own instance.
+Get your personal token on our site, then fill in one form in Alice. No MCP knowledge is needed: copy the values below. This example uses WebCreww's server at `https://apple.webcreww.ru`.
 
-## 1. Get your token
+## 1. Get your token on our site
 
-Open [Connect an agent](https://apple.webcreww.ru/agent) in Hub. Connect your Apple Account, select permissions under Features and create a token. Save the full token when it is shown.
+1. Register or sign in at [apple.webcreww.ru](https://apple.webcreww.ru).
+2. Connect your Apple Account under **Apple Account**, using a dedicated app password.
+3. Enable the services you need under **Features**. Enable **Calendar** for the calendar test.
+4. Open **Connect an agent → Create token**.
+5. Click **Copy next to the token itself** and save the complete string. It cannot be displayed again.
 
-Use the **MCP token issued by Hub**, not your Apple password or app-specific password. The masked prefix shown later does not authenticate. If you did not save the full token, replace it and update every connected agent; replacing it revokes the old token.
+The token is your personal MCP access key, **not your Apple password or app password**. Use an already saved token if you have one; creating another is unnecessary. The masked display prefix shown later will not authenticate.
 
-## 2. Fill in New plugin
+## 2. Open Alice's plugin form
 
-| Field in the screenshot | Value |
+Open [Alice AI](https://alice.yandex.ru) in a new tab. Choose **Plugins / Плагины** in the left menu and click **+** to open **New plugin / Новый плагин**.
+
+| Field in Alice | What to do |
 | --- | --- |
-| Icon / Иконка | Optional; uploads must be PNG, at least 256 × 256 pixels |
-| Name / Название | `iCloud MCP Hub` |
-| Description / Описание | `Access to my iCloud calendars, contacts and mail` |
-| MCP server address / Адрес MCP-сервера | `https://apple.webcreww.ru/mcp` |
-| Instruction / Инструкция | Optional; leave blank or use the example below |
+| Icon / Иконка | Skip it, or upload PNG at least 256 × 256 pixels |
+| Name / Название | Paste `iCloud MCP Hub` |
+| Description / Описание | Paste `Access to my iCloud calendars, contacts and mail` |
+| MCP server address / Адрес MCP-сервера | Paste `https://apple.webcreww.ru/mcp` |
+| Instruction / Инструкция | You can leave this empty |
 
-Suggested instruction:
+Optional instruction:
 
 > Use this plugin to work with my iCloud calendars, contacts and mail. Change data only when I explicitly ask. Ask for confirmation before deleting data. Respect my time zone and available permissions.
 
-## 3. Configure API token under Advanced
+## 3. Expand Advanced
 
-Expand **Advanced / Дополнительно** in Alice's actual form and set:
+Click **Advanced / Дополнительно** in the same form. Choose **API token / API-токен** as the authentication method; the header and token fields will appear.
 
-| Field | Value |
+| Field in Alice | Select or paste |
 | --- | --- |
 | Connection protocol / Протокол подключения | `Streamable HTTP` |
 | Authentication method / Способ авторизации | API token / API-токен |
 | HTTP header name / Имя HTTP-заголовка | `Authorization` |
 | HTTP header template / Шаблон HTTP-заголовка | `Bearer {token}` |
 
-**Enter `Bearer {token}` literally:** include the braces, use one space after `Bearer`, and omit quotes. This is a template, not a secret field. Do not paste your personal token into the template or select OAuth: Hub uses Bearer authentication.
+**Copy `Bearer {token}` literally.** Do not replace anything: retain Bearer, one space and `{token}` with braces. Your personal token goes in a **different field in the next step**. Do not choose No authentication or OAuth.
 
-When connecting the plugin, Alice may ask for the actual **API token**. Paste only the complete Hub token into that protected field, **without `Bearer`**. Alice substitutes it for `{token}`. The template already includes the prefix; entering it again would duplicate it.
+## 4. Fill in Account token
 
-Do not paste credentials into the description, instruction, URL or chat. Apple credentials stay in Hub.
+Scroll down in the form. **Account token / Токен аккаунта** is below **HTTP header template / Шаблон HTTP-заголовка**.
 
-Other MCP clients may request a complete HTTP header **value** instead of a **template**. Those clients use `Bearer YOUR_PERSONAL_TOKEN`, replacing the placeholder with the actual token:
+**Paste the complete token copied in step 1 into this field.**
 
-```http
-Authorization: Bearer YOUR_PERSONAL_TOKEN
-```
+- Only the token: **no `Bearer`**, quotes or braces.
+- Do not enter your Apple password or app password.
+- Do not enter `{token}` here: that text belongs only in the template above.
 
-Do not confuse this complete value with Alice's literal template `Bearer {token}`.
+Alice substitutes this secret for `{token}` in the template. Do not put secrets in the description, instruction, server address or chat.
 
-## 4. Test
+## 5. Click Create and test
 
-Click **Create / Создать**, connect the plugin and enter the API token in the protected field if Alice requests it. Then ask Alice to list your iCloud calendars. Enable Calendar in Hub first and enable the plugin for the conversation if Alice offers that setting. UI labels may change between Alice versions; the essential settings are the `/mcp` URL and `Authorization` header.
+Click **Create / Создать** at the bottom of the form. Enable the **iCloud MCP Hub** plugin for the conversation if Alice offers that option. Then ask:
 
-- **401 / authentication failure:** check the `Bearer {token}` template, the complete token without a prefix in the separate token field, and whether an Apple connection update or replacement revoked it.
-- **Missing tools:** check services and permissions under Features. Changing permissions can require reconnecting the plugin.
-- **No mail:** only iCloud Mail is supported. An external Apple login works for Calendar and Contacts but does not connect its Gmail, Outlook/live.ru or other external mailbox. Configure the actual iCloud mailbox address separately.
+> List my iCloud calendars.
+
+Enable **Calendar** under Features on our site for this test. The expected result is a list of calendars specifically from iCloud. If you see an error, check the table below. Following the guide alone does not confirm a successful connection.
+
+## If it does not work
+
+| Problem | What to check |
+| --- | --- |
+| Authentication failure / 401 | Account token contains your complete token without Bearer; the template contains literal `Bearer {token}` |
+| Lost token | Replace it in Hub and update Alice. The old token stops working in every agent |
+| Missing calendars | Check your Apple connection, Calendar service and whether iCloud MCP Hub is enabled in the conversation |
+| Apple was reconnected or permissions changed | Updating the Apple connection revokes the token. Permission changes may require reconnecting the plugin |
+| Gmail or Outlook/live.ru mail does not connect | Only iCloud Mail is supported. An external address can be an Apple login for Calendar and Contacts but does not connect its external mailbox |
+
+## Other MCP clients
+
+Some clients accept a complete HTTP header value instead of a template. Those use `Authorization: Bearer YOUR_PERSONAL_TOKEN`, replacing the placeholder with your complete token.
+
+Alice instead uses **the literal `Bearer {token}` template and a separate Account token field**, as shown above.
 
 Official reference: [Plugins in Alice AI](https://alice.yandex.ru/support/ru/assistant/chat/plugins).

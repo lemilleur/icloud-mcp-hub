@@ -16,7 +16,7 @@ The UI supports Russian and English and saves only the language preference in lo
 
 For Alice AI, follow the [form and Authorization header guide](setup-alice.md). The HTTP header name is `Authorization`; its value is `Bearer YOUR_PERSONAL_TOKEN`, with your complete MCP token replacing the placeholder.
 
-In Alice's HTTP header template field, enter `Bearer {token}` literally; enter the token itself separately without `Bearer` when Alice requests it.
+In Alice's HTTP header template field, enter `Bearer {token}` literally; paste the token itself into the separate Account token field below the template, without `Bearer`.
 
 ## Apple login and mailbox address
 

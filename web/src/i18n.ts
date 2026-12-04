@@ -153,16 +153,47 @@ export const copy = {
     copied: "Скопировано",
     configTitle: "Конфигурация для агента",
     httpHeaderTitle: "Готовый HTTP-заголовок для других клиентов",
-    headerName: "Имя заголовка",
+    headerName: "Имя HTTP-заголовка",
     headerValue: "Значение заголовка",
     headerHint:
       "Между Bearer и токеном — один пробел, без кавычек. Вместо YOUR_PERSONAL_TOKEN вставьте полный токен из кабинета. Его видимый префикс с точками не подходит. Если токен не сохранён, перевыпустите его и обновите во всех агентах.",
     copyHeaderValue: "Скопировать значение заголовка",
     headerIssuedHint:
       "Для клиента с готовым HTTP-заголовком скопируйте это значение целиком. В поле API-токена Алисы нужен только сам токен без Bearer: префикс добавит её шаблон.",
-    aliceTitle: "Подключение к Алисе AI",
+    aliceTitle: "Как подключить Алису AI: 5 шагов",
+    aliceStepToken: "Получите токен на этом сайте",
+    aliceStepTokenHelp:
+      "В разделе «Аккаунт Apple» подключите свой аккаунт. В разделе «Функции» включите нужные службы. Затем здесь, в «Подключении агента», нажмите «Создать токен» и скопируйте всю строку кнопкой рядом с ней. Сохраните её: повторно открыть полный токен нельзя.",
+    aliceTokenAlready:
+      "Если токен уже сохранён, используйте его. Пароль Apple, пароль приложения и короткий префикс токена с точками сюда не подходят.",
+    aliceStepForm: "Откройте форму в Алисе",
+    aliceStepFormHelp:
+      "Откройте Алису AI в новой вкладке. В левом меню выберите «Плагины», нажмите «+» и заполните форму «Новый плагин» по таблице. Значения можно копировать кнопками.",
+    openAlice: "Открыть Алису AI",
+    aliceStepAdvanced: "Раскройте «Дополнительно»",
+    aliceStepAdvancedHelp:
+      "В «Способе авторизации» выберите «API-токен». Появятся поля заголовка и токена. Заполните их точно так, как указано ниже.",
+    aliceStepPaste: "Вставьте свой токен в «Токен аккаунта»",
+    aliceAccountToken: "Токен аккаунта",
+    aliceAccountTokenValue:
+      "Вставьте полную строку токена, скопированную на шаге 1.",
+    aliceAccountTokenHint:
+      "Только сам токен: без слова Bearer, без кавычек и без фигурных скобок. Не вставляйте сюда пароль Apple. Если поле не видно, прокрутите форму ниже — оно под «Шаблоном HTTP-заголовка».",
+    aliceStepTest: "Нажмите «Создать» и проверьте",
+    aliceStepTestHelp:
+      "Включите созданный плагин iCloud MCP Hub для разговора с Алисой, если она предложит это сделать. Затем отправьте ей этот запрос:",
+    aliceTestPrompt: "Покажи список моих календарей iCloud.",
+    aliceTestHint:
+      "Для этой проверки в разделе «Функции» на нашем сайте должны быть включены «Календари». Алиса должна показать список календарей именно из iCloud.",
+    aliceIcon: "Иконка",
+    aliceSkip: "Можно оставить пустым.",
+    aliceOptionalPrompt: "Необязательно: пример текста для поля «Инструкция»",
+    aliceTroubleshoot: "Если не получилось",
+    aliceTroubleshootText:
+      "При ошибке авторизации проверьте, что в «Токене аккаунта» стоит полный токен без Bearer, а в шаблоне — буквально Bearer {token}. Если токен потерян, перевыпустите его в кабинете: старый перестанет работать. Если Алиса не видит календари, проверьте подключение Apple, службу «Календари» и включён ли плагин в разговоре.",
+    otherClients: "Другие MCP-клиенты: JSON и готовый HTTP-заголовок",
     aliceIntro:
-      "В форме «Новый плагин» заполните поля по примеру ниже. Сначала подключите Apple Account и создайте токен в этом кабинете.",
+      "Сначала получите личный токен здесь, затем заполните одну форму в Алисе. Разбираться в MCP не нужно — просто следуйте шагам и копируйте указанные значения.",
     aliceName: "Название",
     aliceDescription: "Описание",
     aliceDescriptionValue:
@@ -176,11 +207,11 @@ export const copy = {
     aliceAuthMethodValue: "API-токен",
     aliceHeaderTemplate: "Шаблон HTTP-заголовка",
     aliceTemplateHint:
-      "Напишите Bearer {token} буквально, с фигурными скобками и одним пробелом. Это шаблон: личный токен сюда не вставляется. Если Алиса затем попросит API-токен, вставьте только полную строку токена из Hub, без слова Bearer.",
+      "В «Шаблон HTTP-заголовка» скопируйте буквально Bearer {token}: слово Bearer, один пробел и {token} с фигурными скобками. Здесь ничего заменять не нужно. Ваш личный токен вставляется в другое поле — «Токен аккаунта» ниже.",
     aliceFinish:
       "Выберите Streamable HTTP и API-токен, затем укажите имя и шаблон заголовка ниже. OAuth для этого сервера не используется. Иконка необязательна; при загрузке нужен PNG от 256 × 256 пикселей.",
     agentSecretsHint:
-      "Личный токен указывается в защищённом поле API-токена при подключении. Пароль Apple и токен не нужно вставлять в описание, инструкцию или сообщения чата.",
+      "Личный токен нужен только в поле «Токен аккаунта». Не вставляйте его или пароль Apple в описание, инструкцию, адрес сервера или сообщения чата.",
     agentCheck:
       "Проверка подключения: попросите Алису «Покажи список моих календарей iCloud». Раздел «Функции» определяет, какие службы и действия будут доступны.",
     configHint:
@@ -420,9 +451,39 @@ export const copy = {
     copyHeaderValue: "Copy header value",
     headerIssuedHint:
       "Copy this complete value for clients accepting a ready-made HTTP header. Alice's API token field requires only the token without Bearer: its template adds the prefix.",
-    aliceTitle: "Connect to Alice AI",
+    aliceTitle: "Connect Alice AI in 5 steps",
+    aliceStepToken: "Get your token on this site",
+    aliceStepTokenHelp:
+      "Connect your account under Apple Account. Enable the services you need under Features. Then return to Connect an agent, click Create token and copy the complete string using its copy button. Save it: the full token cannot be displayed again.",
+    aliceTokenAlready:
+      "If you already saved your token, use it. Your Apple password, app password and the masked token prefix do not work here.",
+    aliceStepForm: "Open Alice's plugin form",
+    aliceStepFormHelp:
+      "Open Alice AI in a new tab. Select Plugins in the left menu, click + and fill in New plugin using the table below. Copy buttons provide the exact values.",
+    openAlice: "Open Alice AI",
+    aliceStepAdvanced: "Expand Advanced",
+    aliceStepAdvancedHelp:
+      "Choose API token as the authentication method. The header and token fields will appear. Fill them in exactly as shown below.",
+    aliceStepPaste: "Paste your token into Account token",
+    aliceAccountToken: "Account token",
+    aliceAccountTokenValue: "Paste the complete token copied in step 1.",
+    aliceAccountTokenHint:
+      "Paste only the token: no Bearer, quotes or braces. Do not enter your Apple password. If you cannot see the field, scroll down in the form: it is below HTTP header template.",
+    aliceStepTest: "Click Create and test",
+    aliceStepTestHelp:
+      "Enable the new iCloud MCP Hub plugin for the conversation if Alice offers that option. Then send this request:",
+    aliceTestPrompt: "List my iCloud calendars.",
+    aliceTestHint:
+      "Enable Calendar under Features on this site for this test. Alice should show calendars specifically from iCloud.",
+    aliceIcon: "Icon",
+    aliceSkip: "You can leave this empty.",
+    aliceOptionalPrompt: "Optional: example text for the Instruction field",
+    aliceTroubleshoot: "If it does not work",
+    aliceTroubleshootText:
+      "For authentication errors, check that Account token contains the complete token without Bearer and the template contains the literal Bearer {token}. Replace a lost token in Hub; the old token will stop working. For missing calendars, check your Apple connection, the Calendar service and whether the plugin is enabled in the conversation.",
+    otherClients: "Other MCP clients: JSON and complete HTTP header",
     aliceIntro:
-      "Fill in the New plugin form using the example below. First connect your Apple Account and create a token in this dashboard.",
+      "First get your personal token here, then fill in one form in Alice. No MCP knowledge is needed: follow the steps and copy the specified values.",
     aliceName: "Name",
     aliceDescription: "Description",
     aliceDescriptionValue:
@@ -436,11 +497,11 @@ export const copy = {
     aliceAuthMethodValue: "API token",
     aliceHeaderTemplate: "HTTP header template",
     aliceTemplateHint:
-      "Enter Bearer {token} literally, with braces and one space. This is a template: do not paste your personal token here. If Alice then asks for an API token, paste only your complete Hub token, without Bearer.",
+      "Copy the literal Bearer {token} into HTTP header template: Bearer, one space and {token} with braces. Do not replace anything here. Your personal token belongs in a different field: Account token below.",
     aliceFinish:
       "Select Streamable HTTP and API token, then enter the header name and template below. This server does not use OAuth. The icon is optional; uploads must be PNG, at least 256 × 256 pixels.",
     agentSecretsHint:
-      "Enter your personal token in the protected API token field when connecting. Do not put your Apple password or token in the description, instruction or chat messages.",
+      "Your personal token belongs only in Account token. Do not put it or your Apple password in the description, instruction, server address or chat messages.",
     agentCheck:
       "Test the connection by asking Alice to list your iCloud calendars. Features settings determine which services and actions are available.",
     configHint:

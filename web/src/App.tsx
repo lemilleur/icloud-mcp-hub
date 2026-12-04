@@ -1419,59 +1419,118 @@ function AliceGuide({
     <section className="alice-guide">
       <h2>{t.aliceTitle}</h2>
       <p>{t.aliceIntro}</p>
-      <dl className="connection-fields">
-        <div>
-          <dt>{t.aliceName}</dt>
-          <dd>iCloud MCP Hub</dd>
-        </div>
-        <div>
-          <dt>{t.aliceDescription}</dt>
-          <dd>{t.aliceDescriptionValue}</dd>
-        </div>
-        <div>
-          <dt>{t.serverAddress}</dt>
-          <dd>
-            <code>{mcpUrl}</code>
-            <CopyButton value={mcpUrl} t={t} report={report} />
-          </dd>
-        </div>
-        <div>
-          <dt>{t.aliceInstruction}</dt>
-          <dd>
-            <span>{t.aliceInstructionValue}</span>
+      <ol className="alice-steps">
+        <li>
+          <h3>{t.aliceStepToken}</h3>
+          <p>{t.aliceStepTokenHelp}</p>
+          <p className="field-hint">{t.aliceTokenAlready}</p>
+        </li>
+        <li>
+          <h3>{t.aliceStepForm}</h3>
+          <p>{t.aliceStepFormHelp}</p>
+          <a
+            href="https://alice.yandex.ru"
+            target="_blank"
+            rel="noreferrer"
+            className="text-link"
+          >
+            {t.openAlice}
+          </a>
+          <dl className="connection-fields">
+            <div>
+              <dt>{t.aliceIcon}</dt>
+              <dd>{t.aliceSkip}</dd>
+            </div>
+            <div>
+              <dt>{t.aliceName}</dt>
+              <dd>
+                <span>iCloud MCP Hub</span>
+                <CopyButton value="iCloud MCP Hub" t={t} report={report} />
+              </dd>
+            </div>
+            <div>
+              <dt>{t.aliceDescription}</dt>
+              <dd>
+                <span>{t.aliceDescriptionValue}</span>
+                <CopyButton
+                  value={t.aliceDescriptionValue}
+                  t={t}
+                  report={report}
+                />
+              </dd>
+            </div>
+            <div>
+              <dt>{t.serverAddress}</dt>
+              <dd>
+                <code>{mcpUrl}</code>
+                <CopyButton value={mcpUrl} t={t} report={report} />
+              </dd>
+            </div>
+            <div>
+              <dt>{t.aliceInstruction}</dt>
+              <dd>{t.aliceSkip}</dd>
+            </div>
+          </dl>
+          <details className="optional-instruction">
+            <summary>{t.aliceOptionalPrompt}</summary>
+            <p>{t.aliceInstructionValue}</p>
             <CopyButton value={t.aliceInstructionValue} t={t} report={report} />
-          </dd>
-        </div>
-      </dl>
-      <h3>{t.aliceAdvanced}</h3>
-      <p>{t.aliceFinish}</p>
-      <dl className="connection-fields">
-        <div>
-          <dt>{t.aliceProtocol}</dt>
-          <dd>Streamable HTTP</dd>
-        </div>
-        <div>
-          <dt>{t.aliceAuthMethod}</dt>
-          <dd>{t.aliceAuthMethodValue}</dd>
-        </div>
-        <div>
-          <dt>{t.headerName}</dt>
-          <dd>
-            <code>Authorization</code>
-            <CopyButton value="Authorization" t={t} report={report} />
-          </dd>
-        </div>
-        <div>
-          <dt>{t.aliceHeaderTemplate}</dt>
-          <dd>
-            <code>{"Bearer {token}"}</code>
-            <CopyButton value="Bearer {token}" t={t} report={report} />
-          </dd>
-        </div>
-      </dl>
-      <p className="field-hint">{t.aliceTemplateHint}</p>
-      <p className="field-hint">{t.agentSecretsHint}</p>
-      <p className="agent-check">{t.agentCheck}</p>
+          </details>
+        </li>
+        <li>
+          <h3>{t.aliceStepAdvanced}</h3>
+          <p>{t.aliceStepAdvancedHelp}</p>
+          <dl className="connection-fields">
+            <div>
+              <dt>{t.aliceProtocol}</dt>
+              <dd>Streamable HTTP</dd>
+            </div>
+            <div>
+              <dt>{t.aliceAuthMethod}</dt>
+              <dd>{t.aliceAuthMethodValue}</dd>
+            </div>
+            <div>
+              <dt>{t.headerName}</dt>
+              <dd>
+                <code>Authorization</code>
+                <CopyButton value="Authorization" t={t} report={report} />
+              </dd>
+            </div>
+            <div>
+              <dt>{t.aliceHeaderTemplate}</dt>
+              <dd>
+                <code>{"Bearer {token}"}</code>
+                <CopyButton value="Bearer {token}" t={t} report={report} />
+              </dd>
+            </div>
+          </dl>
+          <p className="field-hint">{t.aliceTemplateHint}</p>
+        </li>
+        <li>
+          <h3>{t.aliceStepPaste}</h3>
+          <dl className="connection-fields">
+            <div>
+              <dt>{t.aliceAccountToken}</dt>
+              <dd>{t.aliceAccountTokenValue}</dd>
+            </div>
+          </dl>
+          <p className="token-paste-hint">{t.aliceAccountTokenHint}</p>
+          <p className="field-hint">{t.agentSecretsHint}</p>
+        </li>
+        <li>
+          <h3>{t.aliceStepTest}</h3>
+          <p>{t.aliceStepTestHelp}</p>
+          <div className="alice-test-request">
+            <code>{t.aliceTestPrompt}</code>
+            <CopyButton value={t.aliceTestPrompt} t={t} report={report} />
+          </div>
+          <p className="field-hint">{t.aliceTestHint}</p>
+        </li>
+      </ol>
+      <details className="alice-troubleshoot">
+        <summary>{t.aliceTroubleshoot}</summary>
+        <p>{t.aliceTroubleshootText}</p>
+      </details>
     </section>
   );
 }
@@ -1593,7 +1652,8 @@ function AgentPage({
               </div>
             </div>
             <AliceGuide t={t} report={report} mcpUrl={data.mcpUrl} />
-            <div className="configuration-block">
+            <details className="configuration-block other-clients">
+              <summary>{t.otherClients}</summary>
               <div className="block-heading">
                 <h2>{t.configTitle}</h2>
                 <CopyButton
@@ -1607,7 +1667,7 @@ function AgentPage({
               <pre>
                 <code>{configuration("YOUR_PERSONAL_TOKEN")}</code>
               </pre>
-            </div>
+            </details>
           </section>
           <aside className="agent-aside">
             <span className="aside-shield">
@@ -1628,17 +1688,21 @@ function AgentPage({
             <code>{secret}</code>
             <CopyButton value={secret} t={t} report={report} />
           </div>
-          <AccessHeader t={t} report={report} token={secret} />
-          <pre className="secret-config">
-            <code>{configuration(secret)}</code>
-          </pre>
-          <div className="modal-actions">
+          <p className="token-paste-hint">{t.aliceAccountTokenHint}</p>
+          <details className="other-clients">
+            <summary>{t.otherClients}</summary>
+            <AccessHeader t={t} report={report} token={secret} />
+            <pre className="secret-config">
+              <code>{configuration(secret)}</code>
+            </pre>
             <CopyButton
               value={configuration(secret)}
               t={t}
               report={report}
               label={t.copiedConfig}
             />
+          </details>
+          <div className="modal-actions">
             <Button onClick={() => setSecret(null)}>{t.tokenSaved}</Button>
           </div>
         </Modal>
