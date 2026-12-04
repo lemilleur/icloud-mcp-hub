@@ -2,6 +2,11 @@ Apple app-password guide screenshots
 Tool: built-in image_gen. Source: screenshots supplied by the project owner.
 Only redacted outputs are published. Apple/iCloud screenshots supplied as visual style references are not published.
 
+Output: web/src/assets/alice-open-plugins.png
+Tool: built-in image_gen.
+Prompt:
+Edit the supplied real Alice AI screenshot into a precise beginner help screenshot. Preserve the real Russian UI and all navigation labels and locations. Crop away only the browser chrome at the top and empty white area below the plugin list so the retained screenshot shows the left navigation and full plugin area with the circular + at upper right of search. Privacy: obscure the personal recent conversation title below Недавние with a solid opaque light gray rectangle; do not invent replacement personal content. Add three clear small blue numbered callouts with thin blue arrows: 1 pointing to Действуй! at top left, 2 pointing to Плагины in the left sidebar, 3 pointing to the circular + button immediately to the right of the search bar. Do not cover any target controls or Russian labels. Keep original interface layout intact, no invented buttons or new content. No other explanatory text. One screenshot for a public website tutorial.
+
 Output: web/src/assets/apple-app-password-settings.png
 Prompt:
 Use case: precise-object-edit. Edit target: the attached Apple Account settings screenshot for a public how-to guide. Privacy redaction ONLY. Preserve the exact original screenshot composition, resolution, Russian UI labels, colors, spacing, menu and cards. Cover the personal avatar, the user's name and email in the left profile block, the email value in the 'E-mail и номера телеф...' card, and the personal password-update date with solid opaque light gray privacy blocks. Do not invent replacement personal data. Keep 'Вход и безопасность' and 'Пароли приложений' perfectly readable and unchanged. No redesign, no extra arrows, no new instructional text. Output a single clean redacted screenshot.

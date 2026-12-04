@@ -39,6 +39,7 @@ import {
 } from "./api";
 import { copy, type Language, type Text } from "./i18n";
 import aliceFormImage from "./assets/alice-new-plugin.png";
+import aliceOpenPluginsImage from "./assets/alice-open-plugins.png";
 import aliceAuthImage from "./assets/alice-api-token.png";
 import applePasswordSettingsImage from "./assets/apple-app-password-settings.png";
 import applePasswordCreateImage from "./assets/apple-app-password-create.png";
@@ -1553,6 +1554,12 @@ function AliceGuide({
         <li>
           <h3>{t.aliceStepForm}</h3>
           <p>{t.aliceStepFormHelp}</p>
+          <ol className="instructions">
+            <li>{t.aliceNavigateAct}</li>
+            <li>{t.aliceNavigatePlugins}</li>
+            <li>{t.aliceNavigateAdd}</li>
+          </ol>
+          <p className="field-hint">{t.aliceAlreadyOnPlugins}</p>
           <a
             href="https://alice.yandex.ru"
             target="_blank"
@@ -1562,13 +1569,22 @@ function AliceGuide({
             {t.openAlice}
           </a>
           {showExamples && (
-            <GuideScreenshot
-              src={aliceFormImage}
-              caption={t.aliceScreenshotForm}
-              width={977}
-              height={1120}
-              t={t}
-            />
+            <>
+              <GuideScreenshot
+                src={aliceOpenPluginsImage}
+                caption={t.aliceScreenshotNavigation}
+                width={1755}
+                height={896}
+                t={t}
+              />
+              <GuideScreenshot
+                src={aliceFormImage}
+                caption={t.aliceScreenshotForm}
+                width={977}
+                height={1120}
+                t={t}
+              />
+            </>
           )}
           <dl className="connection-fields">
             <div>

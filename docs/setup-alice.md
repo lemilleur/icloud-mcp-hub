@@ -26,7 +26,15 @@ Expand **Where do I get an app-specific password?** in the [website guide](https
 
 ## 2. Open Alice's plugin form
 
-Open [Alice AI](https://alice.yandex.ru) in a new tab. Choose **Plugins / Плагины** in the left menu and click **+** to open **New plugin / Новый плагин**.
+Open [Alice AI](https://alice.yandex.ru) in a new tab and sign in to your Yandex account.
+
+1. At the top left, choose **Act / Действуй!** next to **Chat / Чат**.
+2. Choose **Plugins / Плагины** in the left menu. The top tab should also be **Plugins / Плагины**, rather than **Skills / Навыки**.
+3. Click the round **+ immediately to the right of Search / Поиск** to open **New plugin / Новый плагин**.
+
+If you already see the plugin list, start at step 3. You are adding a custom plugin, so you do not need to find iCloud MCP Hub in the existing list.
+
+![Three buttons: Act, Plugins, +. Personal history is hidden.](../web/src/assets/alice-open-plugins.png)
 
 | Field in Alice | What to do |
 | --- | --- |

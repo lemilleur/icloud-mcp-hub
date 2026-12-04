@@ -182,7 +182,16 @@ export const copy = {
       "Если токен уже сохранён, используйте его. Пароль Apple, пароль приложения и короткий префикс токена с точками сюда не подходят.",
     aliceStepForm: "Откройте форму в Алисе",
     aliceStepFormHelp:
-      "Откройте Алису AI в новой вкладке. В левом меню выберите «Плагины», нажмите «+» и заполните форму «Новый плагин» по таблице. Значения можно копировать кнопками.",
+      "Откройте Алису AI в новой вкладке и войдите в свой аккаунт Яндекса. Чтобы добавить наш сервер, выполните три действия:",
+    aliceNavigateAct: "Слева вверху нажмите «Действуй!» рядом с «Чат».",
+    aliceNavigatePlugins:
+      "В левом меню нажмите «Плагины». Вверху страницы должна быть выбрана вкладка «Плагины», а не «Навыки».",
+    aliceNavigateAdd:
+      "Нажмите круглый «+» справа от строки «Поиск». Откроется окно «Новый плагин» — заполните его по таблице ниже. Значения можно копировать кнопками.",
+    aliceAlreadyOnPlugins:
+      "Если у вас уже открыт экран, как на скриншоте ниже, сразу нажмите «+» справа от поиска. Искать iCloud MCP Hub среди готовых плагинов не нужно: вы добавляете его сами.",
+    aliceScreenshotNavigation:
+      "Куда нажимать: 1 — «Действуй!», 2 — «Плагины» слева, 3 — «+» справа от поиска. Личная история скрыта.",
     openAlice: "Открыть Алису AI",
     aliceStepAdvanced: "Раскройте «Дополнительно»",
     aliceStepAdvancedHelp:
@@ -488,7 +497,17 @@ export const copy = {
       "If you already saved your token, use it. Your Apple password, app password and the masked token prefix do not work here.",
     aliceStepForm: "Open Alice's plugin form",
     aliceStepFormHelp:
-      "Open Alice AI in a new tab. Select Plugins in the left menu, click + and fill in New plugin using the table below. Copy buttons provide the exact values.",
+      "Open Alice AI in a new tab and sign in to your Yandex account. To add our server, follow these three steps:",
+    aliceNavigateAct:
+      "At the top left, choose Act / Действуй! next to Chat / Чат.",
+    aliceNavigatePlugins:
+      "Choose Plugins / Плагины in the left menu. The top tab should also be Plugins / Плагины, rather than Skills / Навыки.",
+    aliceNavigateAdd:
+      "Click the round + immediately to the right of Search / Поиск. The New plugin / Новый плагин window opens. Fill it in using the table below; copy buttons provide the exact values.",
+    aliceAlreadyOnPlugins:
+      "If your screen already matches the screenshot below, click + beside Search. You are adding a custom plugin, so you do not need to find iCloud MCP Hub in the existing plugin list.",
+    aliceScreenshotNavigation:
+      "Where to click: 1 — Act / Действуй!, 2 — Plugins / Плагины in the sidebar, 3 — + beside Search. Personal history is hidden.",
     openAlice: "Open Alice AI",
     aliceStepAdvanced: "Expand Advanced",
     aliceStepAdvancedHelp:
