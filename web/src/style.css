@@ -1058,6 +1058,70 @@ code {
 .agent-aside {
   padding-top: 8px;
 }
+.alice-guide {
+  margin: 34px 0;
+  padding-top: 30px;
+  border-top: 1px solid var(--border);
+}
+.alice-guide > h2 {
+  font-size: 1.4rem;
+  margin-bottom: 12px;
+}
+.alice-guide > p {
+  color: var(--muted);
+  font-size: 0.93rem;
+  line-height: 1.6;
+}
+.alice-guide h3,
+.access-header h3 {
+  font-size: 1rem;
+  margin: 24px 0 10px;
+}
+.connection-fields {
+  margin: 18px 0;
+}
+.connection-fields > div {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.38fr) minmax(0, 1fr);
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+.connection-fields dt {
+  color: var(--muted);
+}
+.connection-fields dd {
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.connection-fields code,
+.connection-fields dd > span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.connection-fields .copy-button {
+  padding: 7px 10px;
+  font-size: 0.78rem;
+  flex-shrink: 0;
+}
+.access-header .field-hint {
+  line-height: 1.6;
+}
+.agent-check {
+  margin-top: 22px;
+}
+@media (max-width: 700px) {
+  .connection-fields > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+}
 .aside-shield {
   display: grid;
   place-items: center;

@@ -70,6 +70,7 @@ curl http://127.0.0.1:8788/healthz
 | Тема | Русский | English |
 | --- | --- | --- |
 | Сервер, пользователи, права, токены | [Инструкция](docs/setup-hosted.ru.md) | [Guide](docs/setup-hosted.md) |
+| Алиса AI: поля формы и HTTP-заголовок | [Инструкция](docs/setup-alice.ru.md) | [Guide](docs/setup-alice.md) |
 | EasyPanel | [Инструкция](docs/easypanel.ru.md) | [Guide](docs/easypanel.md) |
 | Локальное подключение stdio | [Инструкция](docs/setup-local.ru.md) | [Guide](docs/setup-local.md) |
 | Безопасность | [Документ](SECURITY.ru.md) | [Policy](SECURITY.md) |

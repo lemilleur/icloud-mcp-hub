@@ -70,6 +70,7 @@ The JSON wrapper depends on the agent. Never put tokens in URLs or chat messages
 | Topic | English | Русский |
 | --- | --- | --- |
 | Hosted setup, users, permissions, tokens | [Guide](docs/setup-hosted.md) | [Инструкция](docs/setup-hosted.ru.md) |
+| Alice AI: form fields and HTTP header | [Guide](docs/setup-alice.md) | [Инструкция](docs/setup-alice.ru.md) |
 | EasyPanel | [Guide](docs/easypanel.md) | [Инструкция](docs/easypanel.ru.md) |
 | Local stdio | [Guide](docs/setup-local.md) | [Инструкция](docs/setup-local.ru.md) |
 | Security | [Policy](SECURITY.md) | [Безопасность](SECURITY.ru.md) |

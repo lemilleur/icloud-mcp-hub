@@ -152,6 +152,31 @@ export const copy = {
     copy: "Скопировать",
     copied: "Скопировано",
     configTitle: "Конфигурация для агента",
+    httpHeaderTitle: "HTTP-заголовок для доступа",
+    headerName: "Имя заголовка",
+    headerValue: "Значение заголовка",
+    headerHint:
+      "Между Bearer и токеном — один пробел, без кавычек. Вместо YOUR_PERSONAL_TOKEN вставьте полный токен из кабинета. Его видимый префикс с точками не подходит. Если токен не сохранён, перевыпустите его и обновите во всех агентах.",
+    copyHeaderValue: "Скопировать значение заголовка",
+    headerIssuedHint:
+      "Здесь уже указаны Bearer и ваш новый токен. Скопируйте значение целиком в заголовок Authorization.",
+    aliceTitle: "Подключение к Алисе AI",
+    aliceIntro:
+      "В форме «Новый плагин» заполните поля по примеру ниже. Сначала подключите Apple Account и создайте токен в этом кабинете.",
+    aliceName: "Название",
+    aliceDescription: "Описание",
+    aliceDescriptionValue:
+      "Календари, контакты и почта iCloud через личный MCP-сервер.",
+    aliceInstruction: "Инструкция (необязательно)",
+    aliceInstructionValue:
+      "Работай с моими календарями, контактами и почтой iCloud через этот плагин. Изменяй данные только по моему явному поручению. Перед удалением запрашивай подтверждение. Учитывай часовой пояс и доступные разрешения.",
+    aliceAdvanced: "Дополнительно → HTTP-заголовки",
+    aliceFinish:
+      "Добавьте заголовок ниже и нажмите «Создать». Иконка необязательна; при загрузке нужен PNG от 256 × 256 пикселей. Если клиент предлагает выбор транспорта, укажите Streamable HTTP.",
+    agentSecretsHint:
+      "Токен указывается только в заголовке. Пароль Apple и токен не нужно вставлять в описание, инструкцию или сообщения чата.",
+    agentCheck:
+      "Проверка подключения: попросите Алису «Покажи список моих календарей iCloud». Раздел «Функции» определяет, какие службы и действия будут доступны.",
     configHint:
       "Подходит для клиентов со Streamable HTTP и заголовком Authorization.",
     created: "Создан",
@@ -381,6 +406,31 @@ export const copy = {
     copy: "Copy",
     copied: "Copied",
     configTitle: "Agent configuration",
+    httpHeaderTitle: "Access HTTP header",
+    headerName: "Header name",
+    headerValue: "Header value",
+    headerHint:
+      "Use one space between Bearer and the token, without quotes. Replace YOUR_PERSONAL_TOKEN with the full token from this dashboard. The masked display prefix will not work. If you did not save the token, replace it and update every connected agent.",
+    copyHeaderValue: "Copy header value",
+    headerIssuedHint:
+      "This value already includes Bearer and your new token. Copy the complete value into the Authorization header.",
+    aliceTitle: "Connect to Alice AI",
+    aliceIntro:
+      "Fill in the New plugin form using the example below. First connect your Apple Account and create a token in this dashboard.",
+    aliceName: "Name",
+    aliceDescription: "Description",
+    aliceDescriptionValue:
+      "iCloud calendars, contacts and mail through a personal MCP server.",
+    aliceInstruction: "Instruction (optional)",
+    aliceInstructionValue:
+      "Use this plugin to work with my iCloud calendars, contacts and mail. Change data only when I explicitly ask. Ask for confirmation before deleting data. Respect my time zone and available permissions.",
+    aliceAdvanced: "Advanced → HTTP headers",
+    aliceFinish:
+      "Add the header below and click Create. The icon is optional; uploaded icons must be PNG, at least 256 × 256 pixels. If the client offers a transport choice, select Streamable HTTP.",
+    agentSecretsHint:
+      "Place your token only in the header. Do not put your Apple password or token in the description, instruction or chat messages.",
+    agentCheck:
+      "Test the connection by asking Alice to list your iCloud calendars. Features settings determine which services and actions are available.",
     configHint:
       "For clients supporting Streamable HTTP and the Authorization header.",
     created: "Created",

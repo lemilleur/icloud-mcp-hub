@@ -1366,6 +1366,92 @@ function ServicesPage({ data, t, go, report, mutate, notify }: Context) {
   );
 }
 
+function AccessHeader({
+  t,
+  report,
+  token,
+}: {
+  t: Text;
+  report: Report;
+  token?: string;
+}) {
+  return (
+    <section className="access-header" aria-label={t.httpHeaderTitle}>
+      <h3>{t.httpHeaderTitle}</h3>
+      <dl className="connection-fields">
+        <div>
+          <dt>{t.headerName}</dt>
+          <dd>
+            <code>Authorization</code>
+            <CopyButton value="Authorization" t={t} report={report} />
+          </dd>
+        </div>
+        <div>
+          <dt>{t.headerValue}</dt>
+          <dd>
+            <code>Bearer {token ?? "YOUR_PERSONAL_TOKEN"}</code>
+            {token && (
+              <CopyButton
+                value={`Bearer ${token}`}
+                t={t}
+                report={report}
+                label={t.copyHeaderValue}
+              />
+            )}
+          </dd>
+        </div>
+      </dl>
+      <p className="field-hint">{token ? t.headerIssuedHint : t.headerHint}</p>
+    </section>
+  );
+}
+
+function AliceGuide({
+  t,
+  report,
+  mcpUrl,
+}: {
+  t: Text;
+  report: Report;
+  mcpUrl: string;
+}) {
+  return (
+    <section className="alice-guide">
+      <h2>{t.aliceTitle}</h2>
+      <p>{t.aliceIntro}</p>
+      <dl className="connection-fields">
+        <div>
+          <dt>{t.aliceName}</dt>
+          <dd>iCloud MCP Hub</dd>
+        </div>
+        <div>
+          <dt>{t.aliceDescription}</dt>
+          <dd>{t.aliceDescriptionValue}</dd>
+        </div>
+        <div>
+          <dt>{t.serverAddress}</dt>
+          <dd>
+            <code>{mcpUrl}</code>
+            <CopyButton value={mcpUrl} t={t} report={report} />
+          </dd>
+        </div>
+        <div>
+          <dt>{t.aliceInstruction}</dt>
+          <dd>
+            <span>{t.aliceInstructionValue}</span>
+            <CopyButton value={t.aliceInstructionValue} t={t} report={report} />
+          </dd>
+        </div>
+      </dl>
+      <h3>{t.aliceAdvanced}</h3>
+      <p>{t.aliceFinish}</p>
+      <AccessHeader t={t} report={report} />
+      <p className="field-hint">{t.agentSecretsHint}</p>
+      <p className="agent-check">{t.agentCheck}</p>
+    </section>
+  );
+}
+
 function AgentPage({
   data,
   t,
@@ -1414,7 +1500,10 @@ function AgentPage({
     <>
       <Heading title={t.agentTitle} subtitle={t.agentIntro} />
       {!data.connection ? (
-        <Empty t={t} go={go} />
+        <>
+          <Empty t={t} go={go} />
+          <AliceGuide t={t} report={report} mcpUrl={data.mcpUrl} />
+        </>
       ) : (
         <div className="agent-layout">
           <section className="agent-main">
@@ -1479,6 +1568,7 @@ function AgentPage({
                 )}
               </div>
             </div>
+            <AliceGuide t={t} report={report} mcpUrl={data.mcpUrl} />
             <div className="configuration-block">
               <div className="block-heading">
                 <h2>{t.configTitle}</h2>
@@ -1513,6 +1603,7 @@ function AgentPage({
             <code>{secret}</code>
             <CopyButton value={secret} t={t} report={report} />
           </div>
+          <AccessHeader t={t} report={report} token={secret} />
           <pre className="secret-config">
             <code>{configuration(secret)}</code>
           </pre>
