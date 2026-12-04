@@ -1445,7 +1445,31 @@ function AliceGuide({
       </dl>
       <h3>{t.aliceAdvanced}</h3>
       <p>{t.aliceFinish}</p>
-      <AccessHeader t={t} report={report} />
+      <dl className="connection-fields">
+        <div>
+          <dt>{t.aliceProtocol}</dt>
+          <dd>Streamable HTTP</dd>
+        </div>
+        <div>
+          <dt>{t.aliceAuthMethod}</dt>
+          <dd>{t.aliceAuthMethodValue}</dd>
+        </div>
+        <div>
+          <dt>{t.headerName}</dt>
+          <dd>
+            <code>Authorization</code>
+            <CopyButton value="Authorization" t={t} report={report} />
+          </dd>
+        </div>
+        <div>
+          <dt>{t.aliceHeaderTemplate}</dt>
+          <dd>
+            <code>{"Bearer {token}"}</code>
+            <CopyButton value="Bearer {token}" t={t} report={report} />
+          </dd>
+        </div>
+      </dl>
+      <p className="field-hint">{t.aliceTemplateHint}</p>
       <p className="field-hint">{t.agentSecretsHint}</p>
       <p className="agent-check">{t.agentCheck}</p>
     </section>
@@ -1579,6 +1603,7 @@ function AgentPage({
                 />
               </div>
               <p>{t.configHint}</p>
+              <AccessHeader t={t} report={report} />
               <pre>
                 <code>{configuration("YOUR_PERSONAL_TOKEN")}</code>
               </pre>

@@ -16,6 +16,8 @@ The UI supports Russian and English and saves only the language preference in lo
 
 For Alice AI, follow the [form and Authorization header guide](setup-alice.md). The HTTP header name is `Authorization`; its value is `Bearer YOUR_PERSONAL_TOKEN`, with your complete MCP token replacing the placeholder.
 
+In Alice's HTTP header template field, enter `Bearer {token}` literally; enter the token itself separately without `Bearer` when Alice requests it.
+
 ## Apple login and mailbox address
 
 Calendar and Contacts accept an Apple login with any email domain. For mail, enter the **actual iCloud mailbox address** in the separate iCloud Mail address field, using an app password from the same Apple Account. iCloud Mail includes `@icloud.com`, `@me.com`, `@mac.com` and custom domains hosted by iCloud Mail.

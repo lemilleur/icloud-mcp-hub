@@ -152,14 +152,14 @@ export const copy = {
     copy: "Скопировать",
     copied: "Скопировано",
     configTitle: "Конфигурация для агента",
-    httpHeaderTitle: "HTTP-заголовок для доступа",
+    httpHeaderTitle: "Готовый HTTP-заголовок для других клиентов",
     headerName: "Имя заголовка",
     headerValue: "Значение заголовка",
     headerHint:
       "Между Bearer и токеном — один пробел, без кавычек. Вместо YOUR_PERSONAL_TOKEN вставьте полный токен из кабинета. Его видимый префикс с точками не подходит. Если токен не сохранён, перевыпустите его и обновите во всех агентах.",
     copyHeaderValue: "Скопировать значение заголовка",
     headerIssuedHint:
-      "Здесь уже указаны Bearer и ваш новый токен. Скопируйте значение целиком в заголовок Authorization.",
+      "Для клиента с готовым HTTP-заголовком скопируйте это значение целиком. В поле API-токена Алисы нужен только сам токен без Bearer: префикс добавит её шаблон.",
     aliceTitle: "Подключение к Алисе AI",
     aliceIntro:
       "В форме «Новый плагин» заполните поля по примеру ниже. Сначала подключите Apple Account и создайте токен в этом кабинете.",
@@ -170,11 +170,17 @@ export const copy = {
     aliceInstruction: "Инструкция (необязательно)",
     aliceInstructionValue:
       "Работай с моими календарями, контактами и почтой iCloud через этот плагин. Изменяй данные только по моему явному поручению. Перед удалением запрашивай подтверждение. Учитывай часовой пояс и доступные разрешения.",
-    aliceAdvanced: "Дополнительно → HTTP-заголовки",
+    aliceAdvanced: "Дополнительно → Способ авторизации",
+    aliceProtocol: "Протокол подключения",
+    aliceAuthMethod: "Способ авторизации",
+    aliceAuthMethodValue: "API-токен",
+    aliceHeaderTemplate: "Шаблон HTTP-заголовка",
+    aliceTemplateHint:
+      "Напишите Bearer {token} буквально, с фигурными скобками и одним пробелом. Это шаблон: личный токен сюда не вставляется. Если Алиса затем попросит API-токен, вставьте только полную строку токена из Hub, без слова Bearer.",
     aliceFinish:
-      "Добавьте заголовок ниже и нажмите «Создать». Иконка необязательна; при загрузке нужен PNG от 256 × 256 пикселей. Если клиент предлагает выбор транспорта, укажите Streamable HTTP.",
+      "Выберите Streamable HTTP и API-токен, затем укажите имя и шаблон заголовка ниже. OAuth для этого сервера не используется. Иконка необязательна; при загрузке нужен PNG от 256 × 256 пикселей.",
     agentSecretsHint:
-      "Токен указывается только в заголовке. Пароль Apple и токен не нужно вставлять в описание, инструкцию или сообщения чата.",
+      "Личный токен указывается в защищённом поле API-токена при подключении. Пароль Apple и токен не нужно вставлять в описание, инструкцию или сообщения чата.",
     agentCheck:
       "Проверка подключения: попросите Алису «Покажи список моих календарей iCloud». Раздел «Функции» определяет, какие службы и действия будут доступны.",
     configHint:
@@ -406,14 +412,14 @@ export const copy = {
     copy: "Copy",
     copied: "Copied",
     configTitle: "Agent configuration",
-    httpHeaderTitle: "Access HTTP header",
+    httpHeaderTitle: "Complete HTTP header for other clients",
     headerName: "Header name",
     headerValue: "Header value",
     headerHint:
       "Use one space between Bearer and the token, without quotes. Replace YOUR_PERSONAL_TOKEN with the full token from this dashboard. The masked display prefix will not work. If you did not save the token, replace it and update every connected agent.",
     copyHeaderValue: "Copy header value",
     headerIssuedHint:
-      "This value already includes Bearer and your new token. Copy the complete value into the Authorization header.",
+      "Copy this complete value for clients accepting a ready-made HTTP header. Alice's API token field requires only the token without Bearer: its template adds the prefix.",
     aliceTitle: "Connect to Alice AI",
     aliceIntro:
       "Fill in the New plugin form using the example below. First connect your Apple Account and create a token in this dashboard.",
@@ -424,11 +430,17 @@ export const copy = {
     aliceInstruction: "Instruction (optional)",
     aliceInstructionValue:
       "Use this plugin to work with my iCloud calendars, contacts and mail. Change data only when I explicitly ask. Ask for confirmation before deleting data. Respect my time zone and available permissions.",
-    aliceAdvanced: "Advanced → HTTP headers",
+    aliceAdvanced: "Advanced → Authentication method",
+    aliceProtocol: "Connection protocol",
+    aliceAuthMethod: "Authentication method",
+    aliceAuthMethodValue: "API token",
+    aliceHeaderTemplate: "HTTP header template",
+    aliceTemplateHint:
+      "Enter Bearer {token} literally, with braces and one space. This is a template: do not paste your personal token here. If Alice then asks for an API token, paste only your complete Hub token, without Bearer.",
     aliceFinish:
-      "Add the header below and click Create. The icon is optional; uploaded icons must be PNG, at least 256 × 256 pixels. If the client offers a transport choice, select Streamable HTTP.",
+      "Select Streamable HTTP and API token, then enter the header name and template below. This server does not use OAuth. The icon is optional; uploads must be PNG, at least 256 × 256 pixels.",
     agentSecretsHint:
-      "Place your token only in the header. Do not put your Apple password or token in the description, instruction or chat messages.",
+      "Enter your personal token in the protected API token field when connecting. Do not put your Apple password or token in the description, instruction or chat messages.",
     agentCheck:
       "Test the connection by asking Alice to list your iCloud calendars. Features settings determine which services and actions are available.",
     configHint:

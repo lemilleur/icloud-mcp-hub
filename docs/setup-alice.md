@@ -24,30 +24,36 @@ Suggested instruction:
 
 > Use this plugin to work with my iCloud calendars, contacts and mail. Change data only when I explicitly ask. Ask for confirmation before deleting data. Respect my time zone and available permissions.
 
-## 3. Add the HTTP header
+## 3. Configure API token under Advanced
 
-Expand **Advanced / Дополнительно**, find HTTP headers and add:
+Expand **Advanced / Дополнительно** in Alice's actual form and set:
 
 | Field | Value |
 | --- | --- |
-| Header name | `Authorization` |
-| Header value | `Bearer YOUR_PERSONAL_TOKEN` |
+| Connection protocol / Протокол подключения | `Streamable HTTP` |
+| Authentication method / Способ авторизации | API token / API-токен |
+| HTTP header name / Имя HTTP-заголовка | `Authorization` |
+| HTTP header template / Шаблон HTTP-заголовка | `Bearer {token}` |
 
-**Replace `YOUR_PERSONAL_TOKEN` with your full Hub token.** Keep `Bearer` followed by one space. Do not add quotes or angle brackets. If a client accepts one complete header line, use:
+**Enter `Bearer {token}` literally:** include the braces, use one space after `Bearer`, and omit quotes. This is a template, not a secret field. Do not paste your personal token into the template or select OAuth: Hub uses Bearer authentication.
+
+When connecting the plugin, Alice may ask for the actual **API token**. Paste only the complete Hub token into that protected field, **without `Bearer`**. Alice substitutes it for `{token}`. The template already includes the prefix; entering it again would duplicate it.
+
+Do not paste credentials into the description, instruction, URL or chat. Apple credentials stay in Hub.
+
+Other MCP clients may request a complete HTTP header **value** instead of a **template**. Those clients use `Bearer YOUR_PERSONAL_TOKEN`, replacing the placeholder with the actual token:
 
 ```http
 Authorization: Bearer YOUR_PERSONAL_TOKEN
 ```
 
-Put the token only in the HTTP header value. Do not paste credentials into the description, instruction, URL or chat. Apple credentials stay in Hub. The new-token dialog also lets you copy the complete header value including `Bearer`.
-
-If the client offers a transport setting, select **Streamable HTTP**. Hub requires no other authentication headers.
+Do not confuse this complete value with Alice's literal template `Bearer {token}`.
 
 ## 4. Test
 
-Click **Create / Создать**, then ask Alice to list your iCloud calendars. Enable Calendar in Hub first and enable the plugin for the conversation if Alice offers that setting. UI labels may change between Alice versions; the essential settings are the `/mcp` URL and `Authorization` header.
+Click **Create / Создать**, connect the plugin and enter the API token in the protected field if Alice requests it. Then ask Alice to list your iCloud calendars. Enable Calendar in Hub first and enable the plugin for the conversation if Alice offers that setting. UI labels may change between Alice versions; the essential settings are the `/mcp` URL and `Authorization` header.
 
-- **401 / authentication failure:** check `Bearer`, the space, your complete token and whether an Apple connection update or token replacement revoked it.
+- **401 / authentication failure:** check the `Bearer {token}` template, the complete token without a prefix in the separate token field, and whether an Apple connection update or replacement revoked it.
 - **Missing tools:** check services and permissions under Features. Changing permissions can require reconnecting the plugin.
 - **No mail:** only iCloud Mail is supported. An external Apple login works for Calendar and Contacts but does not connect its Gmail, Outlook/live.ru or other external mailbox. Configure the actual iCloud mailbox address separately.
 
