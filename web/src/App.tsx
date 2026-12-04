@@ -40,6 +40,8 @@ import {
 import { copy, type Language, type Text } from "./i18n";
 import aliceFormImage from "./assets/alice-new-plugin.png";
 import aliceAuthImage from "./assets/alice-api-token.png";
+import applePasswordSettingsImage from "./assets/apple-app-password-settings.png";
+import applePasswordCreateImage from "./assets/apple-app-password-create.png";
 
 const serviceNames: Service[] = ["calendar", "contacts", "mail"];
 const commonTimezones = [
@@ -1528,6 +1530,24 @@ function AliceGuide({
               {t.openApple}
             </a>
             <p className="field-hint">{t.appPasswordHint}</p>
+            {showExamples && (
+              <>
+                <GuideScreenshot
+                  src={applePasswordSettingsImage}
+                  caption={t.appleScreenshotSettings}
+                  width={1391}
+                  height={1131}
+                  t={t}
+                />
+                <GuideScreenshot
+                  src={applePasswordCreateImage}
+                  caption={t.appleScreenshotCreate}
+                  width={1613}
+                  height={975}
+                  t={t}
+                />
+              </>
+            )}
           </details>
         </li>
         <li>

@@ -1,0 +1,11 @@
+Apple app-password guide screenshots
+Tool: built-in image_gen. Source: screenshots supplied by the project owner.
+Only redacted outputs are published. Apple/iCloud screenshots supplied as visual style references are not published.
+
+Output: web/src/assets/apple-app-password-settings.png
+Prompt:
+Use case: precise-object-edit. Edit target: the attached Apple Account settings screenshot for a public how-to guide. Privacy redaction ONLY. Preserve the exact original screenshot composition, resolution, Russian UI labels, colors, spacing, menu and cards. Cover the personal avatar, the user's name and email in the left profile block, the email value in the 'E-mail и номера телеф...' card, and the personal password-update date with solid opaque light gray privacy blocks. Do not invent replacement personal data. Keep 'Вход и безопасность' and 'Пароли приложений' perfectly readable and unchanged. No redesign, no extra arrows, no new instructional text. Output a single clean redacted screenshot.
+
+Output: web/src/assets/apple-app-password-create.png
+Prompt:
+Use case: precise-object-edit. Edit target: the attached Apple app-specific passwords dialog screenshot for a public how-to guide. Privacy redaction ONLY. Preserve original screenshot composition, resolution, all legitimate Russian UI labels, the big red arrow and its exact position pointing toward the blue + button. Cover all personal avatar/name/email in the left background profile block, and cover the existing app-password entry's custom name and date with solid opaque light gray privacy blocks. Keep 'Пароли приложений', explanatory paragraph, 'Пароли', the blue + icon and 'Удалить все' readable and unchanged. No redesign, no invented credentials, no new text. Output one clean redacted screenshot.

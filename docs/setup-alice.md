@@ -15,6 +15,15 @@ Get your personal token on our site, then fill in one form in Alice. No MCP know
 
 The token is your personal MCP access key, **not your Apple password or app password**. Use an already saved token if you have one; creating another is unnecessary. The masked display prefix shown later will not authenticate.
 
+### Where to get an Apple app-specific password
+
+1. Sign in to your Apple Account at [account.apple.com](https://account.apple.com).
+2. Choose **Sign-In and Security**, then **App-Specific Passwords**.
+3. Click the blue **+** (or **Generate an app-specific password**), name it `iCloud MCP Hub` and confirm.
+4. Copy the generated password into the **App-specific password** field when connecting your Apple Account on our website. Your regular Apple password will not work here.
+
+Expand **Where do I get an app-specific password?** in the [website guide](https://apple.webcreww.ru/help/alice) to see both Apple screens. Personal details are hidden in the screenshots.
+
 ## 2. Open Alice's plugin form
 
 Open [Alice AI](https://alice.yandex.ru) in a new tab. Choose **Plugins / Плагины** in the left menu and click **+** to open **New plugin / Новый плагин**.

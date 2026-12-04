@@ -106,9 +106,9 @@ export const copy = {
     passwordGuide: "Где взять пароль приложения?",
     guide1: "Откройте account.apple.com и войдите в свой Apple Account.",
     guide2:
-      "В разделе «Вход в аккаунт и безопасность» выберите «Пароли приложений».",
+      "В меню слева откройте «Вход и безопасность», затем нажмите карточку «Пароли приложений».",
     guide3:
-      "Создайте отдельный пароль с названием iCloud MCP Hub и введите его здесь.",
+      "Нажмите «+» (или «Создать пароль приложения»), укажите название iCloud MCP Hub и подтвердите создание. Скопируйте выданный пароль в поле «Пароль приложения» при подключении Apple Account на нашем сайте.",
     openApple: "Открыть настройки Apple Account",
     securityNote:
       "Пароль хранится зашифрованным на сервере. Агенту передаётся только ваш MCP-токен.",
@@ -171,6 +171,10 @@ export const copy = {
     aliceScreenshotAuth:
       "Пример: «Дополнительно», API-токен и поле «Токен аккаунта»",
     aliceScreenshotZoom: "Открыть скриншот крупнее",
+    appleScreenshotSettings:
+      "Apple Account: откройте «Вход и безопасность» → «Пароли приложений». Личные данные на примере скрыты.",
+    appleScreenshotCreate:
+      "Нажмите синий «+», на который указывает стрелка, чтобы создать новый пароль приложения. Личные данные скрыты.",
     aliceStepToken: "Получите токен на этом сайте",
     aliceStepTokenHelp:
       "В разделе «Аккаунт Apple» подключите свой аккаунт. В разделе «Функции» включите нужные службы. Затем здесь, в «Подключении агента», нажмите «Создать токен» и скопируйте всю строку кнопкой рядом с ней. Сохраните её: повторно открыть полный токен нельзя.",
@@ -408,8 +412,10 @@ export const copy = {
       "Updating the connection revokes your current MCP token and resets write permissions. Create a new token afterwards.",
     passwordGuide: "Where do I get an app password?",
     guide1: "Open account.apple.com and sign in to your Apple Account.",
-    guide2: "Under Sign-In and Security, choose App-Specific Passwords.",
-    guide3: "Create a password named iCloud MCP Hub and enter it here.",
+    guide2:
+      "Open Sign-In and Security in the left menu, then choose App-Specific Passwords.",
+    guide3:
+      "Click + (or Generate an app-specific password), name it iCloud MCP Hub and confirm. Copy the generated password into the App-specific password field when connecting your Apple Account on our website.",
     openApple: "Open Apple Account settings",
     securityNote:
       "Your password is encrypted on the server. Your agent only receives its MCP token.",
@@ -471,6 +477,10 @@ export const copy = {
     aliceScreenshotForm: "Example: Alice AI's New plugin form",
     aliceScreenshotAuth: "Example: Advanced, API token and Account token field",
     aliceScreenshotZoom: "Open the larger screenshot",
+    appleScreenshotSettings:
+      "Apple Account: open Sign-In and Security → App-Specific Passwords. Personal details are hidden in this example.",
+    appleScreenshotCreate:
+      "Click the blue + indicated by the arrow to create a new app-specific password. Personal details are hidden.",
     aliceStepToken: "Get your token on this site",
     aliceStepTokenHelp:
       "Connect your account under Apple Account. Enable the services you need under Features. Then return to Connect an agent, click Create token and copy the complete string using its copy button. Save it: the full token cannot be displayed again.",
