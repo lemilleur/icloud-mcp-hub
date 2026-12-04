@@ -5,6 +5,7 @@ import {
   MAX_SEARCH_LIMIT,
   MAX_MESSAGE_SOURCE_BYTES,
   assertAllowed,
+  assertDeleteAllowed,
   type WritePermissions,
 } from "./config.js";
 import { lastPathSegment, resolveMailboxPath } from "./folders.js";
@@ -405,7 +406,7 @@ export class IcloudMailService {
     uid: number;
     mailbox?: string;
   }): Promise<{ uid: number; from: string; to: string }> {
-    assertAllowed(this.permissions, "allowDelete", "move a message to Trash");
+    assertDeleteAllowed(this.permissions, "mail", "move a message to Trash");
     return this.session.withConnection(async (client) => {
       const from = await resolvePath(client, input.mailbox);
       const to = await resolvePath(client, "Trash");

@@ -115,6 +115,7 @@ export async function readAppPassword(input: AsyncIterable<Uint8Array | string>)
 }
 
 export async function runAdminCommand(argv: string[], env: NodeJS.ProcessEnv = process.env): Promise<void> {
+  if (env.DATABASE_URL) throw new Error("Use the personal dashboard to manage PostgreSQL users. CLI user commands manage only the legacy file store.");
   const parsed = parseCli(argv);
   const store = openUserStore(env);
   const key = await openEncryptionKey(env);

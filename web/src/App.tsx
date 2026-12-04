@@ -1,0 +1,1651 @@
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ButtonHTMLAttributes,
+  type FormEvent,
+  type ReactNode,
+  type AnchorHTMLAttributes,
+} from "react";
+import {
+  CloudIcon,
+  CalendarBlankIcon,
+  AddressBookIcon,
+  EnvelopeSimpleIcon,
+  CheckCircleIcon,
+  CheckIcon,
+  CopyIcon,
+  EyeIcon,
+  EyeSlashIcon,
+  KeyIcon,
+  ShieldCheckIcon,
+  SignOutIcon,
+  QuestionIcon,
+  XIcon,
+  GearSixIcon,
+  SpinnerGapIcon,
+  LockSimpleIcon,
+} from "@phosphor-icons/react";
+import {
+  api,
+  ApiFailure,
+  emptyPermissions,
+  type Dashboard,
+  type Service,
+  type PermissionKey,
+  type Permissions,
+} from "./api";
+import { copy, type Language, type Text } from "./i18n";
+
+const serviceNames: Service[] = ["calendar", "contacts", "mail"];
+const icons = {
+  calendar: CalendarBlankIcon,
+  contacts: AddressBookIcon,
+  mail: EnvelopeSimpleIcon,
+};
+const writeKeys: Record<Service, PermissionKey> = {
+  calendar: "allowCalendarWrite",
+  contacts: "allowContactsWrite",
+  mail: "allowMailWrite",
+};
+const deleteKeys: Record<Service, PermissionKey> = {
+  calendar: "allowCalendarDelete",
+  contacts: "allowContactsDelete",
+  mail: "allowMailDelete",
+};
+const tabs = [
+  "overview",
+  "connection",
+  "services",
+  "agent",
+  "settings",
+] as const;
+type Page = (typeof tabs)[number];
+type Go = (path: string) => void;
+type Report = (error: unknown) => void;
+interface Context {
+  data: Dashboard;
+  t: Text;
+  lang: Language;
+  go: Go;
+  report: Report;
+  refresh: () => Promise<void>;
+  notify: (text: string) => void;
+  mutate: (path: string, method: string, body?: unknown) => Promise<void>;
+}
+
+function Button({
+  busy,
+  variant = "primary",
+  children,
+  className = "",
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  busy?: boolean;
+  variant?: "primary" | "secondary" | "text" | "danger";
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      {...props}
+      disabled={props.disabled || busy}
+      className={`button ${variant} ${className}`}
+      aria-busy={busy || undefined}
+    >
+      {busy && <SpinnerGapIcon className="spin" size={18} aria-hidden="true" />}
+      {children}
+    </button>
+  );
+}
+function Link({
+  go,
+  href = "/overview",
+  children,
+  ...props
+}: AnchorHTMLAttributes<HTMLAnchorElement> & { go: Go }) {
+  return (
+    <a
+      {...props}
+      href={href}
+      onClick={(event) => {
+        if (
+          !event.metaKey &&
+          !event.ctrlKey &&
+          !event.shiftKey &&
+          event.button === 0
+        ) {
+          event.preventDefault();
+          go(href);
+        }
+      }}
+    >
+      {children}
+    </a>
+  );
+}
+function ServiceIcon({
+  service,
+  large = false,
+}: {
+  service: Service;
+  large?: boolean;
+}) {
+  const Icon = icons[service];
+  return (
+    <span className={`app-icon ${service} ${large ? "large" : ""}`}>
+      <Icon size={large ? 32 : 26} weight="regular" aria-hidden="true" />
+    </span>
+  );
+}
+function Switch({
+  label,
+  hint,
+  checked,
+  onChange,
+  disabled = false,
+}: {
+  label: string;
+  hint?: string;
+  checked: boolean;
+  onChange: (value: boolean) => void;
+  disabled?: boolean;
+}) {
+  const id = useId();
+  return (
+    <div className={`switch-row ${disabled ? "is-disabled" : ""}`}>
+      <span>
+        <span id={id} className="switch-label">
+          {label}
+        </span>
+        {hint && <span className="field-hint">{hint}</span>}
+      </span>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-labelledby={id}
+        disabled={disabled}
+        onClick={() => onChange(!checked)}
+        className={`switch ${checked ? "on" : ""}`}
+      >
+        <span />
+      </button>
+    </div>
+  );
+}
+function Field({
+  label,
+  hint,
+  children,
+  id,
+}: {
+  label: string;
+  hint?: string;
+  children: ReactNode;
+  id: string;
+}) {
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      {children}
+      {hint && (
+        <p className="field-hint" id={`${id}-hint`}>
+          {hint}
+        </p>
+      )}
+    </div>
+  );
+}
+function PasswordField({
+  id,
+  label,
+  hint,
+  t,
+  value,
+  onChange,
+  minimum,
+  autoComplete = "current-password",
+}: {
+  id: string;
+  label: string;
+  hint?: string;
+  t: Text;
+  value: string;
+  onChange: (value: string) => void;
+  minimum?: number;
+  autoComplete?: string;
+}) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <Field id={id} label={label} hint={hint}>
+      <div className="password-field">
+        <input
+          id={id}
+          type={visible ? "text" : "password"}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          required
+          minLength={minimum}
+          maxLength={128}
+          autoComplete={autoComplete}
+          aria-describedby={hint ? `${id}-hint` : undefined}
+        />
+        <button
+          type="button"
+          onClick={() => setVisible(!visible)}
+          aria-label={visible ? t.hidePassword : t.showPassword}
+        >
+          {visible ? <EyeSlashIcon size={21} /> : <EyeIcon size={21} />}
+        </button>
+      </div>
+    </Field>
+  );
+}
+function Modal({
+  title,
+  children,
+  close,
+  t,
+  wide = false,
+}: {
+  title: string;
+  children: ReactNode;
+  close: () => void;
+  t: Text;
+  wide?: boolean;
+}) {
+  const ref = useRef<HTMLDialogElement>(null),
+    id = useId();
+  useEffect(() => {
+    ref.current?.showModal();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      className={`modal ${wide ? "wide" : ""}`}
+      aria-labelledby={id}
+      onCancel={(event) => {
+        event.preventDefault();
+        close();
+      }}
+    >
+      <button
+        type="button"
+        className="close-button"
+        onClick={close}
+        aria-label={t.close}
+      >
+        <XIcon size={21} />
+      </button>
+      <h2 id={id}>{title}</h2>
+      {children}
+    </dialog>
+  );
+}
+function CopyButton({
+  value,
+  t,
+  report,
+  label,
+}: {
+  value: string;
+  t: Text;
+  report: Report;
+  label?: string;
+}) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <Button
+      variant="secondary"
+      className="copy-button"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(value);
+          setCopied(true);
+        } catch (error) {
+          report(error);
+        }
+      }}
+    >
+      <span aria-hidden="true">
+        {copied ? <CheckIcon size={18} /> : <CopyIcon size={18} />}
+      </span>
+      {copied ? t.copied : (label ?? t.copy)}
+    </Button>
+  );
+}
+function Heading({ title, subtitle }: { title: string; subtitle: string }) {
+  return (
+    <div className="page-heading">
+      <h1>{title}</h1>
+      <p>{subtitle}</p>
+    </div>
+  );
+}
+function Empty({ t, go }: { t: Text; go: Go }) {
+  return (
+    <div className="empty-state">
+      <span className="empty-icon">
+        <CloudIcon size={45} />
+      </span>
+      <h2>{t.connectedRequired}</h2>
+      <p>{t.connectedRequiredSub}</p>
+      <Button onClick={() => go("/connection")}>{t.connectApple}</Button>
+    </div>
+  );
+}
+
+export function App() {
+  const [lang, setLang] = useState<Language>(() =>
+    localStorage.getItem("hub-language") === "en" ? "en" : "ru",
+  );
+  const [data, setData] = useState<Dashboard | null>(null),
+    [loading, setLoading] = useState(true);
+  const [location, setLocation] = useState(window.location.pathname),
+    [error, setError] = useState(""),
+    [notice, setNotice] = useState("");
+  const [help, setHelp] = useState(false),
+    [busyLogout, setBusyLogout] = useState(false);
+  const t = copy[lang];
+  const go: Go = (path) => {
+    window.history.pushState({}, "", path);
+    setLocation(path);
+    setError("");
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
+  const report: Report = (error) => {
+    const code = error instanceof ApiFailure ? error.code : "NETWORK";
+    if (code === "AUTH_REQUIRED") setData(null);
+    setError(t.errors[code] ?? t.errors.INTERNAL_ERROR!);
+  };
+  const refresh = async () => {
+    setData(await api<Dashboard>("/me"));
+  };
+  const mutate = async (path: string, method: string, body?: unknown) => {
+    await api(path, method, body, data?.csrf);
+    await refresh();
+  };
+  useEffect(() => {
+    void api<Dashboard>("/me")
+      .then(setData)
+      .catch((error: unknown) => {
+        if (!(error instanceof ApiFailure && error.status === 401))
+          setError(copy[lang].errors.NETWORK!);
+      })
+      .finally(() => setLoading(false));
+    const pop = () => {
+      setLocation(window.location.pathname);
+      setError("");
+    };
+    window.addEventListener("popstate", pop);
+    return () => window.removeEventListener("popstate", pop);
+  }, []);
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    localStorage.setItem("hub-language", lang);
+  }, [lang]);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(""), 5500);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+  const page: Page = tabs.includes(location.slice(1) as Page)
+    ? (location.slice(1) as Page)
+    : "overview";
+  const context: Context | null = data
+    ? { data, t, lang, go, report, refresh, notify: setNotice, mutate }
+    : null;
+  return (
+    <>
+      <a href="#main" className="skip-link">
+        {lang === "ru" ? "К содержимому" : "Skip to content"}
+      </a>
+      <header className="topbar">
+        <Link go={go} href={data ? "/overview" : "/login"} className="wordmark">
+          <CloudIcon size={28} weight="fill" aria-hidden="true" />
+          <span>
+            iCloud <span className="wordmark-sub">MCP Hub</span>
+          </span>
+        </Link>
+        <div className="topbar-actions">
+          <button
+            type="button"
+            className="language-button"
+            onClick={() => setLang(lang === "ru" ? "en" : "ru")}
+            aria-label={
+              lang === "ru" ? "Switch to English" : "Переключить на русский"
+            }
+          >
+            {lang === "ru" ? "EN" : "RU"}
+          </button>
+          <button
+            type="button"
+            className="icon-button"
+            onClick={() => setHelp(true)}
+            aria-label={t.help}
+          >
+            <QuestionIcon size={23} />
+          </button>
+          {data && (
+            <details className="profile-menu">
+              <summary aria-label={t.settings}>
+                <span className="avatar">
+                  {data.user.name.slice(0, 1).toUpperCase()}
+                </span>
+              </summary>
+              <div className="menu-content">
+                <strong>{data.user.name}</strong>
+                <span>{data.user.email}</span>
+                <Link href="/settings" go={go}>
+                  <GearSixIcon size={18} aria-hidden="true" />
+                  {t.settings}
+                </Link>
+                <button
+                  type="button"
+                  disabled={busyLogout}
+                  onClick={async () => {
+                    setBusyLogout(true);
+                    try {
+                      await api("/auth/logout", "POST", undefined, data.csrf);
+                      setData(null);
+                      go("/login");
+                    } catch (error) {
+                      report(error);
+                    } finally {
+                      setBusyLogout(false);
+                    }
+                  }}
+                >
+                  <SignOutIcon size={18} aria-hidden="true" />
+                  {t.logout}
+                </button>
+              </div>
+            </details>
+          )}
+        </div>
+      </header>
+      {loading ? (
+        <main id="main" className="loading-screen">
+          <CloudIcon
+            size={60}
+            className="loading-cloud"
+            aria-label={t.pleaseWait}
+          />
+          <span>{t.pleaseWait}</span>
+        </main>
+      ) : data && context ? (
+        <>
+          <nav
+            className="tabs"
+            aria-label={lang === "ru" ? "Личный кабинет" : "Dashboard"}
+          >
+            {tabs.map((tab) => (
+              <Link
+                key={tab}
+                href={`/${tab}`}
+                go={go}
+                aria-current={page === tab ? "page" : undefined}
+              >
+                {t[tab]}
+              </Link>
+            ))}
+          </nav>
+          <main id="main" className="main-container" key={page}>
+            {error && (
+              <div className="alert error" role="alert">
+                <span>{error}</span>
+                <button
+                  type="button"
+                  aria-label={t.close}
+                  onClick={() => setError("")}
+                >
+                  <XIcon size={18} />
+                </button>
+              </div>
+            )}
+            {page === "overview" && <Overview {...context} />}
+            {page === "connection" && <ConnectionPage {...context} />}
+            {page === "services" && (
+              <ServicesPage
+                {...context}
+                key={data.connection?.updatedAt ?? "none"}
+              />
+            )}
+            {page === "agent" && <AgentPage {...context} />}
+            {page === "settings" && (
+              <SettingsPage
+                {...context}
+                signedOut={(message) => {
+                  setData(null);
+                  setNotice(message);
+                  go("/login");
+                }}
+              />
+            )}
+          </main>
+        </>
+      ) : (
+        <main id="main" className="auth-container">
+          <AuthPage
+            key={location === "/register" ? "register" : "login"}
+            t={t}
+            mode={location === "/register" ? "register" : "login"}
+            go={go}
+            error={error}
+            report={report}
+            onSuccess={(result) => {
+              setData(result);
+              go("/overview");
+            }}
+          />
+        </main>
+      )}
+      <footer className="footer">
+        <span>
+          {t.brand} · {t.footer}
+        </span>
+        <button type="button" onClick={() => setHelp(true)}>
+          {t.about}
+        </button>
+        <span className="footer-privacy">
+          <LockSimpleIcon size={13} aria-hidden="true" />
+          {t.privacy}
+        </span>
+      </footer>
+      {notice && (
+        <div className="toast" role="status">
+          <CheckCircleIcon size={22} weight="fill" aria-hidden="true" />
+          {notice}
+        </div>
+      )}
+      {help && (
+        <Modal title={t.helpTitle} close={() => setHelp(false)} t={t}>
+          <p>{t.helpText}</p>
+          <div className="help-services">
+            {serviceNames.map((service) => (
+              <div key={service}>
+                <ServiceIcon service={service} />
+                <span>{t[service]}</span>
+              </div>
+            ))}
+          </div>
+          <p className="muted">{t.independent}</p>
+          <a
+            className="text-link"
+            href={`https://github.com/lemilleur/icloud-mcp-hub/blob/main/README${lang === "ru" ? ".ru" : ""}.md`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {t.docs}
+          </a>
+        </Modal>
+      )}
+    </>
+  );
+}
+
+function AuthPage({
+  t,
+  mode,
+  go,
+  onSuccess,
+  error,
+  report,
+}: {
+  t: Text;
+  mode: "login" | "register";
+  go: Go;
+  onSuccess: (data: Dashboard) => void;
+  error: string;
+  report: Report;
+}) {
+  const [name, setName] = useState(""),
+    [email, setEmail] = useState(""),
+    [password, setPassword] = useState(""),
+    [confirmation, setConfirmation] = useState("");
+  const [busy, setBusy] = useState(false),
+    [localError, setLocalError] = useState("");
+  const registering = mode === "register";
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setLocalError("");
+    if (registering && password !== confirmation) {
+      setLocalError(t.mismatch);
+      return;
+    }
+    setBusy(true);
+    try {
+      onSuccess(
+        await api<Dashboard>(`/auth/${mode}`, "POST", {
+          email: email.trim(),
+          password,
+          ...(registering ? { name: name.trim() } : {}),
+        }),
+      );
+    } catch (error) {
+      report(error);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <>
+      <section className="auth-story">
+        <span className="hero-cloud">
+          <CloudIcon size={72} weight="fill" aria-hidden="true" />
+        </span>
+        <h1>{t.loginTitle}</h1>
+        <p>{t.loginSubtitle}</p>
+        <div className="auth-apps">
+          {serviceNames.map((service) => (
+            <div key={service}>
+              <ServiceIcon service={service} large />
+              <span>{t[service]}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+      <section className="auth-panel">
+        <div className="auth-panel-top">
+          <span className="mini-cloud">
+            <CloudIcon size={32} weight="fill" aria-hidden="true" />
+          </span>
+          <h2>{registering ? t.createTitle : t.welcome}</h2>
+          <p>{t.accountHint}</p>
+        </div>
+        <form onSubmit={submit} key={mode}>
+          {registering && (
+            <Field id="signup-name" label={t.name}>
+              <input
+                id="signup-name"
+                autoComplete="name"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                required
+                maxLength={80}
+              />
+            </Field>
+          )}
+          <Field id="login-email" label={t.email}>
+            <input
+              id="login-email"
+              type="email"
+              autoComplete="username"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              required
+              maxLength={254}
+            />
+          </Field>
+          <PasswordField
+            id="login-password"
+            t={t}
+            label={t.password}
+            value={password}
+            onChange={setPassword}
+            minimum={registering ? 12 : undefined}
+            hint={registering ? t.passwordHint : undefined}
+            autoComplete={registering ? "new-password" : "current-password"}
+          />
+          {registering && (
+            <PasswordField
+              id="signup-confirm"
+              t={t}
+              label={t.confirmPassword}
+              value={confirmation}
+              onChange={setConfirmation}
+              autoComplete="new-password"
+            />
+          )}
+          {(localError || error) && (
+            <p className="form-error" role="alert">
+              {localError || error}
+            </p>
+          )}
+          <Button type="submit" busy={busy} className="full-width">
+            {registering ? t.register : t.login}
+          </Button>
+        </form>
+        <p className="auth-alternative">
+          {registering ? t.hasAccount : t.noAccount}{" "}
+          <Link go={go} href={registering ? "/login" : "/register"}>
+            {registering ? t.login : t.register}
+          </Link>
+        </p>
+      </section>
+    </>
+  );
+}
+
+function Overview({ data, t, go, lang }: Context) {
+  const connected = !!data.connection,
+    ready = !!data.token;
+  const steps = [
+    [t.step1, t.step1Sub, connected],
+    [t.step2, t.step2Sub, connected],
+    [t.step3, t.step3Sub, ready],
+  ] as const;
+  return (
+    <>
+      <Heading title={t.overviewTitle} subtitle={t.overviewIntro} />
+      <section className="overview-top">
+        <div className="connection-card">
+          <span className="eyebrow">{t.yourConnection}</span>
+          <span className="connection-card-wordmark">
+            iCloud<span className="hub-plus"> MCP Hub</span>
+          </span>
+          <p>{t.oneConnection}</p>
+          <div className="connection-card-bottom">
+            <div>
+              {connected ? (
+                <>
+                  <span className="connection-pill">
+                    <CheckCircleIcon
+                      size={15}
+                      weight="fill"
+                      aria-hidden="true"
+                    />
+                    {t.connected}
+                  </span>
+                  <strong>{data.connection!.email}</strong>
+                </>
+              ) : (
+                <span className="connection-caption">{t.step1Sub}</span>
+              )}
+            </div>
+            <button type="button" onClick={() => go("/connection")}>
+              {connected ? t.manageConnection : t.connectApple}
+            </button>
+          </div>
+        </div>
+        <div className="setup-panel">
+          <span className="eyebrow muted">{t.brand}</span>
+          <h2>{ready ? t.setupDone : t.setupTitle}</h2>
+          <div className="setup-steps">
+            {steps.map(([title, sub, done], index) => (
+              <button
+                type="button"
+                className="setup-step"
+                key={title}
+                onClick={() =>
+                  go(["/connection", "/services", "/agent"][index]!)
+                }
+              >
+                <span className={`step-icon ${done ? "complete" : ""}`}>
+                  {done ? (
+                    <CheckIcon size={17} weight="bold" />
+                  ) : index === 0 ? (
+                    <CloudIcon size={20} />
+                  ) : index === 1 ? (
+                    <ShieldCheckIcon size={20} />
+                  ) : (
+                    <KeyIcon size={20} />
+                  )}
+                </span>
+                <span>
+                  <strong>{title}</strong>
+                  <small>{sub}</small>
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="services-section">
+        <div className="section-heading">
+          <div>
+            <h2>{t.chooseServices}</h2>
+            <p>{t.servicesIntro}</p>
+          </div>
+          <Link go={go} href="/services">
+            {t.configure}
+          </Link>
+        </div>
+        <div className="service-grid">
+          {serviceNames.map((service) => {
+            const active = data.connection?.services.includes(service),
+              Icon = icons[service];
+            return (
+              <article className="service-card overview-service" key={service}>
+                <div className="service-card-heading">
+                  <ServiceIcon service={service} />
+                  <div>
+                    <h3>{t[service]}</h3>
+                    <p>{t[`${service}Intro`]}</p>
+                  </div>
+                </div>
+                <div className="service-card-body">
+                  <span
+                    className={`service-status ${active ? "available" : ""}`}
+                  >
+                    {active ? (
+                      <CheckCircleIcon size={17} weight="fill" />
+                    ) : (
+                      <Icon size={17} />
+                    )}
+                    {active ? t.connected : t.notConnected}
+                  </span>
+                  <p>
+                    {active
+                      ? data.connection?.permissions[writeKeys[service]] ||
+                        (service === "mail" &&
+                          data.connection?.permissions.allowSend)
+                        ? t.readWrite
+                        : t.readOnly
+                      : t.disabled}
+                  </p>
+                  <Link go={go} href={connected ? "/services" : "/connection"}>
+                    {t.configure}
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+      <section className="activity-section">
+        <h2>{t.activity}</h2>
+        {data.events.length ? (
+          <div className="activity-list">
+            {data.events.slice(0, 4).map((event, index) => (
+              <div key={`${event.date}-${index}`}>
+                <span className="activity-icon">
+                  <ShieldCheckIcon size={19} aria-hidden="true" />
+                </span>
+                <span>{t.events[event.action] ?? event.action}</span>
+                <time dateTime={event.date}>
+                  {new Date(event.date).toLocaleString(lang, {
+                    day: "numeric",
+                    month: "short",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </time>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="muted">{t.noActivity}</p>
+        )}
+      </section>
+    </>
+  );
+}
+
+function ConnectionPage({
+  data,
+  t,
+  go,
+  report,
+  mutate,
+  notify,
+  lang,
+}: Context) {
+  const [email, setEmail] = useState(data.connection?.email ?? ""),
+    [password, setPassword] = useState("");
+  const [selected, setSelected] = useState<Service[]>(
+    data.connection?.services ?? ["calendar", "contacts"],
+  );
+  const [timezone, setTimezone] = useState(
+    data.connection?.timezone ??
+      Intl.DateTimeFormat().resolvedOptions().timeZone ??
+      "UTC",
+  );
+  const [busy, setBusy] = useState(false),
+    [disconnecting, setDisconnecting] = useState(false),
+    [confirm, setConfirm] = useState(false),
+    [localError, setLocalError] = useState("");
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setLocalError("");
+    if (!selected.length) {
+      setLocalError(t.atLeastOne);
+      return;
+    }
+    setBusy(true);
+    try {
+      await mutate("/apple/connect", "POST", {
+        email: email.trim(),
+        password: password.trim(),
+        services: selected,
+        timezone,
+      });
+      setPassword("");
+      notify(t.connectedNotice);
+      go("/services");
+    } catch (error) {
+      report(error);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <>
+      <Heading title={t.connectionTitle} subtitle={t.connectionIntro} />
+      <div className="settings-columns">
+        <section className="settings-column">
+          {data.connection && (
+            <div className="connected-account">
+              <span className="connected-cloud">
+                <CloudIcon size={29} weight="fill" />
+              </span>
+              <div>
+                <strong>{data.connection.email}</strong>
+                <span>
+                  {t.connectedOn}{" "}
+                  {new Date(data.connection.createdAt).toLocaleDateString(lang)}
+                </span>
+              </div>
+              <CheckCircleIcon size={24} weight="fill" className="green" />
+            </div>
+          )}
+          <form onSubmit={submit} className="connection-form">
+            <Field id="apple-email" label={t.appleEmail}>
+              <input
+                id="apple-email"
+                type="email"
+                autoComplete="off"
+                required
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                maxLength={254}
+                placeholder="name@icloud.com"
+              />
+            </Field>
+            <PasswordField
+              id="apple-password"
+              t={t}
+              label={t.appPassword}
+              hint={t.appPasswordHint}
+              value={password}
+              onChange={setPassword}
+              autoComplete="off"
+            />
+            <fieldset className="service-picker">
+              <legend>{t.selectCheck}</legend>
+              {serviceNames.map((service) => (
+                <label key={service}>
+                  <input
+                    type="checkbox"
+                    checked={selected.includes(service)}
+                    onChange={() =>
+                      setSelected(
+                        selected.includes(service)
+                          ? selected.filter((entry) => entry !== service)
+                          : [...selected, service],
+                      )
+                    }
+                  />
+                  <ServiceIcon service={service} />
+                  <span>{t[service]}</span>
+                </label>
+              ))}
+            </fieldset>
+            <Field id="timezone" label={t.timezone}>
+              <input
+                id="timezone"
+                value={timezone}
+                onChange={(event) => setTimezone(event.target.value)}
+                maxLength={80}
+                required
+                list="timezones"
+              />
+              <datalist id="timezones">
+                {[
+                  "Europe/Moscow",
+                  "Europe/London",
+                  "Europe/Berlin",
+                  "Asia/Dubai",
+                  "Asia/Tokyo",
+                  "America/New_York",
+                  "America/Los_Angeles",
+                  "UTC",
+                ].map((zone) => (
+                  <option key={zone} value={zone} />
+                ))}
+              </datalist>
+            </Field>
+            {data.connection && (
+              <p className="field-hint change-note">{t.connectionNote}</p>
+            )}
+            {localError && (
+              <p className="form-error" role="alert">
+                {localError}
+              </p>
+            )}
+            <Button type="submit" busy={busy}>
+              {busy ? t.checking : data.connection ? t.replace : t.connect}
+            </Button>
+            {busy && (
+              <p className="checking-hint" role="status">
+                {t.checkingHint}
+              </p>
+            )}
+          </form>
+          {data.connection && (
+            <div className="danger-section">
+              <Button variant="text" onClick={() => setConfirm(true)}>
+                {t.disconnect}
+              </Button>
+            </div>
+          )}
+        </section>
+        <aside className="settings-aside">
+          <div className="aside-icon">
+            <KeyIcon size={30} />
+          </div>
+          <h2>{t.passwordGuide}</h2>
+          <ol className="instructions">
+            <li>{t.guide1}</li>
+            <li>{t.guide2}</li>
+            <li>{t.guide3}</li>
+          </ol>
+          <a
+            className="text-link"
+            href="https://account.apple.com"
+            target="_blank"
+            rel="noreferrer"
+          >
+            {t.openApple}
+          </a>
+          <div className="privacy-note">
+            <ShieldCheckIcon size={25} />
+            <p>{t.securityNote}</p>
+          </div>
+        </aside>
+      </div>
+      {confirm && (
+        <Modal title={t.disconnectTitle} close={() => setConfirm(false)} t={t}>
+          <p>{t.disconnectText}</p>
+          <div className="modal-actions">
+            <Button variant="secondary" onClick={() => setConfirm(false)}>
+              {t.cancel}
+            </Button>
+            <Button
+              variant="danger"
+              busy={disconnecting}
+              onClick={async () => {
+                setDisconnecting(true);
+                try {
+                  await mutate("/apple", "DELETE");
+                  setConfirm(false);
+                  setPassword("");
+                } catch (error) {
+                  report(error);
+                } finally {
+                  setDisconnecting(false);
+                }
+              }}
+            >
+              {t.disconnect}
+            </Button>
+          </div>
+        </Modal>
+      )}
+    </>
+  );
+}
+
+function ServicesPage({ data, t, go, report, mutate, notify }: Context) {
+  const [services, setServices] = useState<Service[]>(
+    data.connection?.services ?? [],
+  );
+  const [permissions, setPermissions] = useState<Permissions>(
+    () =>
+      Object.fromEntries(
+        Object.keys(emptyPermissions).map((key) => [
+          key,
+          !!data.connection?.permissions[key as PermissionKey],
+        ]),
+      ) as Permissions,
+  );
+  const [busy, setBusy] = useState(false),
+    [error, setError] = useState("");
+  if (!data.connection)
+    return (
+      <>
+        <Heading title={t.servicesTitle} subtitle={t.permissionsIntro} />
+        <Empty t={t} go={go} />
+      </>
+    );
+  const setPermission = (key: PermissionKey, value: boolean) =>
+    setPermissions({ ...permissions, [key]: value });
+  return (
+    <>
+      <Heading title={t.servicesTitle} subtitle={t.permissionsIntro} />
+      <div className="service-grid permissions-grid">
+        {serviceNames.map((service) => {
+          const enabled = services.includes(service),
+            verified =
+              data.connection!.statuses[service]?.state === "connected";
+          return (
+            <section className="service-card" key={service}>
+              <div className="service-card-heading">
+                <ServiceIcon service={service} />
+                <div>
+                  <h2>{t[service]}</h2>
+                  <p>{t[`${service}Intro`]}</p>
+                </div>
+              </div>
+              <div className="permission-body">
+                <Switch
+                  label={t.access}
+                  hint={t.accessHint}
+                  checked={enabled}
+                  disabled={!verified || busy}
+                  onChange={(value) =>
+                    setServices(
+                      value
+                        ? [...services, service]
+                        : services.filter((entry) => entry !== service),
+                    )
+                  }
+                />
+                {!verified ? (
+                  <p className="not-verified">
+                    {t.notVerified}{" "}
+                    <Link go={go} href="/connection">
+                      {t.connection}
+                    </Link>
+                  </p>
+                ) : (
+                  <>
+                    <div className="permission-divider" />
+                    <Switch
+                      label={
+                        service === "calendar"
+                          ? t.writeCalendar
+                          : service === "contacts"
+                            ? t.writeContacts
+                            : t.writeMail
+                      }
+                      checked={permissions[writeKeys[service]]}
+                      disabled={!enabled || busy}
+                      onChange={(value) =>
+                        setPermission(writeKeys[service], value)
+                      }
+                    />
+                    {service === "mail" && (
+                      <Switch
+                        label={t.sendMail}
+                        checked={permissions.allowSend}
+                        disabled={!enabled || busy}
+                        onChange={(value) => setPermission("allowSend", value)}
+                      />
+                    )}
+                    <Switch
+                      label={
+                        service === "calendar"
+                          ? t.deleteCalendar
+                          : service === "contacts"
+                            ? t.deleteContacts
+                            : t.deleteMail
+                      }
+                      hint={t.deleteHint}
+                      checked={permissions[deleteKeys[service]]}
+                      disabled={!enabled || busy}
+                      onChange={(value) =>
+                        setPermission(deleteKeys[service], value)
+                      }
+                    />
+                  </>
+                )}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+      <div className="permissions-bottom">
+        <p>
+          <ShieldCheckIcon size={22} aria-hidden="true" />
+          {t.permissionNote}
+        </p>
+        <Button
+          busy={busy}
+          onClick={async () => {
+            setError("");
+            if (!services.length) {
+              setError(t.atLeastOne);
+              return;
+            }
+            setBusy(true);
+            try {
+              await mutate("/apple/permissions", "PUT", {
+                services,
+                permissions,
+              });
+              notify(t.saved);
+            } catch (error) {
+              report(error);
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          {busy ? t.saving : t.save}
+        </Button>
+      </div>
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
+    </>
+  );
+}
+
+function AgentPage({
+  data,
+  t,
+  lang,
+  go,
+  report,
+  refresh,
+  mutate,
+  notify,
+}: Context) {
+  const [secret, setSecret] = useState<string | null>(null),
+    [confirm, setConfirm] = useState<"rotate" | "revoke" | null>(null),
+    [busy, setBusy] = useState(false);
+  const configuration = (token: string) =>
+    JSON.stringify(
+      {
+        mcpServers: {
+          icloud: {
+            url: data.mcpUrl,
+            headers: { Authorization: `Bearer ${token}` },
+          },
+        },
+      },
+      null,
+      2,
+    );
+  const issue = async () => {
+    setBusy(true);
+    try {
+      const result = await api<{ secret: string }>(
+        "/tokens",
+        "POST",
+        undefined,
+        data.csrf,
+      );
+      setConfirm(null);
+      setSecret(result.secret);
+      await refresh();
+    } catch (error) {
+      report(error);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      <Heading title={t.agentTitle} subtitle={t.agentIntro} />
+      {!data.connection ? (
+        <Empty t={t} go={go} />
+      ) : (
+        <div className="agent-layout">
+          <section className="agent-main">
+            <div className="address-block">
+              <h2>{t.serverAddress}</h2>
+              <div className="copy-line">
+                <code>{data.mcpUrl}</code>
+                <CopyButton value={data.mcpUrl} t={t} report={report} />
+              </div>
+            </div>
+            <div className="token-block">
+              <div className="block-heading">
+                <div>
+                  <h2>{t.personalToken}</h2>
+                  <p>{t.tokenHint}</p>
+                </div>
+                <span className="key-icon">
+                  <KeyIcon size={29} />
+                </span>
+              </div>
+              <div className="token-display">
+                {data.token ? (
+                  <code>
+                    {data.token.prefix}
+                    <span>••••••••••••••••••••••••</span>
+                  </code>
+                ) : (
+                  <span className="muted">{t.tokenMissing}</span>
+                )}
+              </div>
+              {data.token && (
+                <dl className="token-meta">
+                  <div>
+                    <dt>{t.created}</dt>
+                    <dd>
+                      {new Date(data.token.createdAt).toLocaleDateString(lang)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t.lastUsed}</dt>
+                    <dd>
+                      {data.token.lastUsedAt
+                        ? new Date(data.token.lastUsedAt).toLocaleString(lang)
+                        : t.neverUsed}
+                    </dd>
+                  </div>
+                </dl>
+              )}
+              <div className="token-actions">
+                <Button
+                  busy={busy}
+                  onClick={() =>
+                    data.token ? setConfirm("rotate") : void issue()
+                  }
+                >
+                  {data.token ? t.rotateToken : t.createToken}
+                </Button>
+                {data.token && (
+                  <Button variant="text" onClick={() => setConfirm("revoke")}>
+                    {t.revokeToken}
+                  </Button>
+                )}
+              </div>
+            </div>
+            <div className="configuration-block">
+              <div className="block-heading">
+                <h2>{t.configTitle}</h2>
+                <CopyButton
+                  value={configuration("YOUR_PERSONAL_TOKEN")}
+                  t={t}
+                  report={report}
+                />
+              </div>
+              <p>{t.configHint}</p>
+              <pre>
+                <code>{configuration("YOUR_PERSONAL_TOKEN")}</code>
+              </pre>
+            </div>
+          </section>
+          <aside className="agent-aside">
+            <span className="aside-shield">
+              <ShieldCheckIcon size={42} weight="regular" />
+            </span>
+            <h2>{t.aboutAccess}</h2>
+            <p>{t.aboutAccessSub}</p>
+            <Link go={go} href="/services">
+              {t.configure}
+            </Link>
+          </aside>
+        </div>
+      )}
+      {secret && (
+        <Modal title={t.tokenTitle} close={() => setSecret(null)} t={t} wide>
+          <p>{t.tokenOnce}</p>
+          <div className="new-secret">
+            <code>{secret}</code>
+            <CopyButton value={secret} t={t} report={report} />
+          </div>
+          <pre className="secret-config">
+            <code>{configuration(secret)}</code>
+          </pre>
+          <div className="modal-actions">
+            <CopyButton
+              value={configuration(secret)}
+              t={t}
+              report={report}
+              label={t.copiedConfig}
+            />
+            <Button onClick={() => setSecret(null)}>{t.tokenSaved}</Button>
+          </div>
+        </Modal>
+      )}
+      {confirm && (
+        <Modal
+          title={confirm === "rotate" ? t.rotateTitle : t.revokeTitle}
+          close={() => setConfirm(null)}
+          t={t}
+        >
+          <p>{confirm === "rotate" ? t.rotateText : t.revokeText}</p>
+          <div className="modal-actions">
+            <Button variant="secondary" onClick={() => setConfirm(null)}>
+              {t.cancel}
+            </Button>
+            <Button
+              variant={confirm === "revoke" ? "danger" : "primary"}
+              busy={busy}
+              onClick={async () => {
+                if (confirm === "rotate") {
+                  await issue();
+                  return;
+                }
+                setBusy(true);
+                try {
+                  await mutate("/tokens/current", "DELETE");
+                  setConfirm(null);
+                  notify(t.tokenRevoked);
+                } catch (error) {
+                  report(error);
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              {confirm === "rotate" ? t.rotateToken : t.revokeToken}
+            </Button>
+          </div>
+        </Modal>
+      )}
+    </>
+  );
+}
+
+function SettingsPage({
+  data,
+  t,
+  report,
+  mutate,
+  notify,
+  signedOut,
+}: Context & { signedOut: (message: string) => void }) {
+  const [name, setName] = useState(data.user.name),
+    [current, setCurrent] = useState(""),
+    [password, setPassword] = useState(""),
+    [confirmation, setConfirmation] = useState("");
+  const [busy, setBusy] = useState(""),
+    [showDelete, setShowDelete] = useState(false),
+    [deletePassword, setDeletePassword] = useState(""),
+    [localError, setLocalError] = useState("");
+  return (
+    <>
+      <Heading title={t.settingsTitle} subtitle={t.settingsIntro} />
+      <div className="settings-columns">
+        <section className="settings-column">
+          <form
+            className="account-form"
+            onSubmit={async (event) => {
+              event.preventDefault();
+              setBusy("profile");
+              try {
+                await mutate("/account", "PATCH", { name });
+                notify(t.saved);
+              } catch (error) {
+                report(error);
+              } finally {
+                setBusy("");
+              }
+            }}
+          >
+            <h2>{t.profile}</h2>
+            <p className="muted">{t.profileSub}</p>
+            <Field id="profile-name" label={t.name}>
+              <input
+                id="profile-name"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                required
+                maxLength={80}
+                autoComplete="name"
+              />
+            </Field>
+            <Field id="profile-email" label={t.email}>
+              <input
+                id="profile-email"
+                type="email"
+                value={data.user.email}
+                readOnly
+              />
+            </Field>
+            <Button type="submit" variant="secondary" busy={busy === "profile"}>
+              {t.save}
+            </Button>
+          </form>
+          <form
+            className="account-form password-form"
+            onSubmit={async (event) => {
+              event.preventDefault();
+              setLocalError("");
+              if (password !== confirmation) {
+                setLocalError(t.mismatch);
+                return;
+              }
+              setBusy("password");
+              try {
+                await api(
+                  "/account/password",
+                  "PUT",
+                  { currentPassword: current, newPassword: password },
+                  data.csrf,
+                );
+                signedOut(t.passwordChanged);
+              } catch (error) {
+                report(error);
+              } finally {
+                setBusy("");
+              }
+            }}
+          >
+            <h2>{t.passwordSection}</h2>
+            <PasswordField
+              id="current-password"
+              label={t.currentPassword}
+              t={t}
+              value={current}
+              onChange={setCurrent}
+            />
+            <PasswordField
+              id="new-password"
+              label={t.newPassword}
+              t={t}
+              value={password}
+              onChange={setPassword}
+              hint={t.passwordHint}
+              minimum={12}
+              autoComplete="new-password"
+            />
+            <PasswordField
+              id="password-confirm"
+              label={t.confirmPassword}
+              t={t}
+              value={confirmation}
+              onChange={setConfirmation}
+              autoComplete="new-password"
+            />
+            {localError && (
+              <p className="form-error" role="alert">
+                {localError}
+              </p>
+            )}
+            <Button
+              type="submit"
+              variant="secondary"
+              busy={busy === "password"}
+            >
+              {t.changePassword}
+            </Button>
+          </form>
+        </section>
+        <aside className="settings-aside account-aside">
+          <span className="aside-icon">
+            <ShieldCheckIcon size={30} />
+          </span>
+          <h2>{t.sessions}</h2>
+          <Button
+            variant="text"
+            busy={busy === "sessions"}
+            onClick={async () => {
+              setBusy("sessions");
+              try {
+                await api("/auth/logout-others", "POST", undefined, data.csrf);
+                notify(t.sessionsCleared);
+              } catch (error) {
+                report(error);
+              } finally {
+                setBusy("");
+              }
+            }}
+          >
+            {t.logoutOthers}
+          </Button>
+          <div className="aside-danger">
+            <h2>{t.deleteAccount}</h2>
+            <p>{t.deleteAccountText}</p>
+            <Button variant="text" onClick={() => setShowDelete(true)}>
+              {t.deleteAccount}
+            </Button>
+          </div>
+        </aside>
+      </div>
+      {showDelete && (
+        <Modal
+          title={t.deleteAccountTitle}
+          close={() => {
+            setShowDelete(false);
+            setDeletePassword("");
+          }}
+          t={t}
+        >
+          <p>{t.deleteAccountText}</p>
+          <form
+            onSubmit={async (event) => {
+              event.preventDefault();
+              setBusy("delete");
+              try {
+                await api(
+                  "/account",
+                  "DELETE",
+                  { password: deletePassword },
+                  data.csrf,
+                );
+                signedOut("");
+              } catch (error) {
+                report(error);
+              } finally {
+                setBusy("");
+              }
+            }}
+          >
+            <PasswordField
+              id="delete-password"
+              label={t.confirmPasswordLabel}
+              t={t}
+              value={deletePassword}
+              onChange={setDeletePassword}
+            />
+            <div className="modal-actions">
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setShowDelete(false);
+                  setDeletePassword("");
+                }}
+              >
+                {t.cancel}
+              </Button>
+              <Button variant="danger" type="submit" busy={busy === "delete"}>
+                {t.deleteConfirm}
+              </Button>
+            </div>
+          </form>
+        </Modal>
+      )}
+    </>
+  );
+}

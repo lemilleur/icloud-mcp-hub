@@ -3,7 +3,9 @@
   "version": "0.2.0",
   "description": "Self-hosted iCloud MCP hub with per-user tokens, explicit permissions, and secure HTTP transport.",
   "author": "WebCreww",
-  "contributors": ["Michal Sevcik (original project)"],
+  "contributors": [
+    "Michal Sevcik (original project)"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -21,6 +23,7 @@
   },
   "files": [
     "dist",
+    "migrations",
     "api",
     "docs",
     "README.md",
@@ -36,11 +39,14 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node -e \"require('node:fs').chmodSync('dist/index.js', 0o755)\"",
+    "build": "npm run build:web && npm run build:server",
+    "build:server": "tsc -p tsconfig.build.json && node -e \"require('node:fs').chmodSync('dist/index.js', 0o755)\"",
+    "build:web": "vite build",
+    "dev:web": "vite",
     "clean": "rm -rf dist",
-    "lint": "eslint src test",
+    "lint": "eslint src test web vite.config.ts",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.web.json",
     "serve": "node dist/index.js serve"
   },
   "keywords": [
@@ -54,24 +60,35 @@
   ],
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "@phosphor-icons/react": "^2.1.10",
     "fast-xml-parser": "^5.12.1",
     "html-to-text": "^10.0.1",
     "ical.js": "^2.2.1",
     "imapflow": "^2.12.2",
     "luxon": "^3.7.2",
     "nodemailer": "^10.6.3",
+    "pg": "^8.23.1",
     "postal-mime": "^4.2.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "@eslint/js": "^10.0.1",
     "@types/html-to-text": "^9.0.4",
     "@types/luxon": "^3.7.6",
     "@types/node": "^24.0.0",
     "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^10.16.0",
+    "prettier": "^3.10.2",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.74.0",
+    "vite": "^8.4.1",
     "vitest": "^5.1.2"
   }
 }

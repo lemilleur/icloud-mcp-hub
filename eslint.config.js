@@ -8,6 +8,15 @@ export default tseslint.config(
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
   {
+    files: ["web/**/*.ts", "web/**/*.tsx", "vite.config.ts"],
+    languageOptions: {
+      parserOptions: {
+        project: "./tsconfig.web.json",
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+  },
+  {
     files: ["src/**/*.ts", "test/**/*.ts"],
     languageOptions: {
       parserOptions: {

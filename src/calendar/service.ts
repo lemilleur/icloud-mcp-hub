@@ -2,6 +2,7 @@ import {
   DEFAULT_EVENT_LIMIT,
   MAX_EVENT_LIMIT,
   assertAllowed,
+  assertDeleteAllowed,
   type IcloudConfig,
 } from "../config.js";
 import { DavClient } from "../dav/client.js";
@@ -248,7 +249,7 @@ export class CalendarService {
   }
 
   async deleteEvent(href: string): Promise<{ href: string; deleted: true }> {
-    assertAllowed(this.config.permissions, "allowDelete", "delete a calendar event");
+    assertDeleteAllowed(this.config.permissions, "calendar", "delete a calendar event");
     await this.assertEventResource(href);
     await this.dav.delete(href);
     return { href, deleted: true };

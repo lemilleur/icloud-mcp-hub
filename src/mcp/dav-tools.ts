@@ -1,7 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { CalendarService } from "../calendar/service.js";
-import type { IcloudConfig } from "../config.js";
+import { canDelete, type IcloudConfig } from "../config.js";
 import type { ContactsService } from "../contacts/service.js";
 import {
   DESTRUCTIVE_ANNOTATIONS,
@@ -204,7 +204,7 @@ export function registerCalendarTools(
     );
   }
 
-  if (config.permissions.allowDelete) {
+  if (canDelete(config.permissions, "calendar")) {
     server.registerTool(
       "delete_event",
       {
@@ -355,7 +355,7 @@ export function registerContactTools(
     );
   }
 
-  if (config.permissions.allowDelete) {
+  if (canDelete(config.permissions, "contacts")) {
     server.registerTool(
       "delete_contact",
       {

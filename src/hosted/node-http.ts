@@ -60,13 +60,15 @@ export async function writeNodeResponse(res: ServerResponse, response: Response)
 
 export function startNodeHttpServer(
   runtime: HostedRuntime,
-  options: { bind: string; port: number },
+  options: { bind: string; port: number; handler?: (request: Request, peer: string) => Promise<Response>; trustProxy?: boolean },
 ): Promise<{ close: () => Promise<void>; url: string }> {
   const server = createServer((req, res) => {
     void (async () => {
       try {
         const request = await nodeToFetchRequest(req, runtime.maxBodyBytes);
-        const response = await handleFetch(request, runtime, req.socket.remoteAddress);
+        const forwarded = options.trustProxy ? request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() : undefined;
+        const peer = forwarded || req.socket.remoteAddress || "unknown";
+        const response = await (options.handler ? options.handler(request, peer) : handleFetch(request, runtime, peer));
         await writeNodeResponse(res, response);
       } catch (error) {
         if (error instanceof Error && error.name === "PayloadTooLarge") {

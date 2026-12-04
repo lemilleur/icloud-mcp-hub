@@ -39,6 +39,7 @@ export function toPublicUser(user: StoredUser): PublicUser {
 }
 
 export interface UserStore {
+  findByTokenHash?(hash: string): Promise<StoredUser | null>;
   get(id: string): Promise<StoredUser | null>;
   list(): Promise<StoredUser[]>;
   put(user: StoredUser): Promise<void>;

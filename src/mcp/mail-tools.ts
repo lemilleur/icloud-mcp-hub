@@ -1,6 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import type { IcloudConfig } from "../config.js";
+import { canDelete, type IcloudConfig } from "../config.js";
 import type { IcloudMailService } from "../mail-service.js";
 import type { SmtpMailer } from "../smtp.js";
 import {
@@ -238,7 +238,7 @@ export function registerMailTools(
     );
   }
 
-  if (config.permissions.allowDelete) {
+  if (canDelete(config.permissions, "mail")) {
     server.registerTool(
       "trash_message",
       {

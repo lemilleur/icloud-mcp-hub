@@ -33,6 +33,9 @@ export interface WritePermissions {
   allowCalendarWrite: boolean;
   allowContactsWrite: boolean;
   allowDelete: boolean;
+  allowCalendarDelete?: boolean;
+  allowContactsDelete?: boolean;
+  allowMailDelete?: boolean;
   allowExpunge: boolean;
 }
 
@@ -68,6 +71,17 @@ export class PermissionDenied extends Error {
   constructor(message: string) {
     super(message);
     this.name = "PermissionDenied";
+  }
+}
+
+export function canDelete(permissions: WritePermissions, service: IcloudServiceName): boolean {
+  const key = service === "calendar" ? "allowCalendarDelete" : service === "contacts" ? "allowContactsDelete" : "allowMailDelete";
+  return !permissions.readOnly && (permissions[key] ?? permissions.allowDelete);
+}
+
+export function assertDeleteAllowed(permissions: WritePermissions, service: IcloudServiceName, action: string): void {
+  if (!canDelete(permissions, service)) {
+    throw new PermissionDenied(`Refusing to ${action}. ${permissions.readOnly ? "ICLOUD_READ_ONLY is set, so every write is disabled." : "Enable deletion for this service (ICLOUD_ALLOW_DELETE in local mode)."}`);
   }
 }
 
@@ -288,6 +302,9 @@ function envFlagFor(capability: keyof Omit<WritePermissions, "readOnly">): strin
     case "allowContactsWrite":
       return "ICLOUD_ALLOW_CONTACTS_WRITE";
     case "allowDelete":
+    case "allowCalendarDelete":
+    case "allowContactsDelete":
+    case "allowMailDelete":
       return "ICLOUD_ALLOW_DELETE";
     case "allowExpunge":
       return "ICLOUD_ALLOW_EXPUNGE";

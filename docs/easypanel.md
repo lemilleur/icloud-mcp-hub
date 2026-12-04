@@ -2,44 +2,43 @@
 
 [English](easypanel.md) · [Русский](easypanel.ru.md) · [Home](../README.md)
 
+## PostgreSQL
+
+1. Create a project named `icloud-mcp-hub`.
+2. Add a **Postgres** service named `postgres`, image `postgres:17-alpine`, database and user `hub`. Use a strong generated password.
+3. Keep the database port private. Use its internal connection URL from EasyPanel. For these names the internal hostname is `icloud-mcp-hub_postgres`, port `5432`.
+4. Configure protected, external backups. The database volume must survive deployments.
+
 ## Application
 
-1. Install EasyPanel on your server and create a project named `icloud-mcp-hub`.
-2. Add an **App** service named `hub`. Select GitHub source `lemilleur/icloud-mcp-hub`, branch `main`, build path `/`.
-3. Choose the **Dockerfile** builder and the repository-root `Dockerfile`.
-4. Set the environment variables below. Generate your own encryption key; do not use the placeholder.
-5. Mount persistent storage at `/data`. The container runs as `node` (UID 1000); this user must be able to write the volume.
-6. Assign your domain, enable HTTPS, and route it to the application's internal port **8788**.
-7. Deploy one replica and verify `https://your-domain/healthz` returns `ok: true`.
+1. Add an **App** service named `hub` in the same project.
+2. Select Git source `https://github.com/lemilleur/icloud-mcp-hub.git`, branch `main`, path `/`.
+3. Choose the **Dockerfile** builder with repository-root `Dockerfile`.
+4. Set the environment variables below with real generated secrets. URL-encode special characters in the database password when constructing `DATABASE_URL`.
+5. Assign your domain, enable HTTPS and route to internal HTTP port **8788**. Do not publish the application or database ports on the host.
+6. Deploy **one replica**. The Dockerfile builds React and Node and starts the server as `node`. Application data resides in PostgreSQL; the dashboard does not need a `/data` volume.
+7. Verify `https://your-domain/healthz` returns `ok: true` and `database: connected`, then open the site and register.
 
 ```dotenv
 NODE_ENV=production
+PUBLIC_URL=https://apple.example.com
+DATABASE_URL=postgresql://hub:URL_ENCODED_PASSWORD@icloud-mcp-hub_postgres:5432/hub
+ICLOUD_MCP_ENCRYPTION_KEY=REPLACE_WITH_YOUR_64_HEX_CHARACTER_KEY
 ICLOUD_MCP_BIND=0.0.0.0
 ICLOUD_MCP_PORT=8788
-ICLOUD_MCP_USERS_FILE=/data/users.json
-ICLOUD_MCP_ENCRYPTION_KEY=REPLACE_WITH_YOUR_64_HEX_CHARACTER_KEY
+TRUST_PROXY=1
 ```
 
-The Dockerfile starts the server automatically. Native MCP clients use `https://your-domain/mcp` and their Bearer token. If a client sends a browser `Origin`, configure the exact allowed origin using `ICLOUD_MCP_PUBLIC_URL`.
+Generate the encryption key with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Keep it unchanged across deploys and back it up separately from PostgreSQL. EasyPanel's proxy terminates TLS; the private application connection uses HTTP. `TRUST_PROXY=1` is appropriate only when traffic reaches the app through that trusted proxy.
 
-Unlike the standalone Compose file, an EasyPanel App uses its private application network and does not need a manually published host port. Keep `/data` on persistent storage, not the container's temporary filesystem.
+## Use and updates
 
-## User administration
+Users register themselves, connect Apple, choose permissions and issue tokens in the [dashboard](dashboard.md). Agents use `https://your-domain/mcp` with their Bearer token. The app checks this token on every request. No CLI user provisioning is needed in PostgreSQL mode.
 
-Open the service's terminal and use `node dist/index.js ...`. See the [hosted guide](setup-hosted.md) for `add-user`, safe password input through `--app-password-stdin`, permissions, token rotation and revocation. Do not put real Apple passwords into saved scripts or screenshots. There is no public administration route in this version.
+Deploy reviewed commits from `main`. Startup migrations are transactionally applied under a database advisory lock. Back up before schema changes; do not roll an older app over a newer schema without checking compatibility. MCP sessions and rate limits are process-local: keep one replica and expect agents to reconnect after a restart. Check health and logs after every deploy.
 
-## Updates and backups
+Back up the database and encryption key separately. Automatic off-server backups must be configured by the operator. Email verification, password recovery and OAuth are not implemented. Test a real Apple account before inviting users; the health endpoint checks only PostgreSQL.
 
-- Deploy a reviewed commit from `main`; do not restart during active writes to Apple.
-- Keep the same persistent volume and encryption key across deployments.
-- Back up user data and keep a separate protected copy of the encryption key.
-- Use one replica: MCP sessions and rate counters are process-local.
-- Review application logs and `/healthz` after an update; the liveness probe does not validate Apple credentials.
+The optional legacy mode without `DATABASE_URL` still uses `/data/users.json` and [CLI administration](setup-hosted.md); it does not provide the dashboard. Existing file users are not imported automatically.
 
-## Dashboard and database
-
-One domain is enough for `/`, `/api` and `/mcp` in the future application. The current backend only serves `/mcp` and `/healthz`.
-
-PostgreSQL is not used yet. Once database-backed accounts are implemented, add an EasyPanel Postgres service and use its **internal** connection URL. The database does not need a public port or domain. The frontend can initially be served by the same application; a separate frontend service is optional.
-
-EasyPanel deployment instructions follow the [App](https://easypanel.io/docs/services/app) and [Postgres](https://easypanel.io/docs/services/postgres) documentation. The Docker image still needs a real-server acceptance test.
+EasyPanel references: [App](https://easypanel.io/docs/services/app), [Postgres](https://easypanel.io/docs/services/postgres).

@@ -3,6 +3,10 @@ import type { StoredUser, UserStore } from "./types.js";
 
 export async function findUserByToken(store: UserStore, token: string): Promise<StoredUser | null> {
   const incomingHash = await hashToken(token);
+  if (store.findByTokenHash) {
+    const user = await store.findByTokenHash(incomingHash);
+    return user?.revokedAt === null ? user : null;
+  }
   const users = await store.list();
   let matched: StoredUser | null = null;
   for (const user of users) {

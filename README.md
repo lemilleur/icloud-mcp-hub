@@ -6,7 +6,7 @@ Self-hosted access to **iCloud Calendar, Contacts and Mail** from AI agents thro
 
 **Author of this fork: WebCreww. License: MIT.** Based on [Michal Sevcik's original project](https://github.com/eruveo/icloud-mail-calendar-contacts-mcp). Original attribution and Git history are preserved.
 
-> **Development version.** The MCP backend and CLI administration work. Web registration, a personal dashboard and PostgreSQL are planned, not implemented. Real Apple accounts and the production deployment still need acceptance testing. This is an independent project, not an Apple product.
+> **Development version.** Includes registration, a Russian/English dashboard, PostgreSQL and MCP access management. Real Apple accounts require acceptance testing. An independent WebCreww project, not an Apple product.
 
 ## Features
 
@@ -33,16 +33,16 @@ cp .env.example .env
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-Paste the generated key into `ICLOUD_MCP_ENCRYPTION_KEY` in `.env`, then:
+Run the generator twice. Set independent values for `ICLOUD_MCP_ENCRYPTION_KEY` and `POSTGRES_PASSWORD` in `.env`, then:
 
 ```bash
 docker compose up -d --build
 curl http://127.0.0.1:8788/healthz
 ```
 
-Compose publishes **localhost only**. Place an HTTPS proxy in front for remote access. The `icloud-data` named volume keeps encrypted user records; back it up separately from the encryption key. Losing the key makes stored Apple passwords unreadable.
+Compose publishes **localhost only**. Place an HTTPS proxy in front for remote access. The `postgres-data` named volume keeps the database; back it up separately from the encryption key. Losing the key makes stored Apple passwords unreadable.
 
-Create users using the [hosted guide](docs/setup-hosted.md). All writes are **off by default for new hosted users**. Enable only the required operations.
+Open `http://localhost:8788`, register and connect Apple using the [dashboard guide](docs/dashboard.md). All writes are **off by default**. Enable only required operations. Compose uses development mode; remote access requires HTTPS and `NODE_ENV=production`.
 
 ## Connect an agent
 
@@ -62,6 +62,8 @@ For a client supporting Streamable HTTP and custom headers:
 The JSON wrapper depends on the agent. Never put tokens in URLs or chat messages. Clients requiring OAuth instead of a configurable Bearer header need an additional authorization integration; OAuth is not implemented here.
 
 ## Documentation
+
+- [Dashboard, PostgreSQL and security model](docs/dashboard.md)
 
 | Topic | English | Русский |
 | --- | --- | --- |

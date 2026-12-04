@@ -230,6 +230,13 @@ async function closeSession(sessions: Map<string, HostedSession>, session: Hoste
   await Promise.allSettled([session.app.session?.close(), session.app.server.close()]);
 }
 
+export async function closeUserSessions(runtime: HostedRuntime, userId: string): Promise<void> {
+  if (!runtime.sessions) return;
+  for (const session of [...runtime.sessions.values()]) {
+    if (session.userId === userId) await closeSession(runtime.sessions, session);
+  }
+}
+
 export async function pruneHostedSessions(runtime: HostedRuntime): Promise<void> {
   const sessions = runtime.sessions;
   if (!sessions) return;

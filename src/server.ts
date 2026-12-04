@@ -5,6 +5,7 @@ import {
   PACKAGE_NAME,
   PACKAGE_VERSION,
   MAX_TOOL_INPUT_ELEMENTS,
+  canDelete,
   loadConfig,
   mailAccountFromConfig,
   serviceEnabled,
@@ -54,7 +55,7 @@ export function createApp(deps: AppDependencies = {}): FullIcloudApp {
     const policy =
       config.permissions.readOnly ||
       (!config.permissions.allowMailWrite &&
-        !config.permissions.allowDelete &&
+        !canDelete(config.permissions, "mail") &&
         !config.permissions.allowExpunge)
         ? "read-only"
         : "read-write";

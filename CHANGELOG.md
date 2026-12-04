@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+- Add a Russian/English React dashboard with registration, login, account settings and password changes.
+- Add PostgreSQL persistence, transactional startup migrations, hashed browser sessions and CSRF protection.
+- Verify Apple services before storing encrypted credentials; enable services and write/delete permissions independently.
+- Issue one-time MCP tokens, rotate/revoke access, disconnect Apple and delete Hub accounts.
+- Serve frontend, REST API and MCP in one container; provide private PostgreSQL Compose and EasyPanel setup.
+- Add SQL-backed integration tests for account isolation, credential storage, permissions and token/session invalidation.
+
 ## [0.2.0] - 2026-12-04
 
 ### Security

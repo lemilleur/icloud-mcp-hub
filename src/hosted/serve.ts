@@ -6,6 +6,10 @@ import { startNodeHttpServer } from "./node-http.js";
 import { TokenRateLimiter } from "./rate-limit.js";
 
 export async function startHostedNodeServer(env: NodeJS.ProcessEnv = process.env): Promise<void> {
+  if (readEnv(env, "DATABASE_URL")) {
+    const { startPortalServer } = await import("../portal/server.js");
+    return startPortalServer(env);
+  }
   const bind = readEnv(env, "ICLOUD_MCP_BIND") ?? "127.0.0.1";
   const port = Number.parseInt(readEnv(env, "ICLOUD_MCP_PORT") ?? "8788", 10);
   if (!Number.isInteger(port) || port <= 0 || port > 65535) {

@@ -2,6 +2,7 @@ import {
   DEFAULT_CONTACT_LIMIT,
   MAX_CONTACT_LIMIT,
   assertAllowed,
+  assertDeleteAllowed,
   type IcloudConfig,
 } from "../config.js";
 import { DavClient } from "../dav/client.js";
@@ -169,7 +170,7 @@ export class ContactsService {
   }
 
   async deleteContact(href: string): Promise<{ href: string; deleted: true }> {
-    assertAllowed(this.config.permissions, "allowDelete", "delete a contact");
+    assertDeleteAllowed(this.config.permissions, "contacts", "delete a contact");
     await this.assertContactResource(href);
     await this.dav.delete(href);
     return { href, deleted: true };

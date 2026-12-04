@@ -2,6 +2,7 @@
 
 [English](setup-hosted.md) · [Русский](setup-hosted.ru.md) · [Home](../README.md)
 
+> This guide describes legacy file/KV/Redis mode. For PostgreSQL and web registration use the [dashboard guide](dashboard.md). Do not set `DATABASE_URL` for these CLI commands.
 ## Start the server
 
 Follow the [Docker quick start](../README.md#quick-start-with-docker). Service: `hub`. Internal port: `8788`. Compose publishes `127.0.0.1:8788`; add an HTTPS reverse proxy for agents. Back up the `icloud-data` volume and encryption key separately.

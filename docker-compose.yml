@@ -4,12 +4,30 @@ services:
     ports:
       - "127.0.0.1:8788:8788"
     environment:
-      ICLOUD_MCP_ENCRYPTION_KEY: ${ICLOUD_MCP_ENCRYPTION_KEY}
+      NODE_ENV: ${NODE_ENV:-development}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8788}
+      DATABASE_URL: postgresql://hub:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/hub
+      ICLOUD_MCP_ENCRYPTION_KEY: ${ICLOUD_MCP_ENCRYPTION_KEY:?Set ICLOUD_MCP_ENCRYPTION_KEY in .env}
       ICLOUD_MCP_BIND: "0.0.0.0"
       ICLOUD_MCP_PORT: "8788"
-      ICLOUD_MCP_USERS_FILE: /data/users.json
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: hub
+      POSTGRES_USER: hub
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     volumes:
-      - icloud-data:/data
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hub -d hub"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
     restart: unless-stopped
 volumes:
-  icloud-data:
+  postgres-data:

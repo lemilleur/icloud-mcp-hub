@@ -1,0 +1,381 @@
+import { PGlite } from "@electric-sql/pglite";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { migrate, type SqlPool, type SqlResult } from "../src/portal/db.js";
+import { PortalModel, PostgresUserStore } from "../src/portal/model.js";
+import { createPortalHandler } from "../src/portal/http.js";
+import { importEncryptionKey, decryptSecret } from "../src/hosted/crypto.js";
+import { findUserByToken } from "../src/hosted/auth.js";
+import { canDelete, type WritePermissions } from "../src/config.js";
+
+// Execute the production migrations and queries in PostgreSQL/WASM. Advisory
+// locking is a server-only concurrency primitive; the fixture has one connection.
+const database = new PGlite();
+const query = async (sql: string, values?: unknown[]): Promise<SqlResult> => {
+  if (sql.includes("pg_advisory_xact_lock")) return { rows: [] };
+  if (!values && sql.includes("CREATE TABLE IF NOT EXISTS users")) {
+    await database.exec(sql);
+    return { rows: [] };
+  }
+  const result = await database.query<Record<string, unknown>>(sql, values);
+  return { rows: result.rows, rowCount: result.affectedRows };
+};
+const pool: SqlPool = {
+  query,
+  connect: async () => ({ query, release() {} }),
+  end: async () => database.close(),
+};
+const keyHex = "1a".repeat(32);
+const password = "a-long-unique-password";
+const applePassword = "abcd-efgh-ijkl-mnop";
+const origin = "https://hub.example";
+const invalidate = vi.fn(async (_id: string) => {});
+let handler: ReturnType<typeof createPortalHandler>;
+let model: PortalModel;
+type Session = { cookie: string; csrf: string; id: string };
+let alice: Session, bob: Session;
+
+async function call(
+  route: string,
+  method = "GET",
+  body?: unknown,
+  session?: Session,
+  extra?: Record<string, string>,
+) {
+  const headers: Record<string, string> = { origin, ...extra };
+  if (body !== undefined) headers["content-type"] = "application/json";
+  if (session) {
+    headers.cookie = session.cookie;
+    headers["x-csrf-token"] = session.csrf;
+  }
+  // Extra headers override the fixture defaults, including CSRF and Origin.
+  Object.assign(headers, extra);
+  return handler(
+    new Request(`${origin}${route}`, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    }),
+    "test-peer",
+  );
+}
+async function register(email: string): Promise<Session> {
+  const response = await call("/api/auth/register", "POST", {
+    email,
+    name: email.split("@")[0],
+    password,
+  });
+  expect(response.status).toBe(201);
+  expect(response.headers.get("set-cookie")).toContain(
+    "HttpOnly; SameSite=Lax",
+  );
+  expect(response.headers.get("set-cookie")).toContain("; Secure");
+  const data = (await response.json()) as {
+    csrf: string;
+    user: { id: string };
+  };
+  return {
+    cookie: response.headers.get("set-cookie")!.split(";")[0]!,
+    csrf: data.csrf,
+    id: data.user.id,
+  };
+}
+const connection = {
+  email: "apple@example.com",
+  password: applePassword,
+  services: ["calendar", "contacts", "mail"],
+  timezone: "Europe/Moscow",
+};
+const permissions = {
+  allowSend: false,
+  allowMailWrite: false,
+  allowCalendarWrite: true,
+  allowContactsWrite: false,
+  allowCalendarDelete: true,
+  allowContactsDelete: false,
+  allowMailDelete: false,
+};
+
+describe("PostgreSQL dashboard and HTTP security", () => {
+  beforeAll(async () => {
+    await migrate(pool);
+    await migrate(pool); // Startup migration is idempotent.
+    model = new PortalModel(
+      pool,
+      await importEncryptionKey(keyHex),
+      async (input) =>
+        Object.fromEntries(
+          input.services.map((service) => [
+            service,
+            {
+              state: service === "mail" ? "error" : "connected",
+              checkedAt: new Date().toISOString(),
+            },
+          ]),
+        ),
+      invalidate,
+    );
+    handler = createPortalHandler(
+      model,
+      { publicUrl: origin, csrfKey: Buffer.from(keyHex, "hex") },
+      async () => new Response("mcp forwarded", { status: 401 }),
+    );
+    alice = await register("alice@example.com");
+    bob = await register("bob@example.com");
+  }, 30_000);
+  afterAll(async () => pool.end());
+
+  it("stores salted password/session hashes and authenticates only valid sessions", async () => {
+    const row = (
+      await pool.query("SELECT password_hash FROM users WHERE id=$1", [
+        alice.id,
+      ])
+    ).rows[0]!;
+    expect(row.password_hash).toMatch(/^scrypt-v1\$/);
+    expect(row.password_hash).not.toContain(password);
+    const sessions = (await pool.query("SELECT id_hash FROM web_sessions"))
+      .rows;
+    expect(sessions).toHaveLength(2);
+    expect(JSON.stringify(sessions)).not.toContain(alice.cookie.split("=")[1]);
+    expect((await call("/api/me")).status).toBe(401);
+    expect(
+      (
+        await call("/api/me", "GET", undefined, {
+          ...alice,
+          cookie: "__Host-hub_session=invalid",
+        })
+      ).status,
+    ).toBe(401);
+    expect((await call("/api/me", "GET", undefined, alice)).status).toBe(200);
+  });
+
+  it("rejects duplicate email, bad credentials, weak passwords and cross-site requests", async () => {
+    expect(
+      (
+        await call("/api/auth/register", "POST", {
+          name: "Alice",
+          email: "alice@example.com",
+          password,
+        })
+      ).status,
+    ).toBe(409);
+    expect(
+      (
+        await call("/api/auth/login", "POST", {
+          email: "alice@example.com",
+          password: "invalid-long-password",
+        })
+      ).status,
+    ).toBe(401);
+    expect(
+      (
+        await call("/api/auth/register", "POST", {
+          name: "Weak",
+          email: "weak@example.com",
+          password: "short",
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await call(
+          "/api/auth/login",
+          "POST",
+          { email: "alice@example.com", password },
+          undefined,
+          { origin: "https://evil.example" },
+        )
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await call("/api/account", "PATCH", { name: "Attacker" }, alice, {
+          "x-csrf-token": "bad",
+        })
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await call("/api/account", "PATCH", { name: "Attacker" }, alice, {
+          origin: "https://evil.example",
+        })
+      ).status,
+    ).toBe(403);
+  }, 15_000);
+
+  it("verifies services before saving and never returns Apple secrets", async () => {
+    expect((await call("/api/tokens", "POST", undefined, alice)).status).toBe(
+      409,
+    );
+    const response = await call(
+      "/api/apple/connect",
+      "POST",
+      connection,
+      alice,
+    );
+    expect(response.status).toBe(200);
+    const text = await response.text();
+    expect(text).not.toContain(applePassword);
+    expect(text).not.toContain("encrypted_app_password");
+    const data = JSON.parse(text);
+    expect(data.connection.services).toEqual(["calendar", "contacts"]);
+    expect(data.connection.statuses.mail.state).toBe("error");
+    expect(data.connection.permissions.allowCalendarWrite).toBe(false);
+    const stored = (
+      await pool.query(
+        "SELECT encrypted_app_password FROM apple_connections WHERE user_id=$1",
+        [alice.id],
+      )
+    ).rows[0]!;
+    expect(stored.encrypted_app_password).not.toContain(applePassword);
+    expect(
+      await decryptSecret(
+        String(stored.encrypted_app_password),
+        await importEncryptionKey(keyHex),
+      ),
+    ).toBe(applePassword);
+    const failed = await call(
+      "/api/apple/connect",
+      "POST",
+      { ...connection, services: ["mail"] },
+      alice,
+    );
+    expect(failed.status).toBe(422);
+    expect((await model.dashboard(alice.id)).connection?.services).toEqual([
+      "calendar",
+      "contacts",
+    ]);
+  });
+
+  it("isolates users and enforces verified services and independent delete permissions", async () => {
+    const response = await call("/api/me", "GET", undefined, bob);
+    expect((await response.json()).connection).toBeNull();
+    expect(
+      (
+        await call(
+          "/api/apple/permissions",
+          "PUT",
+          { services: ["mail"], permissions },
+          alice,
+        )
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await call(
+          "/api/apple/permissions",
+          "PUT",
+          { services: ["calendar", "contacts"], permissions, userId: bob.id },
+          alice,
+        )
+      ).status,
+    ).toBe(400);
+    const saved = await call(
+      "/api/apple/permissions",
+      "PUT",
+      { services: ["calendar", "contacts"], permissions },
+      alice,
+    );
+    const values = (await saved.json()).connection
+      .permissions as WritePermissions;
+    expect(canDelete(values, "calendar")).toBe(true);
+    expect(canDelete(values, "contacts")).toBe(false);
+    expect(canDelete(values, "mail")).toBe(false);
+    expect((await model.dashboard(bob.id)).connection).toBeNull();
+  });
+
+  it("issues one-time tokens, authenticates by indexed hash and immediately revokes rotated tokens", async () => {
+    const store = new PostgresUserStore(pool);
+    const response = await call("/api/tokens", "POST", undefined, alice);
+    expect(response.status).toBe(201);
+    const first = (await response.json()).secret as string;
+    expect(first).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect((await findUserByToken(store, first))?.id).toBe(alice.id);
+    const metadata = JSON.stringify(await model.dashboard(alice.id));
+    expect(metadata).not.toContain(first);
+    expect(
+      JSON.stringify((await pool.query("SELECT * FROM mcp_tokens")).rows),
+    ).not.toContain(first);
+    const second = (
+      await (await call("/api/tokens", "POST", undefined, alice)).json()
+    ).secret as string;
+    expect(await findUserByToken(store, first)).toBeNull();
+    expect((await findUserByToken(store, second))?.id).toBe(alice.id);
+    expect(await findUserByToken(store, "invalid")).toBeNull();
+    expect(
+      (await call("/api/tokens/current", "DELETE", undefined, bob)).status,
+    ).toBe(200);
+    expect((await findUserByToken(store, second))?.id).toBe(alice.id);
+    await call("/api/tokens/current", "DELETE", undefined, alice);
+    expect(await findUserByToken(store, second)).toBeNull();
+    expect(invalidate).toHaveBeenCalledWith(alice.id);
+  });
+
+  it("cascades disconnect and account deletion without exposing another user's data", async () => {
+    await call("/api/tokens", "POST", undefined, alice);
+    await call("/api/apple", "DELETE", undefined, alice);
+    expect(
+      (
+        await pool.query("SELECT id FROM mcp_tokens WHERE user_id=$1", [
+          alice.id,
+        ])
+      ).rows,
+    ).toHaveLength(0);
+    expect((await model.dashboard(alice.id)).connection).toBeNull();
+    expect(
+      (
+        await call(
+          "/api/account",
+          "DELETE",
+          { password: "wrong-password" },
+          bob,
+        )
+      ).status,
+    ).toBe(403);
+    expect(
+      (await call("/api/account", "DELETE", { password }, bob)).status,
+    ).toBe(200);
+    expect(await model.session(bob.cookie.split("=")[1]!)).toBeNull();
+    expect((await model.session(alice.cookie.split("=")[1]!))?.id).toBe(
+      alice.id,
+    );
+  }, 15_000);
+
+  it("changes passwords and invalidates all existing browser sessions", async () => {
+    const nextPassword = "a-different-long-password";
+    expect(
+      (
+        await call(
+          "/api/account/password",
+          "PUT",
+          { currentPassword: password, newPassword: nextPassword },
+          alice,
+        )
+      ).status,
+    ).toBe(200);
+    expect((await call("/api/me", "GET", undefined, alice)).status).toBe(401);
+    expect(
+      (
+        await call("/api/auth/login", "POST", {
+          email: "alice@example.com",
+          password,
+        })
+      ).status,
+    ).toBe(401);
+    expect(
+      (
+        await call("/api/auth/login", "POST", {
+          email: "alice@example.com",
+          password: nextPassword,
+        })
+      ).status,
+    ).toBe(200);
+  }, 15_000);
+
+  it("checks database health, forwards MCP and prevents arbitrary static file reads", async () => {
+    expect((await call("/healthz")).status).toBe(200);
+    expect(await (await call("/mcp")).text()).toBe("mcp forwarded");
+    expect((await call("/.env")).status).toBe(404);
+    expect((await call("/assets/..%2f..%2f.env")).status).toBe(404);
+    expect((await call("/package.json")).status).toBe(404);
+  });
+});
