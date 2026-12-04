@@ -75,6 +75,8 @@ export const copy = {
       "В формате abcd-efgh-ijkl-mnop. Основной пароль Apple не подходит.",
     selectCheck: "Какие службы подключить",
     timezone: "Часовой пояс",
+    commonTimezones: "Часто используемые",
+    otherTimezones: "Другие часовые пояса",
     connect: "Проверить и подключить",
     checking: "Проверяем подключение…",
     checkingHint:
@@ -284,6 +286,8 @@ export const copy = {
       "Format: abcd-efgh-ijkl-mnop. Your primary Apple password will not work.",
     selectCheck: "Services to connect",
     timezone: "Time zone",
+    commonTimezones: "Common time zones",
+    otherTimezones: "Other time zones",
     connect: "Verify and connect",
     checking: "Checking your connection…",
     checkingHint:

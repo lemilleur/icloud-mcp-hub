@@ -39,6 +39,20 @@ import {
 import { copy, type Language, type Text } from "./i18n";
 
 const serviceNames: Service[] = ["calendar", "contacts", "mail"];
+const commonTimezones = [
+  "Europe/Moscow",
+  "Europe/London",
+  "Europe/Berlin",
+  "Asia/Dubai",
+  "Asia/Tokyo",
+  "America/New_York",
+  "America/Los_Angeles",
+  "UTC",
+];
+const availableTimezones =
+  typeof Intl.supportedValuesOf === "function"
+    ? Intl.supportedValuesOf("timeZone")
+    : commonTimezones;
 const icons = {
   calendar: CalendarBlankIcon,
   contacts: AddressBookIcon,
@@ -985,28 +999,30 @@ function ConnectionPage({
               ))}
             </fieldset>
             <Field id="timezone" label={t.timezone}>
-              <input
+              <select
                 id="timezone"
                 value={timezone}
                 onChange={(event) => setTimezone(event.target.value)}
-                maxLength={80}
                 required
-                list="timezones"
-              />
-              <datalist id="timezones">
-                {[
-                  "Europe/Moscow",
-                  "Europe/London",
-                  "Europe/Berlin",
-                  "Asia/Dubai",
-                  "Asia/Tokyo",
-                  "America/New_York",
-                  "America/Los_Angeles",
-                  "UTC",
-                ].map((zone) => (
-                  <option key={zone} value={zone} />
-                ))}
-              </datalist>
+              >
+                <optgroup label={t.commonTimezones}>
+                  {commonTimezones.map((zone) => (
+                    <option key={zone} value={zone}>
+                      {zone}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label={t.otherTimezones}>
+                  {[...new Set([timezone, ...availableTimezones])]
+                    .filter((zone) => !commonTimezones.includes(zone))
+                    .sort()
+                    .map((zone) => (
+                      <option key={zone} value={zone}>
+                        {zone}
+                      </option>
+                    ))}
+                </optgroup>
+              </select>
             </Field>
             {data.connection && (
               <p className="field-hint change-note">{t.connectionNote}</p>

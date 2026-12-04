@@ -15,7 +15,8 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 button,
-input {
+input,
+select {
   font: inherit;
 }
 button,
@@ -646,7 +647,8 @@ svg {
   font-weight: 500;
   margin-bottom: 9px;
 }
-.field input {
+.field input,
+.field select {
   display: block;
   width: 100%;
   height: 49px;
@@ -661,7 +663,8 @@ svg {
     border 0.15s,
     box-shadow 0.15s;
 }
-.field input:focus {
+.field input:focus,
+.field select:focus {
   border-color: var(--blue);
   box-shadow: 0 0 0 3px #0071e32b;
 }
