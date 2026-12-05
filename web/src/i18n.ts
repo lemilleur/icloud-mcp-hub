@@ -18,12 +18,12 @@ export const copy = {
       "Подключены не все возможности. Проверьте результат ниже.",
     smtpReady: "Отправка писем: подключена",
     smtpUnavailable:
-      "Отправка писем недоступна. Чтение почты работает; повторите проверку SMTP перед включением отправки.",
+      "Чтение почты работает, но отправка пока недоступна. Откройте «Аккаунт Apple» и повторите проверку подключения.",
     checkErrors: {
       AUTH_FAILED:
         "Служба отклонила вход. Проверьте адрес и пароль приложения; для почты нужен адрес ящика iCloud.",
       NETWORK_ERROR:
-        "Сервер не смог связаться со службой Apple. Возможна блокировка соединения или тайм-аут.",
+        "Не удалось подключиться к Apple. Попробуйте ещё раз позже.",
       CONNECTION_ERROR:
         "Проверка службы не прошла. Проверьте настройки и повторите подключение.",
     } as Record<string, string>,
@@ -36,7 +36,7 @@ export const copy = {
     saving: "Сохранение…",
     brand: "iCloud MCP Hub",
     footer: "Независимый проект WebCreww",
-    privacy: "Ваши данные — под вашим контролем.",
+    privacy: "Доступ агента можно отключить в кабинете.",
     loginTitle: "Ваш iCloud.\nВаш AI-агент.",
     loginSubtitle:
       "Календари, контакты и почта — вместе\nс помощником, которого вы выбрали.",
@@ -56,7 +56,7 @@ export const copy = {
     hidePassword: "Скрыть пароль",
     mismatch: "Пароли не совпадают",
     pleaseWait: "Пожалуйста, подождите…",
-    overviewTitle: "Всё готово для вашего помощника.",
+    overviewTitle: "Ваш iCloud и AI-агент",
     overviewIntro:
       "Подключите iCloud один раз. Вы решаете, к каким данным и действиям получит доступ ваш агент.",
     yourConnection: "Ваше подключение",
@@ -83,12 +83,20 @@ export const copy = {
     readWrite: "Изменения разрешены",
     disabled: "Доступ выключен",
     activity: "Последние действия",
-    noActivity: "Здесь появится история ваших настроек.",
+    noActivity: "Действий пока нет.",
+    accountActivity: "Действие в аккаунте",
     viewAgent: "Подключить агента",
-    connectionTitle: "Ваш аккаунт Apple.",
+    connectionTitle: "Подключение Apple Account",
     connectionIntro:
       "Добавьте аккаунт iCloud, чтобы открыть выбранные службы своему AI-агенту.",
     appleEmail: "Логин Apple Account",
+    appleEmailHint:
+      "Email, который вы используете для входа в Apple. Он может отличаться от адреса почты iCloud.",
+    connectionScreenshotHelp: "Как заполнить подключение Apple Account",
+    connectionScreenshotHint:
+      "В поле 1 укажите логин Apple, в поле 2 — адрес самого ящика iCloud, если подключаете почту. Выберите нужные службы, введите пароль приложения и нажмите «Проверить и подключить».",
+    connectionScreenshotCaption:
+      "1 — логин Apple Account. 2 — адрес почты iCloud; поле появляется при выборе «Почта».",
     appPassword: "Пароль приложения",
     appPasswordHint:
       "В формате abcd-efgh-ijkl-mnop. Основной пароль Apple не подходит.",
@@ -104,6 +112,7 @@ export const copy = {
     connectionNote:
       "Обновление подключения отключит текущий MCP-токен и сбросит права записи. После проверки создайте новый токен.",
     passwordGuide: "Где взять пароль приложения?",
+    showScreenshots: "Показать шаги со скриншотами",
     guide1: "Откройте account.apple.com и войдите в свой Apple Account.",
     guide2:
       "В меню слева откройте «Вход и безопасность», затем нажмите карточку «Пароли приложений».",
@@ -119,7 +128,7 @@ export const copy = {
     checkFailed: "Нет доступа",
     connectedOn: "Подключён",
     connectedNotice: "Аккаунт подключён. Теперь настройте функции.",
-    servicesTitle: "Вы выбираете возможности.",
+    servicesTitle: "Доступ к iCloud",
     permissionsIntro:
       "Разрешите помощнику только те действия, которые вам нужны. Изменения применяются и к уже выданному токену.",
     access: "Доступ к службе",
@@ -132,14 +141,15 @@ export const copy = {
     deleteContacts: "Удаление контактов",
     deleteMail: "Перемещение в корзину",
     deleteHint: "Включайте, только если это необходимо",
-    notVerified: "Сначала проверьте эту службу в настройках Apple Account.",
+    notVerified:
+      "Откройте раздел «Аккаунт Apple» и проверьте подключение этой службы.",
     atLeastOne: "Выберите хотя бы одну службу",
     permissionNote:
       "Удаление разрешается отдельно для каждой службы. Безвозвратное удаление писем здесь недоступно.",
     connectedRequired: "Сначала подключите Apple Account",
     connectedRequiredSub:
       "После проверки аккаунта здесь появятся настройки доступа.",
-    agentTitle: "Ваш агент. Ваш iCloud.",
+    agentTitle: "Подключение AI-агента",
     agentIntro:
       "Добавьте сервер в настройки MCP вашего помощника. Для подключения нужны адрес и персональный токен.",
     serverAddress: "Адрес MCP-сервера",
@@ -246,7 +256,10 @@ export const copy = {
     neverUsed: "Ещё не использовался",
     tokenTitle: "Сохраните ваш токен.",
     tokenOnce:
-      "Повторно посмотреть его не получится. Скопируйте токен или всю конфигурацию сейчас.",
+      "Скопируйте и сохраните токен. После закрытия этого окна посмотреть его снова нельзя.",
+    tokenPasteHint:
+      "В Алисе вставьте эту строку в «Токен аккаунта», без слова Bearer. В «Шаблоне HTTP-заголовка» должно быть Bearer {token}.",
+    tokenScreenshotHelp: "Куда вставить токен в Алисе",
     copiedConfig: "Скопировать конфигурацию",
     tokenSaved: "Я сохранил токен",
     rotateTitle: "Создать новый токен?",
@@ -257,10 +270,10 @@ export const copy = {
       "Все агенты с этим токеном потеряют доступ к iCloud. Вы сможете создать новый в любое время.",
     tokenRevoked: "Токен отозван",
     tokenCreated: "Новый токен создан",
-    aboutAccess: "Доступ остаётся под вашим контролем",
+    aboutAccess: "Управление доступом",
     aboutAccessSub:
       "Меняйте разрешения в разделе «Функции» или отзовите токен, чтобы остановить новые запросы.",
-    settingsTitle: "Настройки аккаунта.",
+    settingsTitle: "Настройки аккаунта",
     settingsIntro: "Ваш профиль, пароль и безопасность входа.",
     profile: "Личные данные",
     profileSub: "Аккаунт iCloud MCP Hub",
@@ -278,10 +291,10 @@ export const copy = {
       "Профиль, Apple-подключение и токены будут удалены без возможности восстановления. Данные в iCloud не изменятся.",
     deleteConfirm: "Удалить аккаунт",
     confirmPasswordLabel: "Подтвердите паролем Hub",
-    helpTitle: "Подключение без лишних шагов.",
+    helpTitle: "Помощь с подключением",
     helpText:
       "Подключите Apple Account, выберите функции и создайте токен. Передайте агенту только адрес MCP-сервера и токен — Apple-пароль ему не нужен.",
-    docs: "Документация проекта",
+    docs: "Подробная инструкция",
     about: "Об iCloud MCP Hub",
     independent:
       "iCloud MCP Hub — независимый сервис WebCreww для работы с вашим iCloud через AI-агента.",
@@ -299,8 +312,7 @@ export const copy = {
       AUTH_REQUIRED: "Войдите в аккаунт, чтобы продолжить.",
       EMAIL_EXISTS: "Этот email уже зарегистрирован.",
       INVALID_LOGIN: "Неверный email или пароль.",
-      INVALID_INPUT:
-        "Проверьте данные формы. Пароль Hub — не менее 12 символов, пароль приложения Apple — 16 букв в четырёх группах.",
+      INVALID_INPUT: "Проверьте заполненные поля и повторите действие.",
       WRONG_PASSWORD: "Неверный текущий пароль.",
       TOO_MANY_REQUESTS:
         "Слишком много попыток. Подождите немного и повторите.",
@@ -309,9 +321,11 @@ export const copy = {
       CHECK_IN_PROGRESS: "Проверка уже выполняется. Подождите её завершения.",
       CONNECT_APPLE_FIRST: "Сначала подключите Apple Account.",
       SERVICE_NOT_VERIFIED: "Сначала проверьте выбранные службы Apple.",
-      SMTP_NOT_VERIFIED: "Отправка писем ещё не прошла проверку SMTP.",
+      SMTP_NOT_VERIFIED:
+        "Чтобы включить отправку писем, повторите проверку подключения в разделе «Аккаунт Apple».",
       INVALID_CSRF: "Обновите страницу и повторите действие.",
-      INVALID_ORIGIN: "Адрес сайта не совпадает с настройками сервера.",
+      INVALID_ORIGIN:
+        "Не удалось отправить запрос. Откройте сайт заново и повторите действие.",
       INTERNAL_ERROR: "Не удалось выполнить запрос. Повторите чуть позже.",
       NETWORK: "Не удалось связаться с сервером. Проверьте подключение.",
     } as Record<string, string>,
@@ -335,12 +349,11 @@ export const copy = {
       "Some capabilities could not be connected. Check the results below.",
     smtpReady: "Sending mail: connected",
     smtpUnavailable:
-      "Sending mail is unavailable. Reading mail works; verify SMTP again before enabling sending.",
+      "Reading mail works, but sending is not available yet. Open Apple Account and check the connection again.",
     checkErrors: {
       AUTH_FAILED:
         "The service rejected sign-in. Check the address and app password; mail requires your iCloud mailbox address.",
-      NETWORK_ERROR:
-        "The server could not reach the Apple service. The connection may be blocked or timed out.",
+      NETWORK_ERROR: "Could not connect to Apple. Please try again later.",
       CONNECTION_ERROR:
         "The service check failed. Check your settings and try connecting again.",
     } as Record<string, string>,
@@ -353,7 +366,7 @@ export const copy = {
     saving: "Saving…",
     brand: "iCloud MCP Hub",
     footer: "An independent project by WebCreww",
-    privacy: "Your data. Your control.",
+    privacy: "You can disconnect your agent in the dashboard.",
     loginTitle: "Your iCloud.\nYour AI agent.",
     loginSubtitle:
       "Calendars, contacts and mail — together\nwith the assistant you choose.",
@@ -374,7 +387,7 @@ export const copy = {
     hidePassword: "Hide password",
     mismatch: "Passwords do not match",
     pleaseWait: "Please wait…",
-    overviewTitle: "Everything your assistant needs.",
+    overviewTitle: "Your iCloud and AI agent",
     overviewIntro:
       "Connect iCloud once. Choose exactly which data and actions your agent can access.",
     yourConnection: "Your connection",
@@ -401,12 +414,20 @@ export const copy = {
     readWrite: "Editing enabled",
     disabled: "Access disabled",
     activity: "Recent activity",
-    noActivity: "Your settings history will appear here.",
+    noActivity: "No activity yet.",
+    accountActivity: "Account activity",
     viewAgent: "Connect an agent",
-    connectionTitle: "Your Apple Account.",
+    connectionTitle: "Connect your Apple Account",
     connectionIntro:
       "Connect iCloud to make selected services available to your AI assistant.",
     appleEmail: "Apple Account login",
+    appleEmailHint:
+      "The email address you use to sign in to Apple. It may differ from your iCloud Mail address.",
+    connectionScreenshotHelp: "How to fill in your Apple Account connection",
+    connectionScreenshotHint:
+      "Enter your Apple login in field 1. If connecting mail, enter your actual iCloud mailbox address in field 2. Select the services you need, enter an app-specific password and click Check and connect.",
+    connectionScreenshotCaption:
+      "1 — Apple Account login. 2 — iCloud Mail address; this field appears when Mail is selected.",
     appPassword: "App-specific password",
     appPasswordHint:
       "Format: abcd-efgh-ijkl-mnop. Your primary Apple password will not work.",
@@ -422,6 +443,7 @@ export const copy = {
     connectionNote:
       "Updating the connection revokes your current MCP token and resets write permissions. Create a new token afterwards.",
     passwordGuide: "Where do I get an app password?",
+    showScreenshots: "Show steps with screenshots",
     guide1: "Open account.apple.com and sign in to your Apple Account.",
     guide2:
       "Open Sign-In and Security in the left menu, then choose App-Specific Passwords.",
@@ -437,7 +459,7 @@ export const copy = {
     checkFailed: "Unavailable",
     connectedOn: "Connected",
     connectedNotice: "Account connected. You can now choose your features.",
-    servicesTitle: "Choose what is possible.",
+    servicesTitle: "iCloud access",
     permissionsIntro:
       "Give your assistant only the capabilities it needs. Changes also apply to your existing token.",
     access: "Service access",
@@ -450,14 +472,15 @@ export const copy = {
     deleteContacts: "Delete contacts",
     deleteMail: "Move messages to Trash",
     deleteHint: "Enable only when you need it",
-    notVerified: "Verify this service in Apple Account settings first.",
+    notVerified:
+      "Open Apple Account in this dashboard and check the connection for this service.",
     atLeastOne: "Select at least one service",
     permissionNote:
       "Deletion is controlled separately for every service. Permanent email deletion is not available here.",
     connectedRequired: "Connect your Apple Account first",
     connectedRequiredSub:
       "Your access settings will appear after your account is verified.",
-    agentTitle: "Your agent. Your iCloud.",
+    agentTitle: "Connect your AI agent",
     agentIntro:
       "Add this server to your assistant’s MCP settings using the server address and your personal token.",
     serverAddress: "MCP server address",
@@ -563,7 +586,10 @@ export const copy = {
     neverUsed: "Not used yet",
     tokenTitle: "Save your token.",
     tokenOnce:
-      "You will not be able to view it again. Copy your token or the entire configuration now.",
+      "Copy and save your token. You cannot view it again after closing this window.",
+    tokenPasteHint:
+      "In Alice, paste this string into Account token without Bearer. HTTP header template must contain Bearer {token}.",
+    tokenScreenshotHelp: "Where to paste your token in Alice",
     copiedConfig: "Copy configuration",
     tokenSaved: "I saved my token",
     rotateTitle: "Create a new token?",
@@ -574,10 +600,10 @@ export const copy = {
       "Agents using this token will lose access. You can create a new one at any time.",
     tokenRevoked: "Token revoked",
     tokenCreated: "New token created",
-    aboutAccess: "Access stays under your control",
+    aboutAccess: "Manage access",
     aboutAccessSub:
       "Change your permissions under Features, or revoke the token to stop new requests.",
-    settingsTitle: "Account settings.",
+    settingsTitle: "Account settings",
     settingsIntro: "Your profile, password and sign-in security.",
     profile: "Personal information",
     profileSub: "Your iCloud MCP Hub account",
@@ -595,10 +621,10 @@ export const copy = {
       "Your profile, Apple connection and tokens will be permanently removed. Your iCloud data will not change.",
     deleteConfirm: "Delete account",
     confirmPasswordLabel: "Confirm with your Hub password",
-    helpTitle: "A simple way to connect.",
+    helpTitle: "Connection help",
     helpText:
       "Connect your Apple Account, choose features and create a token. Your agent only needs the MCP address and token, never your Apple password.",
-    docs: "Project documentation",
+    docs: "Detailed connection guide",
     about: "About iCloud MCP Hub",
     independent:
       "iCloud MCP Hub is an independent service by WebCreww connecting your iCloud to an AI assistant.",
@@ -616,8 +642,7 @@ export const copy = {
       AUTH_REQUIRED: "Sign in to continue.",
       EMAIL_EXISTS: "This email is already registered.",
       INVALID_LOGIN: "Incorrect email or password.",
-      INVALID_INPUT:
-        "Check your input. Hub passwords need 12 characters; Apple app passwords are four groups of four letters.",
+      INVALID_INPUT: "Check the form fields and try again.",
       WRONG_PASSWORD: "Incorrect current password.",
       TOO_MANY_REQUESTS: "Too many attempts. Wait a moment and try again.",
       APPLE_CONNECTION_FAILED:
@@ -625,10 +650,11 @@ export const copy = {
       CHECK_IN_PROGRESS: "A connection check is already running.",
       CONNECT_APPLE_FIRST: "Connect your Apple Account first.",
       SERVICE_NOT_VERIFIED: "Verify the selected Apple services first.",
-      SMTP_NOT_VERIFIED: "Sending mail has not passed SMTP verification yet.",
+      SMTP_NOT_VERIFIED:
+        "To enable sending mail, check the connection again under Apple Account.",
       INVALID_CSRF: "Refresh the page and try again.",
       INVALID_ORIGIN:
-        "The site address does not match the server configuration.",
+        "Could not send the request. Reopen the website and try again.",
       INTERNAL_ERROR: "The request failed. Please try again later.",
       NETWORK: "Could not reach the server. Check your connection.",
     } as Record<string, string>,

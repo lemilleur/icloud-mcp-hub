@@ -2,6 +2,11 @@ Apple app-password guide screenshots
 Tool: built-in image_gen. Source: screenshots supplied by the project owner.
 Only redacted outputs are published. Apple/iCloud screenshots supplied as visual style references are not published.
 
+Output: web/src/assets/hub-apple-connection.png
+Tool: built-in image_gen. Source: the live connection form in a disposable account without Apple credentials.
+Prompt:
+Precise screenshot edit for a Russian iCloud MCP Hub help guide. Edit the most recent screenshot of the actual Apple connection form. Preserve the real UI, Russian labels, inputs, checkboxes, time zone and white background. Crop away the partial unrelated sentence at the very top and the browser scrollbar at the right; keep all complete form fields shown. Add thin blue outlines around the two different email inputs: Логин Apple Account at the top and Адрес почты iCloud below. Set their placeholder examples to `name@example.com` and `name@icloud.com` respectively; these are fictional examples, not real accounts. Add a small blue numbered circle 1 near the first input and 2 near the second, without obscuring labels or inputs. Keep Пароль приложения empty: no password or token, no invented connected account or verification result. Do not invent controls outside the supplied screenshot. No extra explanatory prose on the image.
+
 Output: web/src/assets/alice-bearer-important.png
 Tool: built-in image_gen. The screenshot is a corrected tutorial example with no real token.
 Prompt:

@@ -40,10 +40,10 @@ import {
 import { copy, type Language, type Text } from "./i18n";
 import aliceFormImage from "./assets/alice-new-plugin.png";
 import aliceOpenPluginsImage from "./assets/alice-open-plugins.png";
-import aliceAuthImage from "./assets/alice-api-token.png";
 import aliceBearerImportantImage from "./assets/alice-bearer-important.png";
 import applePasswordSettingsImage from "./assets/apple-app-password-settings.png";
 import applePasswordCreateImage from "./assets/apple-app-password-create.png";
+import hubAppleConnectionImage from "./assets/hub-apple-connection.png";
 
 const serviceNames: Service[] = ["calendar", "contacts", "mail"];
 const commonTimezones = [
@@ -688,7 +688,7 @@ export function App() {
           </Link>
           <a
             className="text-link"
-            href={`https://github.com/lemilleur/icloud-mcp-hub/blob/main/README${lang === "ru" ? ".ru" : ""}.md`}
+            href={`https://github.com/lemilleur/icloud-mcp-hub/blob/main/docs/setup-alice${lang === "ru" ? "" : ".en"}.md`}
             target="_blank"
             rel="noreferrer"
           >
@@ -972,7 +972,7 @@ function Overview({ data, t, go, lang }: Context) {
                 <span className="activity-icon">
                   <ShieldCheckIcon size={19} aria-hidden="true" />
                 </span>
-                <span>{t.events[event.action] ?? event.action}</span>
+                <span>{t.events[event.action] ?? t.accountActivity}</span>
                 <time dateTime={event.date}>
                   {new Date(event.date).toLocaleString(lang, {
                     day: "numeric",
@@ -1025,6 +1025,8 @@ function ConnectionPage({
   );
   const [busy, setBusy] = useState(false),
     [disconnecting, setDisconnecting] = useState(false),
+    [showPasswordGuide, setShowPasswordGuide] = useState(false),
+    [showConnectionGuide, setShowConnectionGuide] = useState(false),
     [confirm, setConfirm] = useState(false),
     [localError, setLocalError] = useState("");
   async function submit(event: FormEvent) {
@@ -1085,7 +1087,11 @@ function ConnectionPage({
                 t={t}
               />
             )}
-            <Field id="apple-email" label={t.appleEmail}>
+            <Field
+              id="apple-email"
+              label={t.appleEmail}
+              hint={t.appleEmailHint}
+            >
               <input
                 id="apple-email"
                 type="email"
@@ -1094,9 +1100,16 @@ function ConnectionPage({
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 maxLength={254}
-                placeholder="name@icloud.com"
+                placeholder="name@example.com"
               />
             </Field>
+            <button
+              className="text-link password-help-link"
+              type="button"
+              onClick={() => setShowConnectionGuide(true)}
+            >
+              {t.connectionScreenshotHelp}
+            </button>
             <PasswordField
               id="apple-password"
               t={t}
@@ -1106,6 +1119,13 @@ function ConnectionPage({
               onChange={setPassword}
               autoComplete="off"
             />
+            <button
+              className="text-link password-help-link"
+              type="button"
+              onClick={() => setShowPasswordGuide(true)}
+            >
+              {t.passwordGuide}
+            </button>
             <fieldset className="service-picker">
               <legend>{t.selectCheck}</legend>
               {serviceNames.map((service) => (
@@ -1209,6 +1229,13 @@ function ConnectionPage({
             <li>{t.guide2}</li>
             <li>{t.guide3}</li>
           </ol>
+          <button
+            className="text-link password-help-link"
+            type="button"
+            onClick={() => setShowPasswordGuide(true)}
+          >
+            {t.showScreenshots}
+          </button>
           <a
             className="text-link"
             href="https://account.apple.com"
@@ -1223,6 +1250,26 @@ function ConnectionPage({
           </div>
         </aside>
       </div>
+      {showPasswordGuide && (
+        <Modal
+          title={t.passwordGuide}
+          close={() => setShowPasswordGuide(false)}
+          t={t}
+          wide
+        >
+          <ApplePasswordGuide t={t} showImages />
+        </Modal>
+      )}
+      {showConnectionGuide && (
+        <Modal
+          title={t.connectionScreenshotHelp}
+          close={() => setShowConnectionGuide(false)}
+          t={t}
+          wide
+        >
+          <ConnectionScreenshotGuide t={t} />
+        </Modal>
+      )}
       {confirm && (
         <Modal title={t.disconnectTitle} close={() => setConfirm(false)} t={t}>
           <p>{t.disconnectText}</p>
@@ -1498,6 +1545,67 @@ function GuideScreenshot({
   );
 }
 
+function ConnectionScreenshotGuide({ t }: { t: Text }) {
+  return (
+    <div>
+      <p>{t.connectionScreenshotHint}</p>
+      <GuideScreenshot
+        src={hubAppleConnectionImage}
+        caption={t.connectionScreenshotCaption}
+        width={1052}
+        height={1495}
+        t={t}
+      />
+    </div>
+  );
+}
+
+function ApplePasswordGuide({
+  t,
+  showImages = false,
+}: {
+  t: Text;
+  showImages?: boolean;
+}) {
+  return (
+    <div className="apple-password-guide">
+      <ol className="instructions">
+        <li>
+          <p>{t.guide1}</p>
+          <a href="https://account.apple.com" target="_blank" rel="noreferrer">
+            {t.openApple}
+          </a>
+        </li>
+        <li>
+          <p>{t.guide2}</p>
+          {showImages && (
+            <GuideScreenshot
+              src={applePasswordSettingsImage}
+              caption={t.appleScreenshotSettings}
+              width={1391}
+              height={1131}
+              t={t}
+            />
+          )}
+        </li>
+        <li>
+          <p>{t.guide3}</p>
+          {showImages && (
+            <GuideScreenshot
+              src={applePasswordCreateImage}
+              caption={t.appleScreenshotCreate}
+              width={1613}
+              height={975}
+              t={t}
+            />
+          )}
+        </li>
+      </ol>
+      <p className="field-hint">{t.appPasswordHint}</p>
+    </div>
+  );
+}
+
 function AliceGuide({
   t,
   report,
@@ -1525,39 +1633,15 @@ function AliceGuide({
           <StepHeading>{t.aliceStepToken}</StepHeading>
           <p>{t.aliceStepTokenHelp}</p>
           <p className="field-hint">{t.aliceTokenAlready}</p>
+          {showExamples && (
+            <details className="optional-instruction">
+              <summary>{t.connectionScreenshotHelp}</summary>
+              <ConnectionScreenshotGuide t={t} />
+            </details>
+          )}
           <details className="optional-instruction">
             <summary>{t.passwordGuide}</summary>
-            <ol className="instructions">
-              <li>{t.guide1}</li>
-              <li>{t.guide2}</li>
-              <li>{t.guide3}</li>
-            </ol>
-            <a
-              href="https://account.apple.com"
-              target="_blank"
-              rel="noreferrer"
-            >
-              {t.openApple}
-            </a>
-            <p className="field-hint">{t.appPasswordHint}</p>
-            {showExamples && (
-              <>
-                <GuideScreenshot
-                  src={applePasswordSettingsImage}
-                  caption={t.appleScreenshotSettings}
-                  width={1391}
-                  height={1131}
-                  t={t}
-                />
-                <GuideScreenshot
-                  src={applePasswordCreateImage}
-                  caption={t.appleScreenshotCreate}
-                  width={1613}
-                  height={975}
-                  t={t}
-                />
-              </>
-            )}
+            <ApplePasswordGuide t={t} showImages={showExamples} />
           </details>
         </li>
         <li>
@@ -1661,15 +1745,6 @@ function AliceGuide({
               />
             )}
           </aside>
-          {showExamples && (
-            <GuideScreenshot
-              src={aliceAuthImage}
-              caption={t.aliceScreenshotAuth}
-              width={913}
-              height={1329}
-              t={t}
-            />
-          )}
           <dl className="connection-fields">
             <div>
               <dt>{t.aliceProtocol}</dt>
@@ -1777,7 +1852,15 @@ function AgentPage({
       {!data.connection ? (
         <>
           <Empty t={t} go={go} />
-          <AliceGuide t={t} report={report} mcpUrl={data.mcpUrl} />
+          <details className="illustrated-help">
+            <summary>{t.aliceGuideLink}</summary>
+            <AliceGuide
+              t={t}
+              report={report}
+              mcpUrl={data.mcpUrl}
+              showExamples
+            />
+          </details>
         </>
       ) : (
         <div className="agent-layout">
@@ -1843,7 +1926,15 @@ function AgentPage({
                 )}
               </div>
             </div>
-            <AliceGuide t={t} report={report} mcpUrl={data.mcpUrl} />
+            <details className="illustrated-help">
+              <summary>{t.aliceGuideLink}</summary>
+              <AliceGuide
+                t={t}
+                report={report}
+                mcpUrl={data.mcpUrl}
+                showExamples
+              />
+            </details>
             <details className="configuration-block other-clients">
               <summary>{t.otherClients}</summary>
               <div className="block-heading">
@@ -1880,7 +1971,17 @@ function AgentPage({
             <code>{secret}</code>
             <CopyButton value={secret} t={t} report={report} />
           </div>
-          <p className="token-paste-hint">{t.aliceAccountTokenHint}</p>
+          <p className="token-paste-hint">{t.tokenPasteHint}</p>
+          <details className="illustrated-help">
+            <summary>{t.tokenScreenshotHelp}</summary>
+            <GuideScreenshot
+              src={aliceBearerImportantImage}
+              caption={t.aliceScreenshotImportant}
+              width={1225}
+              height={1284}
+              t={t}
+            />
+          </details>
           <details className="other-clients">
             <summary>{t.otherClients}</summary>
             <AccessHeader t={t} report={report} token={secret} />

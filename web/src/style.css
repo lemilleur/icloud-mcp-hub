@@ -619,6 +619,39 @@ svg {
   padding-left: 5px;
   margin-bottom: 16px;
 }
+.password-help-link {
+  display: block;
+  border: 0;
+  padding: 6px 0;
+  margin: 6px 0 20px;
+  background: none;
+  color: var(--blue);
+  text-align: left;
+  cursor: pointer;
+  min-height: 44px;
+}
+.apple-password-guide .instructions {
+  color: var(--text);
+}
+.apple-password-guide .instructions li > p {
+  margin: 0 0 12px;
+  line-height: 1.6;
+}
+.illustrated-help {
+  margin: 24px 0;
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+}
+.illustrated-help > summary {
+  color: var(--blue);
+  line-height: 1.5;
+  cursor: pointer;
+  padding: 8px 0;
+  min-height: 44px;
+}
+.illustrated-help[open] > summary {
+  margin-bottom: 18px;
+}
 .text-link {
   font-size: 0.96rem;
   line-height: 1.5;

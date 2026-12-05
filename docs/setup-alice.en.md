@@ -15,6 +15,10 @@ Get your personal token on our site, then fill in one form in Alice. No MCP know
 
 The token is your personal MCP access key, **not your Apple password or app password**. Use an already saved token if you have one; creating another is unnecessary. The masked display prefix shown later will not authenticate.
 
+Enter your Apple login and iCloud mailbox address separately. The second field appears when Mail is selected:
+
+![1 — Apple Account login, 2 — iCloud Mail address.](../web/src/assets/hub-apple-connection.png)
+
 ### Where to get an Apple app-specific password
 
 1. Sign in to your Apple Account at [account.apple.com](https://account.apple.com).
@@ -77,7 +81,6 @@ Click **Advanced / Дополнительно** in the same form. Choose **API t
 
 **Copy `Bearer {token}` literally.** Do not replace anything: retain Bearer, one space and `{token}` with braces. Your personal token goes in a **different field in the next step**. Do not choose No authentication or OAuth.
 
-![Example: API token, header name/template, and the separate Account token field.](../web/src/assets/alice-api-token.png)
 
 ## 4. Fill in Account token
 

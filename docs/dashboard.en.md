@@ -20,6 +20,8 @@ In Alice's HTTP header template field, enter `Bearer {token}` literally; paste t
 
 The [step-by-step website guide](https://apple.webcreww.ru/help/alice) is public. It is linked from the login screen, agent connection page and help. It shows Act → Plugins → + in Alice, the form fields and Apple app-password creation; personal details are hidden in the illustrations.
 
+The Apple connection form provides illustrated help beside the login and password fields, covering separate Apple/iCloud Mail addresses and app-password creation. The agent page has an expandable step-by-step guide. The token issuance dialog separately illustrates where to paste the token in Alice. Illustrations contain no real secrets.
+
 ## Apple login and mailbox address
 
 Calendar and Contacts accept an Apple login with any email domain. For mail, enter the **actual iCloud mailbox address** in the separate iCloud Mail address field, using an app password from the same Apple Account. iCloud Mail includes `@icloud.com`, `@me.com`, `@mac.com` and custom domains hosted by iCloud Mail.

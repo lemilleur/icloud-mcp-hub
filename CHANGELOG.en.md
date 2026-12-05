@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+- Clarify Russian/English dashboard, error and empty-state copy; stop displaying unknown internal event codes to users.
+- Add illustrated help to the Apple connection form and token issuance dialog; make the agent guide expandable and remove the outdated header example.
+
 - Make Russian the primary language of README, security, contribution and setup documentation; provide optional `.en.md` versions and preserve existing `.ru.md` paths.
 - Publish a public Alice AI guide at `/help/alice`, with numbered plugin navigation, form/header examples and Apple app-password screenshots with personal details hidden.
 - Document current verification results and the Daybreak plan restriction; distinguish completed local checks from unfinished security and live Apple acceptance reviews.
