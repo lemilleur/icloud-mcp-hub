@@ -1,89 +1,109 @@
-# Hosted setup
+# Серверный режим
 
-[English](setup-hosted.md) · [Русский](setup-hosted.ru.md) · [Home](../README.md)
+[Русский](setup-hosted.md) · [English](setup-hosted.en.md) · [На главную](../README.md)
 
-> This guide describes legacy file/KV/Redis mode. For PostgreSQL and web registration use the [dashboard guide](dashboard.md). Do not set `DATABASE_URL` for these CLI commands.
-## Start the server
+> Здесь описан прежний файловый/KV/Redis-режим. Для PostgreSQL и регистрации на сайте используйте [инструкцию кабинета](dashboard.md). Для этих команд CLI переменная `DATABASE_URL` должна быть выключена.
+## Запуск
 
-Follow the [Docker quick start](../README.md#quick-start-with-docker). Service: `hub`. Internal port: `8788`. Compose publishes `127.0.0.1:8788`; add an HTTPS reverse proxy for agents. Back up the `icloud-data` volume and encryption key separately.
+Корневой `docker-compose.yml` запускает кабинет с PostgreSQL: его сервис `hub` не подходит для приведённых ниже команд CLI. Для прежнего файлового режима создайте отдельный файл `.env.legacy`, заменив ключ и домен:
 
-## Create a user
+```dotenv
+NODE_ENV=production
+ICLOUD_MCP_ENCRYPTION_KEY=REPLACE_WITH_YOUR_64_HEX_CHARACTER_KEY
+ICLOUD_MCP_USERS_FILE=/data/users.json
+ICLOUD_MCP_BIND=0.0.0.0
+ICLOUD_MCP_PORT=8788
+ICLOUD_MCP_PUBLIC_URL=https://icloud.example.com
+```
 
-In Bash, enter a dedicated Apple app password without echoing it or passing it in process arguments:
+Сгенерируйте ключ командой `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Переменную `DATABASE_URL` в этом режиме не задавайте. Не публикуйте файл окружения и сохраняйте ключ между обновлениями.
+
+```bash
+docker build -t icloud-mcp-hub .
+docker run --detach --name icloud-mcp-legacy --restart unless-stopped \
+  --env-file .env.legacy --publish 127.0.0.1:8788:8788 \
+  --mount type=volume,src=icloud-legacy-data,dst=/data icloud-mcp-hub
+```
+
+Настройте HTTPS-прокси перед `127.0.0.1:8788`. Том `icloud-legacy-data` и ключ шифрования резервируйте отдельно. Здесь нет регистрации и веб-кабинета: пользователей создают командами ниже.
+
+## Создание пользователя
+
+В Bash можно ввести пароль приложения Apple без отображения на экране и передачи в аргументах процесса:
 
 ```bash
 read -rs -p 'Apple app-specific password: ' APP_PASSWORD
 printf '\n'
-printf '%s\n' "$APP_PASSWORD" | docker compose exec -T hub node dist/index.js add-user \
+printf '%s\n' "$APP_PASSWORD" | docker exec -i icloud-mcp-legacy node dist/index.js add-user \
   --id alice --email alice@icloud.com --app-password-stdin \
   --services calendar,contacts --timezone Europe/Moscow
 unset APP_PASSWORD
 ```
 
-Save the printed token immediately: only its hash is stored. Credentials are encrypted. `add-user` does not validate them against Apple; the first real read checks connectivity. A future dashboard will add connection checks.
+Сразу сохраните напечатанный токен: повторно его получить нельзя, хранится только хеш. Apple-данные шифруются. `add-user` не проверяет их по сети — соединение проверяется при первом чтении. В отдельном кабинете с PostgreSQL проверка выбранных служб Apple уже выполняется перед сохранением подключения.
 
-**All hosted writes default to off.** Append the needed flags:
+**Вся запись у новых серверных пользователей выключена.** Нужные действия включаются флагами:
 
-| Flag | Allows |
+| Флаг | Разрешение |
 | --- | --- |
-| `--allow-calendar-write` | Create/update events and calendars, RSVP |
-| `--allow-contacts-write` | Create/update contacts and groups |
-| `--allow-send` | Send email |
-| `--allow-mail-write` | Drafts, flags, folders, message moves |
-| `--allow-delete` | Delete events/contacts and trash mail across enabled services |
-| `--allow-expunge` | Permanently delete mail |
-| `--read-only` | Disable all writes, overriding other flags |
+| `--allow-calendar-write` | Создание и изменение событий и календарей, RSVP |
+| `--allow-contacts-write` | Создание и изменение контактов и групп |
+| `--allow-send` | Отправка писем |
+| `--allow-mail-write` | Черновики, флаги, папки, перемещение писем |
+| `--allow-delete` | Удаление событий и контактов, корзина почты во всех включённых службах |
+| `--allow-expunge` | Безвозвратное удаление писем |
+| `--read-only` | Запрет любой записи, даже при других разрешающих флагах |
 
-`--services` accepts `mail`, `calendar`, `contacts`. Local stdio defaults allow writes unless disabled. Existing user records retain their stored permissions after upgrading; review them explicitly.
+`--services` принимает `mail`, `calendar`, `contacts`. В локальном stdio запись по умолчанию разрешена. После обновления существующие пользователи сохраняют свои права — проверьте их явно.
 
-## Tokens
+## Токены
 
 ```bash
-docker compose exec hub node dist/index.js list-users
-docker compose exec hub node dist/index.js rotate-token --id alice
-docker compose exec hub node dist/index.js revoke-user --id alice
+docker exec icloud-mcp-legacy node dist/index.js list-users
+docker exec icloud-mcp-legacy node dist/index.js rotate-token --id alice
+docker exec icloud-mcp-legacy node dist/index.js revoke-user --id alice
 ```
 
-Old or revoked tokens fail on the next request. Changing permissions, credentials or token invalidates old sessions; initialize the MCP connection again. Already-started operations cannot be recalled. Start agent testing with `list_calendars`, `list_contacts` or `list_mailboxes`. Calendar attendees may trigger real invitation emails.
+Старые и отозванные токены блокируются со следующего запроса. Изменение прав, Apple-данных или токена закрывает старые сессии: агент должен повторить инициализацию. Уже начатые операции отменить задним числом нельзя. Начните проверку с `list_calendars`, `list_contacts` или `list_mailboxes`. События с участниками могут отправлять реальные приглашения.
 
-## Environment
+## Настройки
 
-| Variable | Default | Purpose |
+| Переменная | По умолчанию | Назначение |
 | --- | --- | --- |
-| `ICLOUD_MCP_ENCRYPTION_KEY` | Required | 32 bytes as 64 hex characters or Base64 |
-| `ICLOUD_MCP_USERS_FILE` | `./data/users.json` | User store path |
-| `ICLOUD_MCP_BIND` | `127.0.0.1` | Use `0.0.0.0` inside a managed container |
-| `ICLOUD_MCP_PORT` | `8788` | Internal HTTP port |
-| `ICLOUD_MCP_RATE_LIMIT` | `60` | Requests per user per window |
-| `ICLOUD_MCP_RATE_WINDOW_MS` | `60000` | Window duration |
-| `ICLOUD_MCP_MAX_BODY_BYTES` | `262144` | Request body cap |
-| `ICLOUD_MCP_PUBLIC_URL` | Unset | Exact allowed browser origin, e.g. `https://icloud.example.com` |
+| `ICLOUD_MCP_ENCRYPTION_KEY` | Обязательна | 32 байта: 64 hex-символа или Base64 |
+| `ICLOUD_MCP_USERS_FILE` | `./data/users.json` | Путь к пользователям |
+| `ICLOUD_MCP_BIND` | `127.0.0.1` | В управляемом контейнере — `0.0.0.0` |
+| `ICLOUD_MCP_PORT` | `8788` | Внутренний HTTP-порт |
+| `ICLOUD_MCP_RATE_LIMIT` | `60` | Запросы пользователя за окно |
+| `ICLOUD_MCP_RATE_WINDOW_MS` | `60000` | Размер окна |
+| `ICLOUD_MCP_MAX_BODY_BYTES` | `262144` | Максимальное тело запроса |
+| `ICLOUD_MCP_PUBLIC_URL` | Не задана | Разрешённый браузерный origin, например `https://icloud.example.com` |
 
-Node reads environment variables, not `.env` automatically. For a non-Docker deployment, run `npm ci`, `npm run build`, provide the key and store path through your process manager, then `node dist/index.js serve`. CLI commands are the same without the `docker compose exec ...` prefix.
+Node не читает `.env` автоматически. Без Docker выполните `npm ci`, `npm run build`, передайте ключ и путь к данным через менеджер процессов и запустите `node dist/index.js serve`. CLI-команды те же, без префикса `docker exec ...`.
 
-Native agents normally omit `Origin`. Other browser origins are rejected; CORS is not enabled. A pre-authentication limit allows 300 requests/minute per socket peer. Behind a proxy, clients can share that allowance; apply edge limits and do not trust arbitrary forwarded-IP headers.
+Обычные агенты не передают `Origin`. Другие браузерные origin блокируются, CORS не включён. До авторизации действует лимит 300 запросов/минуту на адрес непосредственного соединения. За прокси несколько пользователей могут делить этот лимит; настройте ограничения на прокси, не доверяя произвольным заголовкам IP.
 
-Sessions are limited to 4/user and 128/process, with a 30-minute idle expiry. Sessions and counters live in memory: run one replica. PostgreSQL and distributed coordination are planned.
+Лимит сессий — 4 на пользователя и 128 на процесс. Неактивная сессия истекает через 30 минут. Сессии и счётчики хранятся в памяти: используйте одну реплику. PostgreSQL уже работает в режиме кабинета; распределённое хранение MCP-сессий и лимитов пока не реализовано в обоих режимах.
 
-## Storage and upgrades
+## Хранение и обновление
 
-File writes use an exclusive `.lock` directory and atomic replacement. A crashed writer can leave a lock: verify it is no longer running and back up the store before removing a stale lock. Do not remove an active lock.
+Файловая запись защищена каталогом `.lock` и атомарной заменой. После аварии блокировка может остаться: убедитесь, что пишущий процесс завершён, и сделайте копию перед удалением устаревшей блокировки. Не удаляйте активную блокировку.
 
-Legacy Redis/KV adapters remain available via `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`; their multi-key indexes are not transactional. Use the default file store for this release. Public onboarding needs the planned database-backed accounts.
+Адаптеры Redis/KV сохранены: `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`. Их составные индексы не транзакционные. Для прежнего Node-режима используйте файловое хранилище. Регистрация и учётные записи в базе уже реализованы в отдельном [кабинете PostgreSQL](dashboard.md).
 
-From the original Compose configuration, migrate explicitly: the service is now `hub`, storage is a named volume instead of `./data`, and the container runs as `node` (UID 1000). A new volume does not import old data. Bind-mounted storage must be private and writable by UID 1000.
+Старое файловое хранилище нужно переносить явно: новый том не импортирует `./data/users.json` или прежний именованный том. Контейнер работает как `node` (UID 1000); при bind mount предоставьте UID 1000 доступ к приватному каталогу. Корневой Compose с PostgreSQL не импортирует прежних пользователей.
 
-## Troubleshooting
+## Типичные ошибки
 
-| Symptom | Action |
+| Ошибка | Что делать |
 | --- | --- |
-| 401 | Check Bearer header and token rotation/revocation |
-| Session 404 | Expired, unknown, invalidated or foreign session; initialize again |
-| 429 | Request/session limit; close idle sessions and retry later |
-| 413 | Reduce request size |
-| Apple auth error | Check app password, login and enabled iCloud service |
-| Decryption error | Restore the original encryption key |
-| `/data` EACCES | Check UID 1000 storage permissions |
-| Proxy 502 | Check app startup, bind address and target port |
+| 401 | Проверить Bearer-заголовок, замену или отзыв токена |
+| 404 для сессии | Сессия истекла, закрыта, неизвестна или чужая; нужна инициализация |
+| 429 | Превышен лимит запросов или сессий |
+| 413 | Уменьшить тело запроса |
+| Ошибка входа в Apple | Проверить пароль приложения, логин и включённую службу iCloud |
+| Ошибка расшифровки | Восстановить исходный ключ шифрования |
+| EACCES для `/data` | Проверить права UID 1000 |
+| 502 от прокси | Проверить запуск приложения, bind и порт |
 
-See [EasyPanel](easypanel.md) and [Security](../SECURITY.md). Node/Docker supports all three services; Cloudflare Workers supports only Calendar/Contacts.
+См. [EasyPanel](easypanel.md) и [безопасность](../SECURITY.md). Node/Docker поддерживает все три службы, Cloudflare Workers — только календари и контакты.

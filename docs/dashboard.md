@@ -1,59 +1,63 @@
-# Personal dashboard
+# Личный кабинет
 
-[English](dashboard.md) · [Русский](dashboard.ru.md) · [Home](../README.md)
+[Русский](dashboard.md) · [English](dashboard.en.md) · [Главная](../README.md)
 
-The React dashboard, REST API and Streamable HTTP MCP endpoint run in one Node.js application. PostgreSQL is a separate private service. One HTTPS domain serves `/`, `/api/*` and `/mcp`; `/healthz` checks database connectivity. No administrator account or Apple credentials are bundled.
+Фронтенд React, REST API и MCP по Streamable HTTP работают в одном приложении Node.js. PostgreSQL запускается отдельным закрытым сервисом. Один HTTPS-домен обслуживает `/`, `/api/*` и `/mcp`; `/healthz` проверяет подключение к БД. Готовых учётных записей администратора и паролей Apple в проекте нет.
 
-## First use
+## Начало работы
 
-1. Register with an email, name and a unique password of at least 12 characters. This creates a Hub account, separate from your Apple Account.
-2. Open **Apple Account** and enter your Apple login and a dedicated [app-specific password](https://support.apple.com/en-ie/102654). Never enter your main Apple password. Pick services and your time zone, then check the connection.
-3. Open **Services**. Choose the verified services the agent may use. Reading is enabled for selected services; writing, sending mail and deleting are separate opt-in permissions. Writes start disabled. IMAP and SMTP are checked independently: if SMTP fails, reading remains available and sending cannot be enabled until SMTP verification succeeds. Failed services stay disabled; partial success is shown individually.
-4. Open **Connect an agent**, issue a personal token and copy the endpoint and client configuration. The full token is shown once. Store it in your agent's secret configuration.
-5. Rotate or revoke a token at any time. Changing the Apple connection revokes its previous token and resets write permissions. Disconnecting removes stored Apple credentials and associated tokens; it does not delete Apple data.
+1. Зарегистрируйтесь: укажите имя, email и уникальный пароль длиной от 12 символов. Это учётная запись Hub, отдельная от Аккаунта Apple.
+2. Откройте **Аккаунт Apple**, введите логин Apple и отдельный [пароль приложения](https://support.apple.com/ru-ru/102654). Основной пароль Apple вводить нельзя. Выберите службы и часовой пояс, затем проверьте подключение.
+3. Откройте **Функции**. Выберите проверенные службы, доступные агенту. Чтение доступно для выбранных служб; изменение данных, отправка писем и удаление разрешаются отдельно. Изначально запись выключена. Проверки IMAP и SMTP независимы: если SMTP недоступен, чтение остаётся доступным, а отправку включить нельзя до успешной проверки. Недоступные службы остаются выключенными; результат частичного подключения показывается отдельно.
+4. В разделе **Подключение агента** создайте токен и скопируйте адрес сервера и конфигурацию клиента. Полный токен показывается один раз. Сохраните его в настройках секретов агента.
+5. Токен можно перевыпустить или отозвать. Изменение подключения Apple отзывает прежний токен и сбрасывает права записи. Отключение удаляет сохранённый пароль Apple и связанные токены, сохраняя данные в Apple.
 
-The UI supports Russian and English and saves only the language preference in local storage. Tokens and passwords are never saved there.
+Интерфейс работает на русском и английском. В localStorage сохраняется только выбор языка; пароли и токены туда не записываются.
 
-For Alice AI, follow the [form and Authorization header guide](setup-alice.md). The HTTP header name is `Authorization`; its value is `Bearer YOUR_PERSONAL_TOKEN`, with your complete MCP token replacing the placeholder.
+Для Алисы AI используйте [инструкцию заполнения формы и заголовка Authorization](setup-alice.md). Имя HTTP-заголовка — `Authorization`, значение — `Bearer YOUR_PERSONAL_TOKEN`, где вместо `YOUR_PERSONAL_TOKEN` нужен полный MCP-токен.
 
-In Alice's HTTP header template field, enter `Bearer {token}` literally; paste the token itself into the separate Account token field below the template, without `Bearer`.
+В форме Алисы с полем «Шаблон HTTP-заголовка» укажите буквально `Bearer {token}`, а сам токен вставьте отдельно в поле «Токен аккаунта» под шаблоном, без `Bearer`.
 
-## Apple login and mailbox address
+[Пошаговая инструкция на сайте](https://apple.webcreww.ru/help/alice) доступна без входа. Ссылки на неё есть на экране входа, в разделе подключения агента и в справке. Она показывает путь «Действуй!» → «Плагины» → «+» в Алисе, поля формы и создание пароля приложения Apple; личные данные на иллюстрациях скрыты.
 
-Calendar and Contacts accept an Apple login with any email domain. For mail, enter the **actual iCloud mailbox address** in the separate iCloud Mail address field, using an app password from the same Apple Account. iCloud Mail includes `@icloud.com`, `@me.com`, `@mac.com` and custom domains hosted by iCloud Mail.
+## Логин Apple и почтовый ящик
 
-This server cannot connect Gmail, Outlook/live.ru, Mail.ru or other external mail providers, even when that address is your Apple login. This does not affect Calendar or Contacts.
+Для календарей и контактов подходит логин Apple с любым почтовым доменом. Для почты укажите отдельный **адрес самого ящика iCloud** в поле «Адрес почты iCloud», используя пароль приложения того же Apple-аккаунта. Поддерживаются iCloud Mail, в том числе адреса `@icloud.com`, `@me.com`, `@mac.com` и собственные домены, обслуживаемые iCloud Mail.
 
-## Deployment configuration
+Этот сервер не подключает почту Gmail, Outlook/live.ru, Mail.ru и других внешних провайдеров, даже если такой адрес служит логином Apple. Календарям и контактам это ограничение не мешает.
 
-| Variable | Purpose |
+## Настройка сервера
+
+| Переменная | Назначение |
 | --- | --- |
-| `DATABASE_URL` | PostgreSQL connection URL; activates the dashboard mode |
-| `PUBLIC_URL` | Canonical external origin, e.g. `https://apple.example.com`; HTTPS required in production |
-| `ICLOUD_MCP_ENCRYPTION_KEY` | Random 32-byte key encoded as 64 hex characters, used for Apple credential encryption |
-| `ICLOUD_MCP_BIND` | `0.0.0.0` inside a container |
-| `ICLOUD_MCP_PORT` | Internal HTTP port, default `8788` |
-| `TRUST_PROXY` | `1` only behind a trusted proxy that appends the real client IP; keep the application port private |
+| `DATABASE_URL` | URL подключения PostgreSQL; включает режим личного кабинета |
+| `PUBLIC_URL` | Внешний адрес, например `https://apple.example.com`; в production требуется HTTPS |
+| `ICLOUD_MCP_ENCRYPTION_KEY` | Случайный ключ из 32 байт в виде 64 hex-символов для шифрования паролей Apple |
+| `ICLOUD_MCP_BIND` | `0.0.0.0` внутри контейнера |
+| `ICLOUD_MCP_PORT` | Внутренний HTTP-порт, по умолчанию `8788` |
+| `TRUST_PROXY` | `1` только за доверенным прокси, добавляющим реальный IP; порт приложения должен быть закрыт извне |
 
-Run `npm ci`, `npm run build`, then `npm run serve`. The Dockerfile performs the build and starts the application as a non-root user. Migrations in `migrations/` run transactionally at startup under a PostgreSQL advisory lock. The runtime needs database schema creation privileges for migrations. Use a dedicated database and credentials for this project.
+Выполните `npm ci`, `npm run build`, затем `npm run serve`. Dockerfile собирает приложение и запускает его от непривилегированного пользователя. Миграции из `migrations/` выполняются при старте транзакционно под advisory lock PostgreSQL. Для миграций приложению нужны права создания схемы. Выделите проекту отдельную БД и учётную запись.
 
-For local Docker Compose: copy `.env.example` to `.env`, set independent random values for `POSTGRES_PASSWORD` (hex recommended) and `ICLOUD_MCP_ENCRYPTION_KEY`, and run `docker compose up -d --build`. The app is bound to `127.0.0.1:8788`; PostgreSQL has no published port. The local Compose environment permits HTTP for development. Put HTTPS in front and set `PUBLIC_URL` and `NODE_ENV=production` for remote use.
+Для локального Docker Compose скопируйте `.env.example` в `.env`, задайте независимые случайные значения `POSTGRES_PASSWORD` (удобно hex) и `ICLOUD_MCP_ENCRYPTION_KEY`, затем выполните `docker compose up -d --build`. Приложение доступно только на `127.0.0.1:8788`; у PostgreSQL нет опубликованного порта. Локальный Compose разрешает HTTP для разработки. Для удалённого доступа настройте HTTPS-прокси, `PUBLIC_URL` и `NODE_ENV=production`.
 
-Without `DATABASE_URL`, the existing file-backed CLI/server mode remains available; it has no dashboard. File-backed users are not automatically imported into PostgreSQL. CLI user-management commands deliberately refuse to run in dashboard mode.
+Без `DATABASE_URL` сохраняется прежний файловый режим сервера и CLI без кабинета. Пользователи из файла автоматически в PostgreSQL не переносятся. Команды управления пользователями CLI отказываются работать в режиме кабинета.
 
-## Security model and limits
+## Защита и ограничения
 
-- Hub passwords use salted scrypt (`N=131072, r=8, p=1`); at most two password derivations run concurrently.
-- Browser sessions last seven days, use random secrets and store only SHA-256 hashes in PostgreSQL. Cookies are HttpOnly, SameSite=Lax and Secure on HTTPS. Password changes invalidate all browser sessions; settings can terminate other browser sessions.
-- Mutating API requests require the canonical Origin; authenticated changes also require a session-bound CSRF token. Authentication, Apple checks and mutations have separate process-local rate limits.
-- Apple passwords use AES-256-GCM. MCP tokens are random 256-bit secrets; the database stores hashes and a short display prefix. The operator can decrypt Apple credentials with the encryption key: users must trust the host.
-- MCP requests authenticate on every request. Revocation, connection updates and permission changes invalidate active MCP sessions. Each user has one Apple connection and one active token.
-- The UI grants no local file attachment access or permanent IMAP expunge. Deletion permissions can still delete calendar events and contacts, and move mail to trash.
-- Deploy **one replica**: MCP session state and rate counters are held in memory. Restarts require agents to reconnect. Distributed session/rate storage is not implemented.
-- Email ownership verification, password recovery, MFA, OAuth authorization and per-calendar/per-folder restrictions are not implemented. Email is a login identifier, not a verified identity. Back up access credentials; there is no “forgot password” flow.
+- Пароли кабинета хешируются scrypt с солью (`N=131072, r=8, p=1`); одновременно выполняется не больше двух вычислений.
+- Сессии браузера действуют семь дней. В БД хранятся хеши случайных секретов, cookie имеют HttpOnly, SameSite=Lax и Secure на HTTPS. Смена пароля завершает все сессии браузера; в настройках можно завершить остальные сессии.
+- Изменяющие API-запросы требуют правильного Origin; после входа также нужен CSRF-токен сессии. Для авторизации, проверок Apple и изменений действуют отдельные лимиты частоты в памяти процесса.
+- Пароли Apple шифруются AES-256-GCM. MCP-токены содержат 256 бит случайности; в БД сохраняются хеш и короткий префикс для отображения. Оператор с ключом шифрования может расшифровать пароль Apple: пользователи должны доверять владельцу сервера.
+- Каждый MCP-запрос проверяет токен. Отзыв доступа, изменение подключения и прав инвалидируют активные MCP-сессии. У пользователя одно подключение Apple и один действующий токен.
+- Кабинет не разрешает доступ к локальным файлам вложений и окончательный IMAP expunge. Разрешения удаления позволяют удалять события и контакты, а почту перемещать в корзину.
+- Запускайте **одну реплику**: MCP-сессии и счётчики лимитов находятся в памяти. После перезапуска агенту требуется переподключение. Распределённого хранилища сессий и лимитов пока нет.
+- Подтверждение email, восстановление пароля, MFA, OAuth и ограничения по отдельным календарям/папкам пока не реализованы. Email служит логином, а не подтверждённой личностью. Сохраните пароль: сценария «забыли пароль» нет.
 
-Back up PostgreSQL and the encryption key separately. Losing the key makes saved Apple passwords unreadable. Restoring an old database can restore old sessions/tokens; revoke them before reopening a restored instance. Never commit `.env` or database dumps, and never log credentials or tokens. Self-hosting operators should configure protected off-server backups and monitor resource usage before opening public registration.
+Резервируйте PostgreSQL и ключ шифрования раздельно. Потеря ключа делает сохранённые пароли Apple нечитаемыми. Восстановление старой БД может восстановить старые сессии и токены: отзовите их до открытия восстановленного сервиса. Не публикуйте `.env` и дампы БД, не записывайте секреты в логи. Перед открытой регистрацией настройте защищённые внешние резервные копии и мониторинг ресурсов.
 
-## Verification
+## Проверки
 
-`npm run lint`, `npm run typecheck`, `npm test`, `npm run build` and `npm audit --audit-level=moderate` cover the repository. Dashboard integration tests execute the production SQL against PostgreSQL/WASM (PGlite), with a test-only Apple checker. Production always checks actual Apple services. Apple interoperability requires acceptance testing using your own account; a successful health check only verifies the database.
+Команды `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` и `npm audit --audit-level=moderate` проверяют проект. Интеграционные тесты кабинета выполняют настоящие SQL-миграции и запросы в PostgreSQL/WASM (PGlite), подменяя только сетевую проверку Apple. В рабочем приложении всегда используются настоящие службы Apple. Совместимость с ними требует проверки на собственном аккаунте; `/healthz` проверяет только БД.
+
+Выполненные проверки, ограничение доступа к Daybreak и оставшиеся задачи описаны в [статусе безопасности](security-review.md).

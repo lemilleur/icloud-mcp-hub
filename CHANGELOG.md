@@ -1,46 +1,51 @@
-# Changelog
+# История изменений
 
-## [Unreleased]
+[Русский](CHANGELOG.md) · [English](CHANGELOG.en.md)
 
-- Separate Apple Account login from the iCloud mailbox address; preserve IMAP access when SMTP verification fails and show sanitized per-service diagnostics.
-- Replace time-zone suggestions with a native dropdown.
+## [Не выпущено]
 
-- Add a Russian/English React dashboard with registration, login, account settings and password changes.
-- Add PostgreSQL persistence, transactional startup migrations, hashed browser sessions and CSRF protection.
-- Verify Apple services before storing encrypted credentials; enable services and write/delete permissions independently.
-- Issue one-time MCP tokens, rotate/revoke access, disconnect Apple and delete Hub accounts.
-- Serve frontend, REST API and MCP in one container; provide private PostgreSQL Compose and EasyPanel setup.
-- Add SQL-backed integration tests for account isolation, credential storage, permissions and token/session invalidation.
+- Русский стал основным языком README, документов безопасности, правил участия и инструкций. Английские версии доступны в `.en.md`; прежние пути `.ru.md` сохранены.
+- Опубликована инструкция для Алисы AI без входа по адресу `/help/alice`: путь к добавлению плагина с отметками 1–2–3, примеры формы и заголовка, скриншоты создания пароля Apple со скрытыми личными данными.
+- Зафиксированы результаты локальных проверок и ограничение тарифа Daybreak. Незавершённые аудит и проверка настоящего Apple-аккаунта перечислены отдельно.
+- Исправлена инструкция прежнего серверного режима: отдельный файловый контейнер вместо попытки создавать пользователей CLI в Compose с PostgreSQL.
+- Логин Apple отделён от адреса почтового ящика iCloud; при ошибке SMTP сохраняется доступ IMAP, ошибки служб показываются без секретных данных.
+- Подсказки часового пояса заменены обычным выпадающим списком.
+- Добавлен личный кабинет React на русском и английском: регистрация, вход, настройки аккаунта и смена пароля.
+- Добавлены PostgreSQL, транзакционные миграции при старте, хешированные сессии браузера и защита CSRF.
+- Службы Apple проверяются перед сохранением зашифрованного пароля; доступ, изменение и удаление настраиваются отдельно.
+- Реализованы однократная выдача MCP-токена, перевыпуск, отзыв доступа, отключение Apple и удаление аккаунта Hub.
+- Фронтенд, REST API и MCP работают в одном контейнере; подготовлены Compose с закрытой PostgreSQL и инструкция EasyPanel.
+- Добавлены SQL-интеграционные тесты изоляции аккаунтов, хранения секретов, прав и отзыва токенов/сессий.
 
-## [0.2.0] - 2026-12-04
+## [0.2.0] — 4 декабря 2026
 
-### Security
+### Безопасность
 
-- Bind MCP sessions to their owner and stored configuration; invalidate stale sessions after credential, token or permission changes.
-- Validate Apple DAV destinations and redirects before authentication; limit resource operations to accessible collections.
-- Fix sensitive log field redaction; bound HTTP input, tool validation, DAV responses, mail downloads and session/limiter memory.
-- Require explicit write permissions for new hosted users; accept CLI app passwords through stdin.
-- Serialize file-store writes across processes and run containers without root privileges.
-- Update direct and transitive dependencies and adapt to current library APIs.
+- MCP-сессии привязаны к пользователю и его конфигурации; устаревшие сессии закрываются после смены пароля Apple, токена или прав.
+- Адреса DAV и перенаправления Apple проверяются до авторизации; операции с ресурсами ограничены доступными коллекциями.
+- Исправлено скрытие секретов в логах; ограничены HTTP-запросы, аргументы инструментов, ответы DAV, загрузка писем и память сессий/лимитов.
+- Новые серверные пользователи получают запись только по явному разрешению; CLI принимает пароль приложения через stdin.
+- Файловое хранилище защищено от одновременной записи нескольких процессов, контейнер работает без root.
+- Обновлены прямые и транзитивные зависимости, код адаптирован к новым API библиотек.
 
-### Project
+### Проект
 
-- Rename this fork to `icloud-mcp-hub`, maintained by WebCreww; preserve Michal Sevcik's original MIT attribution and history.
-- Add English/Russian setup, security, contribution and EasyPanel documentation.
-- Require Node.js 22.13+ and use Node.js 24 for Docker; make the build cross-platform.
+- Форк переименован в `icloud-mcp-hub`; сопровождение — WebCreww. Авторство Michal Sevcik по MIT и история сохранены.
+- Добавлены инструкции, документы безопасности, правила участия и запуск EasyPanel на русском и английском.
+- Минимальная версия Node.js — 22.13; Docker использует Node.js 24. Сборка работает на разных ОС.
 
-### Upgrade notes
+### Обновление
 
-- Compose now uses service `hub`, a persistent named volume and localhost-only port publishing. Migrate existing bind-mounted data explicitly.
-- Existing users keep their stored permissions. Review them before enabling remote access.
-- The dashboard, signup and PostgreSQL integration remain planned.
+- На этом этапе сервис Compose переименован в `hub`, данные перенесены на именованный том, порт опубликован только на localhost. Старые bind mount нужно переносить явно.
+- Существующие пользователи сохраняют права; перед удалённым доступом их нужно проверить.
+- На момент этого выпуска кабинет, регистрация и PostgreSQL были в планах; теперь они реализованы в разделе «Не выпущено» выше.
 
-## [0.1.0] - 2026-10-01
+## [0.1.0] — 1 октября 2026
 
-### Added
+### Добавлено
 
-- `icloud-mail-calendar-contacts-mcp`, a stdio MCP server for iCloud Mail (IMAP + SMTP), Calendar (CalDAV), and Contacts (CardDAV).
-- Hosted Streamable HTTP mode (`/mcp`, `/healthz`) with per-user bearer tokens, AES-256-GCM at rest, owner CLI (`add-user`, `list-users`, `revoke-user`, `rotate-token`), and per-user permission flags.
-- Storage: JSON file (Docker/Node), Cloudflare KV, Upstash Redis REST (Vercel).
-- Permission model: `ICLOUD_READ_ONLY`, `ICLOUD_ALLOW_SEND`, `ICLOUD_ALLOW_*_WRITE`, `ICLOUD_ALLOW_DELETE`, `ICLOUD_ALLOW_EXPUNGE`.
-- Tests mock IMAP, SMTP, DAV, auth, and encryption. No live iCloud account required.
+- Исходный `icloud-mail-calendar-contacts-mcp`: MCP stdio для почты iCloud (IMAP + SMTP), календарей (CalDAV) и контактов (CardDAV).
+- Сервер Streamable HTTP (`/mcp`, `/healthz`) с отдельными Bearer-токенами пользователей, шифрованием AES-256-GCM, CLI (`add-user`, `list-users`, `revoke-user`, `rotate-token`) и правами пользователей.
+- Хранилища: JSON (Docker/Node), Cloudflare KV, Upstash Redis REST (Vercel).
+- Разрешения через `ICLOUD_READ_ONLY`, `ICLOUD_ALLOW_SEND`, `ICLOUD_ALLOW_*_WRITE`, `ICLOUD_ALLOW_DELETE`, `ICLOUD_ALLOW_EXPUNGE`.
+- Тесты с имитациями IMAP, SMTP, DAV, авторизации и шифрования, без настоящего iCloud-аккаунта.

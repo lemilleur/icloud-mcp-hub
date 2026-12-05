@@ -1,100 +1,122 @@
-# Connect Alice AI in 5 steps
+# Как подключить Алису AI: 5 шагов
 
-[English](setup-alice.md) · [Русский](setup-alice.ru.md) · [Dashboard](https://apple.webcreww.ru/agent)
+[Русский](setup-alice.md) · [English](setup-alice.en.md) · [Личный кабинет](https://apple.webcreww.ru/agent)
 
-This guide is also available [on the website with screenshots, without signing in](https://apple.webcreww.ru/help/alice).
-Get your personal token on our site, then fill in one form in Alice. No MCP knowledge is needed: copy the values below. This example uses WebCreww's server at `https://apple.webcreww.ru`.
+Эта инструкция также доступна [на сайте без входа, со скриншотами](https://apple.webcreww.ru/help/alice).
+Сначала получите личный токен на нашем сайте, затем заполните одну форму в Алисе. Разбираться в MCP не нужно: копируйте значения ниже. В примере используется сервер WebCreww `https://apple.webcreww.ru`.
 
-## 1. Get your token on our site
+## 1. Получите токен на нашем сайте
 
-1. Register or sign in at [apple.webcreww.ru](https://apple.webcreww.ru).
-2. Connect your Apple Account under **Apple Account**, using a dedicated app password.
-3. Enable the services you need under **Features**. Enable **Calendar** for the calendar test.
-4. Open **Connect an agent → Create token**.
-5. Click **Copy next to the token itself** and save the complete string. It cannot be displayed again.
+1. Зарегистрируйтесь или войдите на [apple.webcreww.ru](https://apple.webcreww.ru).
+2. В разделе **«Аккаунт Apple»** подключите свой Apple Account с отдельным паролем приложения.
+3. В разделе **«Функции»** включите нужные службы. Для проверки календарей включите **«Календари»**.
+4. Откройте **«Подключение агента» → «Создать токен»**.
+5. Нажмите **«Скопировать» рядом с самим токеном** и сохраните полную строку. Повторно посмотреть её нельзя.
 
-The token is your personal MCP access key, **not your Apple password or app password**. Use an already saved token if you have one; creating another is unnecessary. The masked display prefix shown later will not authenticate.
+Токен — это ваш личный ключ доступа к MCP-серверу. Это **не пароль Apple и не пароль приложения Apple**. Если токен уже сохранён, используйте его; создавать новый необязательно. Короткий префикс с точками, который кабинет показывает позже, для подключения не подходит.
 
-### Where to get an Apple app-specific password
+### Где взять пароль приложения Apple
 
-1. Sign in to your Apple Account at [account.apple.com](https://account.apple.com).
-2. Choose **Sign-In and Security**, then **App-Specific Passwords**.
-3. Click the blue **+** (or **Generate an app-specific password**), name it `iCloud MCP Hub` and confirm.
-4. Copy the generated password into the **App-specific password** field when connecting your Apple Account on our website. Your regular Apple password will not work here.
+1. Откройте [account.apple.com](https://account.apple.com) и войдите в свой Apple Account.
+2. Слева выберите **«Вход и безопасность»**, затем карточку **«Пароли приложений»**.
+3. Нажмите синий **«+»** (или **«Создать пароль приложения»**), назовите пароль `iCloud MCP Hub` и подтвердите создание.
+4. Скопируйте выданный пароль в поле **«Пароль приложения»** при подключении Apple Account на нашем сайте. Обычный пароль Apple для этого не подходит.
 
-Expand **Where do I get an app-specific password?** in the [website guide](https://apple.webcreww.ru/help/alice) to see both Apple screens. Personal details are hidden in the screenshots.
+На [странице инструкции](https://apple.webcreww.ru/help/alice) раскройте **«Где взять пароль приложения?»**: там показаны оба экрана Apple. Личные данные на скриншотах скрыты.
 
-## 2. Open Alice's plugin form
+![Apple Account: «Вход и безопасность» → «Пароли приложений».](../web/src/assets/apple-app-password-settings.png)
 
-Open [Alice AI](https://alice.yandex.ru) in a new tab and sign in to your Yandex account.
+![Синий «+» создаёт новый пароль приложения.](../web/src/assets/apple-app-password-create.png)
 
-1. At the top left, choose **Act / Действуй!** next to **Chat / Чат**.
-2. Choose **Plugins / Плагины** in the left menu. The top tab should also be **Plugins / Плагины**, rather than **Skills / Навыки**.
-3. Click the round **+ immediately to the right of Search / Поиск** to open **New plugin / Новый плагин**.
+## 2. Откройте форму в Алисе
 
-If you already see the plugin list, start at step 3. You are adding a custom plugin, so you do not need to find iCloud MCP Hub in the existing list.
+Откройте [Алису AI](https://alice.yandex.ru) в новой вкладке и войдите в свой аккаунт Яндекса.
 
-![Three buttons: Act, Plugins, +. Personal history is hidden.](../web/src/assets/alice-open-plugins.png)
+1. Слева вверху нажмите **«Действуй!»** рядом с **«Чат»**.
+2. В левом меню выберите **«Плагины»**. Вверху должна быть выбрана вкладка **«Плагины»**, а не **«Навыки»**.
+3. Нажмите круглый **«+» справа от строки «Поиск»**. Откроется окно **«Новый плагин»**.
 
-| Field in Alice | What to do |
+Если вы уже на странице со списком плагинов, сразу переходите к пункту 3. Искать iCloud MCP Hub в готовом списке не нужно — вы добавляете собственный плагин.
+
+![Три кнопки: «Действуй!», «Плагины», «+». Личная история скрыта.](../web/src/assets/alice-open-plugins.png)
+
+Заполните её:
+
+| Поле в Алисе | Что сделать |
 | --- | --- |
-| Icon / Иконка | Skip it, or upload PNG at least 256 × 256 pixels |
-| Name / Название | Paste `iCloud MCP Hub` |
-| Description / Описание | Paste `Access to my iCloud calendars, contacts and mail` |
-| MCP server address / Адрес MCP-сервера | Paste `https://apple.webcreww.ru/mcp` |
-| Instruction / Инструкция | You can leave this empty |
+| Иконка | Можно пропустить. При загрузке нужен PNG от 256 × 256 пикселей |
+| Название | Вставьте `iCloud MCP Hub` |
+| Описание (обязательно, до 200 символов) | Вставьте текст из блока ниже |
+| Адрес MCP-сервера | Вставьте `https://apple.webcreww.ru/mcp` |
+| Инструкция | Можно оставить пустой |
 
-Optional instruction:
+Шаблон для обязательного поля **«Описание»**:
 
-> Use this plugin to work with my iCloud calendars, contacts and mail. Change data only when I explicitly ask. Ask for confirmation before deleting data. Respect my time zone and available permissions.
+```text
+Календари, контакты и почта iCloud: просмотр и создание событий, поиск контактов, чтение и отправка писем. Изменение и удаление — только с разрешёнными правами.
+```
 
-## 3. Expand Advanced
+![Пример окна «Новый плагин».](../web/src/assets/alice-new-plugin.png)
 
-Click **Advanced / Дополнительно** in the same form. Choose **API token / API-токен** as the authentication method; the header and token fields will appear.
+Поле «Инструкция» необязательно. Если хотите задать правила помощнику, можно вставить:
 
-| Field in Alice | Select or paste |
+> Работай с моими календарями, контактами и почтой iCloud через этот плагин. Изменяй данные только по моему явному поручению. Перед удалением запрашивай подтверждение. Учитывай часовой пояс и доступные разрешения.
+
+## 3. Раскройте «Дополнительно»
+
+Нажмите **«Дополнительно»** в той же форме. Выберите **«API-токен»** в поле «Способ авторизации» — появятся поля заголовка и токена.
+
+> **ВАЖНО: не пропустите `Bearer`.** В поле **«Шаблон HTTP-заголовка»** должно быть буквально **`Bearer {token}`**: слово `Bearer`, один пробел и `{token}` с фигурными скобками. Оставить только `{token}` — ошибка. Сам полный MCP-токен вставляется отдельно в **«Токен аккаунта»**, без `Bearer`.
+
+![ВАЖНО: правильный шаблон Bearer {token} выделен; настоящий токен на примере отсутствует.](../web/src/assets/alice-bearer-important.png)
+
+| Поле в Алисе | Что выбрать или вставить |
 | --- | --- |
-| Connection protocol / Протокол подключения | `Streamable HTTP` |
-| Authentication method / Способ авторизации | API token / API-токен |
-| HTTP header name / Имя HTTP-заголовка | `Authorization` |
-| HTTP header template / Шаблон HTTP-заголовка | `Bearer {token}` |
+| Протокол подключения | Выберите `Streamable HTTP` |
+| Способ авторизации | Выберите `API-токен` |
+| Имя HTTP-заголовка | Вставьте `Authorization` |
+| Шаблон HTTP-заголовка | Вставьте `Bearer {token}` |
 
-**Copy `Bearer {token}` literally.** Do not replace anything: retain Bearer, one space and `{token}` with braces. Your personal token goes in a **different field in the next step**. Do not choose No authentication or OAuth.
+**`Bearer {token}` копируется буквально.** Ничего не заменяйте: слово `Bearer`, один пробел и `{token}` с фигурными скобками должны остаться. Личный токен вставляется в **другое поле на следующем шаге**. Не выбирайте «Без авторизации» или OAuth.
 
-## 4. Fill in Account token
+![Пример: API-токен, имя и шаблон заголовка, отдельное поле «Токен аккаунта».](../web/src/assets/alice-api-token.png)
 
-Scroll down in the form. **Account token / Токен аккаунта** is below **HTTP header template / Шаблон HTTP-заголовка**.
+## 4. Заполните «Токен аккаунта»
 
-**Paste the complete token copied in step 1 into this field.**
+Прокрутите форму ниже. Под **«Шаблоном HTTP-заголовка»** находится поле **«Токен аккаунта»**.
 
-- Only the token: **no `Bearer`**, quotes or braces.
-- Do not enter your Apple password or app password.
-- Do not enter `{token}` here: that text belongs only in the template above.
+**Вставьте туда полную строку токена, скопированную на шаге 1.**
 
-Alice substitutes this secret for `{token}` in the template. Do not put secrets in the description, instruction, server address or chat.
+- Только сам токен — **без слова `Bearer`**, без кавычек и без фигурных скобок.
+- Не пароль Apple и не пароль приложения Apple.
+- Не текст `{token}`: он остаётся только в шаблоне выше.
 
-## 5. Click Create and test
+Алиса сама подставит ваш секрет вместо `{token}` из шаблона. Не добавляйте секрет в описание, инструкцию, адрес сервера или сообщения чата.
 
-Click **Create / Создать** at the bottom of the form. Enable the **iCloud MCP Hub** plugin for the conversation if Alice offers that option. Then ask:
+Выбранный AI-сервис получает данные, которые возвращают инструменты плагина. Включайте только нужные службы. Режим чтения запрещает изменения, но не копирование полученных данных. [Модель защиты](../SECURITY.md) и [статус проверок](security-review.md) описывают ограничения.
 
-> List my iCloud calendars.
+## 5. Нажмите «Создать» и проверьте
 
-Enable **Calendar** under Features on our site for this test. The expected result is a list of calendars specifically from iCloud. If you see an error, check the table below. Following the guide alone does not confirm a successful connection.
+Нажмите **«Создать»** внизу формы. Если Алиса предлагает включить плагин **iCloud MCP Hub** для разговора, включите его. Затем отправьте ей:
 
-## If it does not work
+> Покажи список моих календарей iCloud.
 
-| Problem | What to check |
+Для этой проверки на нашем сайте в разделе **«Функции»** должны быть включены **«Календари»**. Результатом должен быть список календарей именно из iCloud. Если вместо этого показана ошибка, проверьте пункты ниже — само чтение инструкции ещё не подтверждает успешное подключение.
+
+## Если не получилось
+
+| Проблема | Что проверить |
 | --- | --- |
-| Authentication failure / 401 | Account token contains your complete token without Bearer; the template contains literal `Bearer {token}` |
-| Lost token | Replace it in Hub and update Alice. The old token stops working in every agent |
-| Missing calendars | Check your Apple connection, Calendar service and whether iCloud MCP Hub is enabled in the conversation |
-| Apple was reconnected or permissions changed | Updating the Apple connection revokes the token. Permission changes may require reconnecting the plugin |
-| Gmail or Outlook/live.ru mail does not connect | Only iCloud Mail is supported. An external address can be an Apple login for Calendar and Contacts but does not connect its external mailbox |
+| Ошибка авторизации / 401 | В «Токене аккаунта» стоит полный токен без `Bearer`, а в шаблоне — буквально `Bearer {token}` |
+| Потеряли токен | Перевыпустите его в кабинете и замените в Алисе. Старый токен перестанет работать во всех агентах |
+| Алиса не видит календари | Проверьте подключение Apple, службу «Календари» и включён ли плагин iCloud MCP Hub в разговоре |
+| Переподключали Apple или меняли права | Обновление подключения Apple отзывает токен. Изменение прав может потребовать переподключения плагина |
+| Не подключается почта Gmail или Outlook/live.ru | Этот сервер работает только с iCloud Mail. Внешний адрес может служить логином Apple для календарей и контактов, но его почта не подключается |
 
-## Other MCP clients
+## Для других MCP-клиентов
 
-Some clients accept a complete HTTP header value instead of a template. Those use `Authorization: Bearer YOUR_PERSONAL_TOKEN`, replacing the placeholder with your complete token.
+У некоторых клиентов вместо шаблона есть поле готового **значения** HTTP-заголовка. Для них используется `Authorization: Bearer YOUR_PERSONAL_TOKEN`, где `YOUR_PERSONAL_TOKEN` заменяется полным токеном.
 
-Alice instead uses **the literal `Bearer {token}` template and a separate Account token field**, as shown above.
+В Алисе это устроено иначе: **шаблон `Bearer {token}` и «Токен аккаунта» заполняются отдельно**, как показано выше.
 
-Official reference: [Plugins in Alice AI](https://alice.yandex.ru/support/ru/assistant/chat/plugins).
+Официальная справка: [Плагины в Алисе AI](https://alice.yandex.ru/support/ru/assistant/chat/plugins).

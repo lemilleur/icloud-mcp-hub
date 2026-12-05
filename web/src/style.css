@@ -1169,6 +1169,31 @@ code {
   line-height: 1.6;
   color: var(--muted);
 }
+.alice-auth-important {
+  margin: 22px 0;
+  padding: 20px;
+  border: 1px solid #bddaff;
+  border-left: 4px solid var(--blue);
+  border-radius: 12px;
+  background: #f2f7ff;
+}
+.alice-auth-important > strong {
+  font-size: 1.1rem;
+}
+.alice-template-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+}
+.alice-template-copy code {
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+.alice-auth-important .guide-screenshot {
+  margin-bottom: 0;
+}
 .alice-steps > li {
   position: relative;
   padding: 0 0 28px 48px;

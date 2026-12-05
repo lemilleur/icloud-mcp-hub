@@ -1,32 +1,49 @@
 # iCloud MCP Hub
 
-[English](README.md) · [Русский](README.ru.md)
+[Русский](README.md) · [English](README.en.md)
 
-Self-hosted access to **iCloud Calendar, Contacts and Mail** from AI agents through the Model Context Protocol. Run locally over stdio or provide an HTTPS endpoint with a separate token and permissions for each user.
+Сервер для подключения AI-агентов к **календарям, контактам и почте iCloud** через Model Context Protocol. Работает локально через stdio или удалённо через HTTPS: у каждого пользователя собственный токен и разрешения.
 
-**Author of this fork: WebCreww. License: MIT.** Based on [Michal Sevcik's original project](https://github.com/eruveo/icloud-mail-calendar-contacts-mcp). Original attribution and Git history are preserved.
+**Автор доработок — WebCreww. Лицензия — MIT.** Основан на [проекте Michal Sevcik](https://github.com/eruveo/icloud-mail-calendar-contacts-mcp). Авторство и Git-история исходного проекта сохранены.
 
-> **Development version.** Includes registration, a Russian/English dashboard, PostgreSQL and MCP access management. Real Apple accounts require acceptance testing. An independent WebCreww project, not an Apple product.
+> **Версия в разработке.** Реализованы регистрация, личный кабинет на русском и английском, PostgreSQL и управление доступом MCP. Реальные Apple-аккаунты требуют приёмочной проверки. Независимый проект WebCreww, не продукт Apple.
 
-## Features
+Основная документация написана на русском. Английская версия доступна по ссылке **English** в начале каждого документа.
 
-| Service | Read | Write, when enabled |
+## Для пользователей
+
+1. Откройте [сайт проекта](https://apple.webcreww.ru) и создайте аккаунт Hub.
+2. Подключите Apple Account отдельным паролем приложения. Основной пароль Apple не нужен.
+3. Выберите доступные агенту службы и разрешения, затем создайте личный MCP-токен.
+4. Добавьте плагин в Алисе AI по [инструкции со скриншотами](https://apple.webcreww.ru/help/alice): «Действуй!» → «Плагины» → «+» справа от поиска. Адрес MCP — `https://apple.webcreww.ru/mcp`.
+
+Инструкцию можно читать без входа. Установка Node.js и Docker пользователю готового сервиса не нужна. Для собственного сервера используйте [EasyPanel](docs/easypanel.md) или быстрый запуск ниже.
+
+Данные, возвращённые агенту, обрабатывает его провайдер; владелец сервера технически может расшифровать сохранённый пароль Apple. Режим чтения запрещает изменения, но не копирование прочитанных данных. Подробнее — [безопасность](SECURITY.md).
+
+**Статус проверок на 5 декабря 2026:** 107 тестов прошли, npm audit не нашёл известных уязвимостей зависимостей. Daybreak не запущен из-за ограничения тарифа, независимый аудит и полный сценарий Алиса → MCP → iCloud не завершены. Это не подтверждение готовности к массовому запуску. [Подробный статус](docs/security-review.md).
+
+## Возможности
+
+| Служба | Чтение | Изменения при наличии разрешения |
 | --- | --- | --- |
-| Calendar / CalDAV | Calendars, events, recurrences, invitations | Create/update events and calendars, RSVP, delete events |
-| Contacts / CardDAV | Contacts and groups | Create/update contacts and groups, delete contacts |
-| Mail / IMAP + SMTP | Folders, search, messages | Send/reply/forward, drafts, flags, moves, trash, permanent deletion |
+| Календари / CalDAV | Календари, события, повторения, приглашения | Создание и изменение событий и календарей, RSVP, удаление событий |
+| Контакты / CardDAV | Контакты и группы | Создание и изменение контактов и групп, удаление контактов |
+| Почта / IMAP + SMTP | Папки, поиск, чтение писем | Отправка, ответы, черновики, флаги, перемещение, корзина |
 
-Mail means **iCloud Mail only**, not Gmail, Outlook or another mailbox used as your Apple login. The dashboard accepts a separate iCloud mailbox address; Calendar and Contacts still use your Apple login.
+Почта — это **только iCloud Mail**, а не Gmail, Outlook или другой ящик, используемый как логин Apple. В кабинете задаётся отдельный адрес почты iCloud; календари и контакты используют логин Apple.
 
-Notes, modern Reminders, iMessage, Safari, Photos, Drive and Keychain are outside this project's supported app-password interfaces.
+Окончательное удаление почты через IMAP expunge в кабинете запрещено. Оно доступно только в локальном или прежнем серверном режиме с отдельным разрешением.
 
-## Requirements
+Заметки, современные Напоминания, iMessage, Safari, Фото, Drive и Связка ключей не входят в поддерживаемые этим проектом интерфейсы с паролем приложения.
 
-- Node.js **22.13+**; Docker uses Node.js 24.
-- Apple Account with two-factor authentication and a dedicated [app-specific password](https://support.apple.com/en-ie/102654).
-- For remote access: persistent storage, a domain and HTTPS.
+## Требования
 
-## Quick start with Docker
+- Node.js **22.13+**; Docker-образ использует Node.js 24.
+- Apple Account с двухфакторной аутентификацией и отдельным [паролем приложения](https://support.apple.com/en-ie/102654).
+- Для удалённого доступа: постоянное хранилище, домен и HTTPS.
+
+## Быстрый запуск через Docker
 
 ```bash
 git clone https://github.com/lemilleur/icloud-mcp-hub.git
@@ -35,20 +52,20 @@ cp .env.example .env
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-Run the generator twice. Set independent values for `ICLOUD_MCP_ENCRYPTION_KEY` and `POSTGRES_PASSWORD` in `.env`, then:
+Запустите генератор дважды. Сохраните независимые значения в `ICLOUD_MCP_ENCRYPTION_KEY` и `POSTGRES_PASSWORD` файла `.env`, затем выполните:
 
 ```bash
 docker compose up -d --build
 curl http://127.0.0.1:8788/healthz
 ```
 
-Compose publishes **localhost only**. Place an HTTPS proxy in front for remote access. The `postgres-data` named volume keeps the database; back it up separately from the encryption key. Losing the key makes stored Apple passwords unreadable.
+Порт опубликован **только на localhost**. Для удалённого доступа настройте HTTPS-прокси. Именованный том `postgres-data` сохраняет БД между обновлениями. Том и ключ шифрования резервируйте отдельно: без ключа Apple-пароли не расшифровать.
 
-Open `http://localhost:8788`, register and connect Apple using the [dashboard guide](docs/dashboard.md). All writes are **off by default**. Enable only required operations. Compose uses development mode; remote access requires HTTPS and `NODE_ENV=production`.
+Откройте `http://localhost:8788`, зарегистрируйтесь и подключите Apple по [инструкции кабинета](docs/dashboard.md). По умолчанию **вся запись выключена**. Нужные действия включаются явно. В Compose используется режим разработки; для удалённого доступа нужны HTTPS и `NODE_ENV=production`.
 
-## Connect an agent
+## Подключение агента
 
-For a client supporting Streamable HTTP and custom headers:
+Для клиента с поддержкой Streamable HTTP и дополнительных заголовков:
 
 ```json
 {
@@ -61,24 +78,27 @@ For a client supporting Streamable HTTP and custom headers:
 }
 ```
 
-The JSON wrapper depends on the agent. Never put tokens in URLs or chat messages. Clients requiring OAuth instead of a configurable Bearer header need an additional authorization integration; OAuth is not implemented here.
+Формат конфигурации зависит от агента. Не передавайте токен в URL или сообщениях чата. Если клиент требует OAuth и не позволяет задать Bearer-заголовок, понадобится отдельная интеграция: OAuth пока не реализован.
 
-## Documentation
+## Документация
 
-- [Connect Alice AI — public guide, no login required](https://apple.webcreww.ru/help/alice)
+- [Как подключить Алису AI — инструкция на сайте, без входа](https://apple.webcreww.ru/help/alice)
 
-- [Dashboard, PostgreSQL and security model](docs/dashboard.md)
+- [Личный кабинет, PostgreSQL и модель защиты](docs/dashboard.md)
 
-| Topic | English | Русский |
+| Тема | Русский | English |
 | --- | --- | --- |
-| Hosted setup, users, permissions, tokens | [Guide](docs/setup-hosted.md) | [Инструкция](docs/setup-hosted.ru.md) |
-| Alice AI: form fields and HTTP header | [Guide](docs/setup-alice.md) | [Инструкция](docs/setup-alice.ru.md) |
-| EasyPanel | [Guide](docs/easypanel.md) | [Инструкция](docs/easypanel.ru.md) |
-| Local stdio | [Guide](docs/setup-local.md) | [Инструкция](docs/setup-local.ru.md) |
-| Security | [Policy](SECURITY.md) | [Безопасность](SECURITY.ru.md) |
-| Contributing | [Guide](CONTRIBUTING.md) | [Участие](CONTRIBUTING.ru.md) |
+| Сервер, пользователи, права, токены | [Инструкция](docs/setup-hosted.md) | [Guide](docs/setup-hosted.en.md) |
+| Алиса AI: поля формы и HTTP-заголовок | [Инструкция](docs/setup-alice.md) | [Guide](docs/setup-alice.en.md) |
+| EasyPanel | [Инструкция](docs/easypanel.md) | [Guide](docs/easypanel.en.md) |
+| Локальное подключение stdio | [Инструкция](docs/setup-local.md) | [Guide](docs/setup-local.en.md) |
+| Подключение в других средах агента | [Инструкция](docs/setup-grok-bot.md) | [Guide](docs/setup-grok-bot.en.md) |
+| Безопасность | [Документ](SECURITY.md) | [Policy](SECURITY.en.md) |
+| Результаты проверок и незавершённые проверки | [Статус](docs/security-review.md) | [Status](docs/security-review.en.md) |
+| Участие в разработке | [Инструкция](CONTRIBUTING.md) | [Guide](CONTRIBUTING.en.md) |
+| История изменений | [Изменения](CHANGELOG.md) | [Changelog](CHANGELOG.en.md) |
 
-## Development
+## Разработка
 
 ```bash
 npm ci
@@ -89,15 +109,15 @@ npm run build
 npm audit
 ```
 
-Tests use mocked Apple services and local HTTP servers; no Apple credentials are needed. The build supports Windows, Linux and macOS. No npm package or prebuilt container has been published by this fork; build from source.
+Тесты используют имитации Apple-сервисов и локальные HTTP-серверы; Apple-данные для них не нужны. Сборка поддерживает Windows, Linux и macOS. Пакет npm и готовый контейнер от имени этого репозитория пока не опубликованы — используйте исходники.
 
-## Roadmap
+## Следующие этапы
 
-- Email ownership verification, account recovery and optional MFA.
-- OAuth authorization for agents requiring it.
-- Distributed MCP sessions and rate limiting for multiple replicas.
-- Independent security review before public onboarding.
+- Подтверждение email, восстановление доступа и дополнительный фактор входа.
+- OAuth для агентов, которым он требуется.
+- Распределённые MCP-сессии и лимиты для нескольких реплик.
+- Независимый аудит перед публичной регистрацией.
 
-## Authors and license
+## Авторы и лицензия
 
-**WebCreww** maintains this fork and its security hardening. **Michal Sevcik / [eruveo](https://github.com/eruveo)** created the original integration. Both are credited in [LICENSE](LICENSE). Distributed under MIT, without warranty. Apple and iCloud names belong to their respective owners.
+**WebCreww** сопровождает проект и доработки безопасности. **Michal Sevcik / [eruveo](https://github.com/eruveo)** создал исходную интеграцию. Оба автора указаны в [LICENSE](LICENSE). Лицензия MIT, без гарантий. Названия Apple и iCloud принадлежат их правообладателям.

@@ -41,6 +41,7 @@ import { copy, type Language, type Text } from "./i18n";
 import aliceFormImage from "./assets/alice-new-plugin.png";
 import aliceOpenPluginsImage from "./assets/alice-open-plugins.png";
 import aliceAuthImage from "./assets/alice-api-token.png";
+import aliceBearerImportantImage from "./assets/alice-bearer-important.png";
 import applePasswordSettingsImage from "./assets/apple-app-password-settings.png";
 import applePasswordCreateImage from "./assets/apple-app-password-create.png";
 
@@ -1630,6 +1631,28 @@ function AliceGuide({
         <li>
           <h3>{t.aliceStepAdvanced}</h3>
           <p>{t.aliceStepAdvancedHelp}</p>
+          <aside
+            className="alice-auth-important"
+            role="note"
+            aria-label={t.aliceImportant}
+          >
+            <strong>{t.aliceImportant}</strong>
+            <p>{t.aliceTemplateHint}</p>
+            <div className="alice-template-copy">
+              <code>{"Bearer {token}"}</code>
+              <CopyButton value="Bearer {token}" t={t} report={report} />
+            </div>
+            <p>{t.aliceTemplateWrong}</p>
+            {showExamples && (
+              <GuideScreenshot
+                src={aliceBearerImportantImage}
+                caption={t.aliceScreenshotImportant}
+                width={1225}
+                height={1284}
+                t={t}
+              />
+            )}
+          </aside>
           {showExamples && (
             <GuideScreenshot
               src={aliceAuthImage}
@@ -1663,7 +1686,6 @@ function AliceGuide({
               </dd>
             </div>
           </dl>
-          <p className="field-hint">{t.aliceTemplateHint}</p>
         </li>
         <li>
           <h3>{t.aliceStepPaste}</h3>

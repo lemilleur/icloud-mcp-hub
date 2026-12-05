@@ -1,39 +1,45 @@
-# Security
+# Безопасность
 
-[English](SECURITY.md) · [Русский](SECURITY.ru.md)
+[Русский](SECURITY.md) · [English](SECURITY.en.md)
 
-## Trust model
+## Модель доверия
 
-This service holds app-specific passwords that can access users' iCloud services. The operator controls the encryption key and can decrypt credentials and observe Apple responses. Encryption at rest does not hide data from the operator. Data returned to an agent is also subject to that agent provider's processing.
+Сервис хранит пароли приложений с доступом к iCloud. Владелец сервера располагает ключом шифрования, может расшифровать пароли и видеть ответы Apple. Шифрование хранилища не скрывает данные от оператора. Данные, возвращённые агенту, также обрабатываются его провайдером.
 
-Use a dedicated app password for this connection. The service's own code includes no telemetry or maintainer-controlled collection endpoint. Standard traffic goes to Apple, the connected agent, and an operator-configured store if enabled.
+Для подключения используйте отдельный пароль приложения. В собственном коде сервиса нет телеметрии и адреса сбора данных автором. Обычный обмен идёт с Apple, подключённым агентом и, при настройке, хранилищем оператора.
 
-## Implemented controls
+## Реализованная защита
 
-- AES-256-GCM encryption for Apple passwords; random 32-byte Bearer tokens stored as SHA-256 hashes.
-- User-bound MCP sessions, invalidated on configuration/token changes. Foreign or unknown session IDs return 404.
-- Explicit write opt-in for new hosted users. Existing permissions are preserved on upgrade.
-- DAV credentials sent only to exact trusted Apple HTTPS host patterns, including validated shard redirects; non-default ports, URL credentials and unsafe paths are rejected.
-- Individual event/contact URLs must belong to collections discovered for the connected account; collection deletion through resource tools is blocked.
-- Sensitive log fields and authorization strings are redacted. Hosted error logs omit arbitrary upstream messages.
-- User and pre-authentication rate limits; bounded limiter memory; 4 sessions/user, 128/process; 30-minute idle expiry.
-- Default 256 KiB HTTP input cap, 2,000 tool input elements, 16 MiB DAV response cap, and 2 MiB downloaded mail source cap. Truncated mail is marked accordingly.
-- Hosted file attachments blocked; SMTP URL loading disabled. Local attachment paths can be constrained with `ICLOUD_ATTACHMENT_ROOT`.
-- Exclusive locking and atomic replacement for JSON writes; private file permissions on systems that support them.
-- Container runs as unprivileged `node`. Standalone Compose publishes only localhost; remote access uses a TLS proxy.
+- Apple-пароли шифруются AES-256-GCM. MCP-токены состоят из 32 случайных байт; хранятся только SHA-256-хеши.
+- MCP-сессии привязаны к пользователю и закрываются после изменения конфигурации или токена. Для чужих и неизвестных сессий возвращается 404.
+- Новые серверные пользователи включают запись явно. Старые права при обновлении сохраняются.
+- DAV-авторизация отправляется только на доверенные HTTPS-адреса Apple, включая проверенные перенаправления на shard-серверы. Нестандартные порты, логин в URL и опасные пути запрещены.
+- Адреса отдельных событий и контактов проверяются по коллекциям подключённого аккаунта. Удаление целой коллекции через инструмент удаления записи блокируется.
+- Секретные поля и строки авторизации маскируются в логах. Произвольные сообщения ошибок внешних сервисов в серверные логи не записываются.
+- Есть ограничения запросов до и после авторизации, размера памяти счётчиков и числа сессий: 4 на пользователя, 128 на процесс, 30 минут простоя.
+- По умолчанию тело HTTP-запроса ограничено 256 КиБ, аргументы инструмента — 2 000 элементов, ответ DAV — 16 МиБ, загружаемый исходник письма — 2 МиБ. Усечённое письмо помечается соответствующим флагом.
+- Файловые вложения в серверном режиме запрещены, загрузка URL через SMTP отключена. Для локальных вложений можно ограничить каталог через `ICLOUD_ATTACHMENT_ROOT`.
+- JSON записывается под эксклюзивной блокировкой с атомарной заменой и приватными правами там, где ОС их поддерживает.
+- Контейнер работает как непривилегированный `node`. Обычный Compose публикует порт только на localhost; для удалённого подключения нужен TLS-прокси.
 
-Local stdio retains its original write-enabled defaults. `ICLOUD_READ_ONLY=true` disables all writes. A permitted calendar write with attendees may cause Apple to send invitation emails.
+В локальном stdio исходные значения разрешают запись. `ICLOUD_READ_ONLY=true` выключает её целиком. Изменение календаря с участниками может вызвать отправку приглашений Apple.
 
-## Remaining limits
+## Ограничения
 
-PostgreSQL mode includes public registration, salted scrypt password hashes, hashed browser sessions, Origin/CSRF checks and indexed MCP token lookup. See the [dashboard security model](docs/dashboard.md). Email ownership verification, password recovery, MFA, OAuth and distributed MCP session storage are not implemented. Run one backend replica. Legacy KV adapters have non-transactional indexes. Access to data remains limited by Apple's account authorization as well as the service checks.
+Режим «только чтение» запрещает изменения, но не копирование данных, которые агент уже получил. Выбранные службы доступны целиком: ограничения по отдельным календарям, контактам или папкам пока отсутствуют. При утечке MCP-токена нужно отозвать его в кабинете; при подозрении на компрометацию пароля Apple — также отозвать пароль приложения в Apple Account.
 
-Revocation takes effect on subsequent requests; in-flight writes cannot be recalled. Memory/cap limits reduce abuse but do not replace proxy limits, monitoring or independent review. Passing tests or a clean dependency audit is not proof that all vulnerabilities are absent.
+Режим PostgreSQL включает публичную регистрацию, scrypt с солью, хешированные сессии браузера, проверки Origin/CSRF и индексный поиск MCP-токенов. Подробнее — в [описании защиты кабинета](docs/dashboard.md). Подтверждение email, восстановление пароля, MFA, OAuth и распределённые MCP-сессии пока не реализованы. Запускайте одну реплику. У старых KV-адаптеров нет транзакционного индекса. Помимо проверок сервиса действуют права самого Apple-аккаунта.
 
-## Operating checklist
+Отзыв действует со следующих запросов: уже начатую запись отменить задним числом нельзя. Ограничения ресурсов не заменяют защиту прокси, мониторинг и независимый аудит. Успешные тесты и отсутствие предупреждений зависимостей не доказывают отсутствие всех уязвимостей.
 
-Use HTTPS; keep private volumes and the encryption key out of Git; back them up separately. Review existing users' rights before exposing an upgraded service. Remove a stale store lock only after confirming its writer has exited. Keep dependencies and container images maintained. For a restricted deployment, an additional perimeter such as Tailscale or Cloudflare Access can be used if the agent supports it.
+## Статус аудита
 
-## Report a vulnerability
+Актуальные результаты и незавершённые проверки перечислены в [статусе проверки безопасности](docs/security-review.md). На 5 декабря 2026 года Daybreak не запущен из-за ограничения тарифа. Проект не прошёл независимый аудит; полный приёмочный сценарий Алиса → MCP → iCloud ещё не подтверждён. Не представляйте успешные локальные тесты как завершённый аудит безопасности.
 
-Use GitHub private vulnerability reporting if enabled for this repository. Otherwise contact the maintainer through [their profile](https://github.com/lemilleur) to arrange a private channel. Do not publish real tokens, passwords, user data or a working exploit against another person's deployment in a public issue. No report is sent automatically by this application.
+## Эксплуатация
+
+Используйте HTTPS. Не добавляйте приватные тома и ключ в Git, резервируйте их отдельно. Проверяйте старые права перед открытием обновлённого сервиса. Удаляйте устаревшую файловую блокировку только после проверки завершения её владельца. Обновляйте зависимости и образы. Для закрытого сервиса можно добавить Tailscale или Cloudflare Access, если агент поддерживает такую авторизацию.
+
+## Сообщить об уязвимости
+
+Используйте приватный отчёт GitHub, если он включён. Иначе свяжитесь с владельцем через [профиль](https://github.com/lemilleur) для согласования приватного канала. Не публикуйте реальные токены, пароли, данные пользователей или действующий эксплойт чужого сервера в открытом issue. Само приложение не отправляет отчёты автоматически.

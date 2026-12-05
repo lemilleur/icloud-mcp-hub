@@ -1,8 +1,8 @@
-# Contributing
+# Участие в разработке
 
-[English](CONTRIBUTING.md) · [Русский](CONTRIBUTING.ru.md)
+[Русский](CONTRIBUTING.md) · [English](CONTRIBUTING.en.md)
 
-Use Node.js 22.13+ (Node.js 24 recommended). Create a branch, run `npm ci`, and keep changes focused. Before a pull request:
+Нужен Node.js 22.13+; рекомендуется Node.js 24. Создайте ветку, выполните `npm ci` и ограничьте изменения одной задачей. Перед pull request:
 
 ```bash
 npm run typecheck
@@ -12,8 +12,12 @@ npm run build
 npm audit
 ```
 
-For security fixes, add a regression test showing the denied action and the permitted normal operation. Tests must use mocked Apple data or local test services; never require a real account. Check documentation links and update both English and Russian instructions when behavior changes.
+Для исправления безопасности добавьте регрессионный тест запрета опасного действия и проверки нормального сценария. Используйте фиктивные Apple-данные или локальные тестовые сервисы, без реального аккаунта. Проверьте ссылки и обновите обе языковые версии инструкций при изменении поведения.
 
-Do not commit `.env`, user stores, tokens, app passwords, private keys or real mailbox/calendar/contact data. Keep lock-file changes reproducible. Explain behavior changes and relevant validation in the pull request. For vulnerabilities, follow [SECURITY.md](SECURITY.md) instead of publishing sensitive evidence.
+Основной язык документации — русский: `README.md`, `SECURITY.md`, `CONTRIBUTING.md`, `CHANGELOG.md` и `docs/*.md`. Английские версии имеют суффикс `.en.md`. Старые пути `.ru.md` сохранены как совместимые копии русских документов: обновляйте их вместе с основными файлами. В начале каждого документа должны быть ссылки «Русский» и «English».
 
-Contributions are distributed under the project's [MIT license](LICENSE). Preserve upstream attribution.
+Обновляйте [статус проверок](docs/security-review.md) только по фактическим результатам, указывая дату и проверенный коммит. Не называйте незапущенный или неоконченный скан успешным. Перед публикацией пользовательских скриншотов скрывайте личные данные и секреты.
+
+Не добавляйте в Git `.env`, пользователей, токены, пароли приложений, приватные ключи и реальные письма, события и контакты. Сохраняйте воспроизводимость lock-файла. В pull request опишите поведение и проверки. Об уязвимостях сообщайте по [SECURITY.ru.md](SECURITY.md), не публикуя секретные сведения.
+
+Изменения распространяются по [MIT](LICENSE). Авторство исходного проекта нужно сохранять.

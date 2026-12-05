@@ -1,11 +1,11 @@
-# Agent-host setup
+# Подключение в среде агента
 
-[English](setup-grok-bot.md) · [Русский](setup-grok-bot.ru.md)
+[Русский](setup-grok-bot.md) · [English](setup-grok-bot.en.md)
 
-This replaces the upstream guide with deployment-independent instructions for this fork.
+Эта инструкция заменяет привязанный к конкретному продукту пример исходного проекта.
 
-- If the agent host can launch a local Node process, follow [local stdio setup](setup-local.md).
-- If it supports remote Streamable HTTP and an Authorization header, follow [hosted setup](setup-hosted.md).
-- If it only supports OAuth-based remote connectors, an additional OAuth integration is required; this project does not implement one yet.
+- Если среда агента запускает Node-процессы, используйте [локальное stdio](setup-local.md).
+- Если она поддерживает Streamable HTTP и заголовок Authorization, используйте [личный кабинет с PostgreSQL](dashboard.md). Для сервера без веб-регистрации есть отдельная [инструкция прежнего режима](setup-hosted.md).
+- Если доступны только OAuth-коннекторы, нужна отдельная OAuth-интеграция: пока её нет.
 
-Configure credentials in the host's protected settings, not in a conversation. Do not ask an agent to paste an Apple password into chat or commit it. A hosted agent receives only its personal MCP token. Product-specific configuration details depend on the host's current capabilities.
+Задавайте секреты в защищённых настройках среды, а не в чате. Не просите агента публиковать Apple-пароль в сообщениях или Git. Удалённому агенту передаётся только его MCP-токен. Конкретный формат настроек зависит от текущих возможностей клиента.

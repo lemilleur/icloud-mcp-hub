@@ -2,6 +2,11 @@ Apple app-password guide screenshots
 Tool: built-in image_gen. Source: screenshots supplied by the project owner.
 Only redacted outputs are published. Apple/iCloud screenshots supplied as visual style references are not published.
 
+Output: web/src/assets/alice-bearer-important.png
+Tool: built-in image_gen. The screenshot is a corrected tutorial example with no real token.
+Prompt:
+Precise UI screenshot edit for a public Russian tutorial. Edit the provided Alice AI New plugin screenshot. Crop to the Advanced section only, retaining Протокол подключения, Способ авторизации, Имя HTTP-заголовка, Шаблон HTTP-заголовка and Токен аккаунта; remove browser/background and unrelated fields above. Preserve real UI layout, fonts, labels and controls. Keep values Streamable HTTP, API-токен, Authorization. Critical correction: the HTTP header template value must read exactly `Bearer {token}` (literal English Bearer, one ASCII space, curly braces around lowercase token), replacing the current incorrect `{token}`. Add a clear blue outline around that corrected template input. Above the outlined input, add a compact readable annotation `Важно: Bearer {token}` with a small blue arrow pointing at the template. Replace the fully masked Account token field contents with an empty input showing the neutral placeholder `Ваш MCP-токен без Bearer`; never invent or reveal a real token. Do not add other instructions or change any authentication choices. One clean screenshot on a white background, suitable for a beginner guide.
+
 Output: web/src/assets/alice-open-plugins.png
 Tool: built-in image_gen.
 Prompt:

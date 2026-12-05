@@ -1,8 +1,8 @@
-# Local stdio setup
+# Локальное подключение stdio
 
-[English](setup-local.md) · [Русский](setup-local.ru.md) · [Home](../README.md)
+[Русский](setup-local.md) · [English](setup-local.en.md) · [На главную](../README.md)
 
-Install Node.js 22.13+ and build the repository:
+Установите Node.js 22.13+ и соберите проект:
 
 ```bash
 git clone https://github.com/lemilleur/icloud-mcp-hub.git
@@ -11,7 +11,7 @@ npm ci
 npm run build
 ```
 
-Configure an agent that supports stdio. Replace the absolute path and supply your own Apple app-specific password using the client's protected credential settings when available:
+В агенте с поддержкой stdio укажите абсолютный путь. Если клиент умеет защищённо хранить секреты, задайте Apple-пароль через его настройки:
 
 ```json
 {
@@ -31,10 +31,10 @@ Configure an agent that supports stdio. Replace the absolute path and supply you
 }
 ```
 
-On Windows, use an absolute path such as `C:/projects/icloud-mcp-hub/dist/index.js`. The process reads environment variables, not `.env` automatically. No MCP Bearer token or HTTPS is needed for stdio.
+В Windows путь может выглядеть как `C:/projects/icloud-mcp-hub/dist/index.js`. Сервер читает переменные окружения, а не `.env` автоматически. Для stdio не нужны HTTPS и MCP-токен.
 
-**Local defaults differ from hosted defaults:** without `ICLOUD_READ_ONLY=true`, sending mail and updating mail/calendars/contacts are enabled. Set `ICLOUD_ALLOW_SEND`, `ICLOUD_ALLOW_MAIL_WRITE`, `ICLOUD_ALLOW_CALENDAR_WRITE`, `ICLOUD_ALLOW_CONTACTS_WRITE` to `false` as appropriate. Deletion (`ICLOUD_ALLOW_DELETE`) and expunge (`ICLOUD_ALLOW_EXPUNGE`) default to `false`; read-only overrides all writes.
+**Локальные значения отличаются от серверных:** без `ICLOUD_READ_ONLY=true` отправка писем и изменения почты, календарей и контактов разрешены. При необходимости задайте `false` для `ICLOUD_ALLOW_SEND`, `ICLOUD_ALLOW_MAIL_WRITE`, `ICLOUD_ALLOW_CALENDAR_WRITE`, `ICLOUD_ALLOW_CONTACTS_WRITE`. Удаление (`ICLOUD_ALLOW_DELETE`) и окончательное удаление писем (`ICLOUD_ALLOW_EXPUNGE`) по умолчанию выключены. Read-only перекрывает все разрешения записи.
 
-`ICLOUD_SERVICES` accepts `mail`, `calendar`, `contacts`. `ICLOUD_TIMEZONE` is an IANA timezone. Local mail attachments can read paths on the agent's machine; use `ICLOUD_ATTACHMENT_ROOT` to restrict them. Hosted mode blocks file attachments entirely. DAV requests are restricted to trusted Apple HTTPS endpoints in both modes.
+`ICLOUD_SERVICES` принимает `mail`, `calendar`, `contacts`. `ICLOUD_TIMEZONE` — часовой пояс IANA. Локальные почтовые вложения читаются с компьютера агента; ограничьте каталог через `ICLOUD_ATTACHMENT_ROOT`. В серверном режиме файловые вложения запрещены. DAV-запросы в обоих режимах разрешены только на доверенные HTTPS-адреса Apple.
 
-Use `list_calendars` or `list_contacts` first. App-specific passwords require Apple two-factor authentication and can be revoked at [account.apple.com](https://account.apple.com). Never commit client configurations containing real credentials.
+Начните с `list_calendars` или `list_contacts`. Для пароля приложения нужна двухфакторная аутентификация Apple; отозвать его можно на [account.apple.com](https://account.apple.com). Не публикуйте конфигурации с настоящими секретами.

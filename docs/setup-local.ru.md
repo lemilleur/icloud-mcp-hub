@@ -1,6 +1,6 @@
 # Локальное подключение stdio
 
-[English](setup-local.md) · [Русский](setup-local.ru.md) · [На главную](../README.ru.md)
+[Русский](setup-local.md) · [English](setup-local.en.md) · [На главную](../README.md)
 
 Установите Node.js 22.13+ и соберите проект:
 

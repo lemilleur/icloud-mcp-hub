@@ -218,9 +218,9 @@ export const copy = {
     aliceIntro:
       "Сначала получите личный токен здесь, затем заполните одну форму в Алисе. Разбираться в MCP не нужно — просто следуйте шагам и копируйте указанные значения.",
     aliceName: "Название",
-    aliceDescription: "Описание",
+    aliceDescription: "Описание (обязательно)",
     aliceDescriptionValue:
-      "Календари, контакты и почта iCloud через личный MCP-сервер.",
+      "Календари, контакты и почта iCloud: просмотр и создание событий, поиск контактов, чтение и отправка писем. Изменение и удаление — только с разрешёнными правами.",
     aliceInstruction: "Инструкция (необязательно)",
     aliceInstructionValue:
       "Работай с моими календарями, контактами и почтой iCloud через этот плагин. Изменяй данные только по моему явному поручению. Перед удалением запрашивай подтверждение. Учитывай часовой пояс и доступные разрешения.",
@@ -231,6 +231,11 @@ export const copy = {
     aliceHeaderTemplate: "Шаблон HTTP-заголовка",
     aliceTemplateHint:
       "В «Шаблон HTTP-заголовка» скопируйте буквально Bearer {token}: слово Bearer, один пробел и {token} с фигурными скобками. Здесь ничего заменять не нужно. Ваш личный токен вставляется в другое поле — «Токен аккаунта» ниже.",
+    aliceImportant: "Важно: не пропустите Bearer",
+    aliceTemplateWrong:
+      "Оставить только {token} — ошибка: сервер не примет такой заголовок. В шаблоне должно быть Bearer {token}, а в поле «Токен аккаунта» — только ваш полный MCP-токен, без Bearer.",
+    aliceScreenshotImportant:
+      "Правильное заполнение: в выделенном поле — Bearer {token}; сам MCP-токен вводится отдельно ниже. Это учебный пример, настоящего токена на нём нет.",
     aliceFinish:
       "Выберите Streamable HTTP и API-токен, затем укажите имя и шаблон заголовка ниже. OAuth для этого сервера не используется. Иконка необязательна; при загрузке нужен PNG от 256 × 256 пикселей.",
     agentSecretsHint:
@@ -533,9 +538,9 @@ export const copy = {
     aliceIntro:
       "First get your personal token here, then fill in one form in Alice. No MCP knowledge is needed: follow the steps and copy the specified values.",
     aliceName: "Name",
-    aliceDescription: "Description",
+    aliceDescription: "Description (required)",
     aliceDescriptionValue:
-      "iCloud calendars, contacts and mail through a personal MCP server.",
+      "iCloud calendars, contacts and mail: view and create events, find contacts, read and send mail. Changes and deletion require enabled permissions.",
     aliceInstruction: "Instruction (optional)",
     aliceInstructionValue:
       "Use this plugin to work with my iCloud calendars, contacts and mail. Change data only when I explicitly ask. Ask for confirmation before deleting data. Respect my time zone and available permissions.",
@@ -546,6 +551,11 @@ export const copy = {
     aliceHeaderTemplate: "HTTP header template",
     aliceTemplateHint:
       "Copy the literal Bearer {token} into HTTP header template: Bearer, one space and {token} with braces. Do not replace anything here. Your personal token belongs in a different field: Account token below.",
+    aliceImportant: "Important: include Bearer",
+    aliceTemplateWrong:
+      "Using only {token} is incorrect: the server will reject that header. The template must contain Bearer {token}; Account token must contain only your full MCP token, without Bearer.",
+    aliceScreenshotImportant:
+      "Correct setup: the highlighted field contains Bearer {token}; enter your MCP token separately below. This tutorial example contains no real token.",
     aliceFinish:
       "Select Streamable HTTP and API token, then enter the header name and template below. This server does not use OAuth. The icon is optional; uploads must be PNG, at least 256 × 256 pixels.",
     agentSecretsHint:
