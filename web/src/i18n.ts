@@ -113,11 +113,13 @@ export const copy = {
       "Обновление подключения отключит текущий MCP-токен и сбросит права записи. После проверки создайте новый токен.",
     passwordGuide: "Где взять пароль приложения?",
     showScreenshots: "Показать шаги со скриншотами",
-    guide1: "Откройте account.apple.com и войдите в свой Apple Account.",
+    guide1Start: "Откройте",
+    guide1End: "и войдите в свой Apple Account.",
     guide2:
       "В меню слева откройте «Вход и безопасность», затем нажмите карточку «Пароли приложений».",
-    guide3:
-      "Нажмите «+» (или «Создать пароль приложения»), укажите название iCloud MCP Hub и подтвердите создание. Скопируйте выданный пароль в поле «Пароль приложения» при подключении Apple Account на нашем сайте.",
+    guide3: "Нажмите «+» (или «Создать пароль приложения») и задайте название:",
+    guide3After:
+      "Подтвердите создание. Выданный пароль вставьте в поле «Пароль приложения» при подключении Apple Account.",
     openApple: "Открыть настройки Apple Account",
     securityNote:
       "Пароль хранится зашифрованным на сервере. Агенту передаётся только ваш MCP-токен.",
@@ -160,6 +162,7 @@ export const copy = {
     rotateToken: "Перевыпустить токен",
     revokeToken: "Отозвать токен",
     copy: "Скопировать",
+    copyName: "Скопировать название",
     copied: "Скопировано",
     configTitle: "Конфигурация для агента",
     httpHeaderTitle: "Готовый HTTP-заголовок для других клиентов",
@@ -444,11 +447,13 @@ export const copy = {
       "Updating the connection revokes your current MCP token and resets write permissions. Create a new token afterwards.",
     passwordGuide: "Where do I get an app password?",
     showScreenshots: "Show steps with screenshots",
-    guide1: "Open account.apple.com and sign in to your Apple Account.",
+    guide1Start: "Open",
+    guide1End: "and sign in to your Apple Account.",
     guide2:
       "Open Sign-In and Security in the left menu, then choose App-Specific Passwords.",
-    guide3:
-      "Click + (or Generate an app-specific password), name it iCloud MCP Hub and confirm. Copy the generated password into the App-specific password field when connecting your Apple Account on our website.",
+    guide3: "Click + (or Generate an app-specific password) and set the name:",
+    guide3After:
+      "Confirm creation. Paste the generated password into App-specific password when connecting your Apple Account.",
     openApple: "Open Apple Account settings",
     securityNote:
       "Your password is encrypted on the server. Your agent only receives its MCP token.",
@@ -491,6 +496,7 @@ export const copy = {
     rotateToken: "Replace token",
     revokeToken: "Revoke token",
     copy: "Copy",
+    copyName: "Copy name",
     copied: "Copied",
     configTitle: "Agent configuration",
     httpHeaderTitle: "Complete HTTP header for other clients",

@@ -1224,11 +1224,7 @@ function ConnectionPage({
             <KeyIcon size={30} />
           </div>
           <h2>{t.passwordGuide}</h2>
-          <ol className="instructions">
-            <li>{t.guide1}</li>
-            <li>{t.guide2}</li>
-            <li>{t.guide3}</li>
-          </ol>
+          <ApplePasswordGuide t={t} report={report} />
           <button
             className="text-link password-help-link"
             type="button"
@@ -1257,7 +1253,7 @@ function ConnectionPage({
           t={t}
           wide
         >
-          <ApplePasswordGuide t={t} showImages />
+          <ApplePasswordGuide t={t} report={report} showImages />
         </Modal>
       )}
       {showConnectionGuide && (
@@ -1562,19 +1558,29 @@ function ConnectionScreenshotGuide({ t }: { t: Text }) {
 
 function ApplePasswordGuide({
   t,
+  report,
   showImages = false,
 }: {
   t: Text;
+  report: Report;
   showImages?: boolean;
 }) {
   return (
     <div className="apple-password-guide">
       <ol className="instructions">
         <li>
-          <p>{t.guide1}</p>
-          <a href="https://account.apple.com" target="_blank" rel="noreferrer">
-            {t.openApple}
-          </a>
+          <p>
+            {t.guide1Start}{" "}
+            <a
+              className="inline-link"
+              href="https://account.apple.com"
+              target="_blank"
+              rel="noreferrer"
+            >
+              account.apple.com
+            </a>{" "}
+            {t.guide1End}
+          </p>
         </li>
         <li>
           <p>{t.guide2}</p>
@@ -1590,6 +1596,16 @@ function ApplePasswordGuide({
         </li>
         <li>
           <p>{t.guide3}</p>
+          <div className="guide-copy-value">
+            <code>iCloud MCP Hub</code>
+            <CopyButton
+              value="iCloud MCP Hub"
+              t={t}
+              report={report}
+              label={t.copyName}
+            />
+          </div>
+          <p>{t.guide3After}</p>
           {showImages && (
             <GuideScreenshot
               src={applePasswordCreateImage}
@@ -1641,7 +1657,11 @@ function AliceGuide({
           )}
           <details className="optional-instruction">
             <summary>{t.passwordGuide}</summary>
-            <ApplePasswordGuide t={t} showImages={showExamples} />
+            <ApplePasswordGuide
+              t={t}
+              report={report}
+              showImages={showExamples}
+            />
           </details>
         </li>
         <li>
@@ -1688,7 +1708,12 @@ function AliceGuide({
               <dt>{t.aliceName}</dt>
               <dd>
                 <span>iCloud MCP Hub</span>
-                <CopyButton value="iCloud MCP Hub" t={t} report={report} />
+                <CopyButton
+                  value="iCloud MCP Hub"
+                  t={t}
+                  report={report}
+                  label={t.copyName}
+                />
               </dd>
             </div>
             <div>

@@ -637,6 +637,23 @@ svg {
   margin: 0 0 12px;
   line-height: 1.6;
 }
+.inline-link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.guide-copy-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0;
+  color: var(--text);
+}
+.guide-copy-value .button {
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 0.82rem;
+}
 .illustrated-help {
   margin: 24px 0;
   border-top: 1px solid var(--border);
