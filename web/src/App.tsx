@@ -292,16 +292,25 @@ function Modal({
         close();
       }}
     >
-      <button
-        type="button"
-        className="close-button"
-        onClick={close}
-        aria-label={t.close}
+      <header className="modal-header">
+        <h2 id={id}>{title}</h2>
+        <button
+          type="button"
+          className="close-button"
+          onClick={close}
+          aria-label={t.close}
+        >
+          <XIcon size={20} aria-hidden="true" />
+        </button>
+      </header>
+      <div
+        className="modal-body"
+        role="region"
+        aria-labelledby={id}
+        tabIndex={0}
       >
-        <XIcon size={21} />
-      </button>
-      <h2 id={id}>{title}</h2>
-      {children}
+        {children}
+      </div>
     </dialog>
   );
 }

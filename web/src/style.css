@@ -1541,43 +1541,96 @@ code {
 .modal {
   position: fixed;
   max-width: calc(100vw - 32px);
-  width: 490px;
+  max-height: min(88dvh, 900px);
+  width: 500px;
   border: 0;
   border-radius: 23px;
-  padding: 38px;
+  padding: 0;
+  overflow: hidden;
   box-shadow: 0 22px 90px #0003;
   color: var(--text);
   background: #fff;
 }
+.modal[open] {
+  display: flex;
+  flex-direction: column;
+}
 .modal.wide {
-  width: 660px;
+  width: 720px;
 }
 .modal::backdrop {
   background: #22232d55;
   backdrop-filter: blur(5px);
 }
-.modal h2 {
-  font-size: 1.75rem;
-  margin-bottom: 18px;
-  max-width: 90%;
+html:has(.modal[open]) {
+  overflow: hidden;
 }
-.modal > p {
+.modal-header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 22px 24px 20px 28px;
+  border-bottom: 1px solid var(--border);
+  background: #fff;
+}
+.modal-header h2 {
+  flex: 1;
+  min-width: 0;
+  font-size: 1.4rem;
+  line-height: 1.35;
+  letter-spacing: -0.35px;
+  margin: 7px 0 0;
+}
+.modal-body {
+  min-height: 0;
+  padding: 24px 28px 28px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #b8b8bf transparent;
+  scroll-padding-block: 16px;
+}
+.modal-body:focus-visible {
+  outline: 2px solid #83b7f3;
+  outline-offset: -3px;
+}
+.modal-body::-webkit-scrollbar {
+  width: 8px;
+}
+.modal-body::-webkit-scrollbar-thumb {
+  border: 2px solid #fff;
+  border-radius: 10px;
+  background: #b8b8bf;
+}
+.modal-body > :first-child {
+  margin-top: 0;
+}
+.modal-body > :last-child {
+  margin-bottom: 0;
+}
+.modal-body > p {
   font-size: 0.98rem;
   color: var(--muted);
   margin-bottom: 23px;
+  line-height: 1.6;
 }
 .close-button {
-  position: absolute;
-  right: 13px;
-  top: 13px;
-  width: 33px;
-  height: 33px;
-  background: #f1f1f4;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  background: var(--surface);
   border: 0;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  color: #777780;
+  color: var(--muted);
+  transition: background 0.15s ease;
+}
+.close-button:hover {
+  background: var(--border);
 }
 .modal-actions {
   display: flex;
@@ -2063,11 +2116,20 @@ code {
     font-size: 0.84rem;
   }
   .modal {
-    padding: 32px 25px;
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
     border-radius: 19px;
   }
-  .modal h2 {
-    font-size: 1.5rem;
+  .modal-header {
+    padding: 16px 16px 16px 20px;
+    gap: 12px;
+  }
+  .modal-header h2 {
+    font-size: 1.18rem;
+    margin-top: 8px;
+  }
+  .modal-body {
+    padding: 20px;
   }
   .modal-actions > .button {
     flex: 1;
