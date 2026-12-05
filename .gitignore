@@ -1,5 +1,7 @@
 node_modules/
 dist/
+web/src/generated/
+web/public/social-preview.png
 coverage/
 .env
 .env.*

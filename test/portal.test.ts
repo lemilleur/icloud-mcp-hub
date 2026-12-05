@@ -1,5 +1,5 @@
 import { PGlite } from "@electric-sql/pglite";
-import { mkdtemp, writeFile, unlink, rmdir } from "node:fs/promises";
+import { mkdtemp, mkdir, writeFile, unlink, rmdir } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -506,10 +506,16 @@ describe("PostgreSQL dashboard and HTTP security", () => {
     const directory = await mkdtemp(
       path.join(os.tmpdir(), "hub-public-guide-"),
     );
-    const index = path.join(directory, "index.html");
+    await mkdir(path.join(directory, "pages"));
+    const index = path.join(directory, "pages", "help-alice.html");
     await writeFile(
       index,
-      "<!doctype html><title>Hub guide</title><div id='root'></div>",
+      '<!doctype html><html><head><title>Hub guide</title><link rel="canonical" href="https://hub-public-origin.invalid/help/alice"></head><body><h1>Hub guide</h1></body></html>',
+    );
+    const shell = path.join(directory, "index.html");
+    await writeFile(
+      shell,
+      "<!doctype html><html><head><title>Hub</title></head><body><div id='root'></div></body></html>",
     );
     const publicHandler = createPortalHandler(
       model,
@@ -517,6 +523,8 @@ describe("PostgreSQL dashboard and HTTP security", () => {
         publicUrl: origin,
         csrfKey: Buffer.from(keyHex, "hex"),
         staticDirectory: directory,
+        googleSiteVerification: "google-proof",
+        yandexVerification: "yandex-proof",
       },
       async () => new Response("mcp"),
     );
@@ -527,7 +535,25 @@ describe("PostgreSQL dashboard and HTTP security", () => {
       );
       expect(page.status).toBe(200);
       expect(page.headers.get("content-type")).toContain("text/html");
-      expect(await page.text()).toContain("Hub guide");
+      expect(page.headers.get("x-robots-tag")).toBe("index, follow");
+      const html = await page.text();
+      expect(html).toContain("<h1>Hub guide</h1>");
+      expect(html).toContain(`${origin}/help/alice`);
+      expect(html).not.toContain("hub-public-origin.invalid");
+      expect(html).toContain(
+        'name="google-site-verification" content="google-proof"',
+      );
+      expect(html).toContain(
+        'name="yandex-verification" content="yandex-proof"',
+      );
+      const login = await publicHandler(
+        new Request(`${origin}/login`),
+        "test-peer",
+      );
+      expect(login.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+      const loginHtml = await login.text();
+      expect(loginHtml).toContain('name="robots" content="noindex, nofollow"');
+      expect(loginHtml).not.toContain("google-proof");
       const head = await publicHandler(
         new Request(`${origin}/help/alice`, { method: "HEAD" }),
         "test-peer",
@@ -548,6 +574,8 @@ describe("PostgreSQL dashboard and HTTP security", () => {
       ).toBe(404);
     } finally {
       await unlink(index);
+      await unlink(shell);
+      await rmdir(path.join(directory, "pages"));
       await rmdir(directory);
     }
   });
@@ -558,5 +586,29 @@ describe("PostgreSQL dashboard and HTTP security", () => {
     expect((await call("/.env")).status).toBe(404);
     expect((await call("/assets/..%2f..%2f.env")).status).toBe(404);
     expect((await call("/package.json")).status).toBe(404);
+  });
+
+  it("publishes only public pages in sitemap and keeps API/MCP out of search", async () => {
+    const sitemap = await call("/sitemap.xml");
+    expect(sitemap.headers.get("content-type")).toContain("application/xml");
+    const xml = await sitemap.text();
+    for (const route of ["/", "/help/alice", "/en/", "/en/help/alice"])
+      expect(xml).toContain(`<loc>${origin}${route}</loc>`);
+    for (const route of ["/login", "/register", "/agent", "/api", "/mcp"])
+      expect(xml).not.toContain(`<loc>${origin}${route}`);
+    expect(await (await call("/robots.txt")).text()).toContain(
+      `Sitemap: ${origin}/sitemap.xml`,
+    );
+    expect((await call("/robots.txt", "HEAD")).status).toBe(200);
+    expect(await (await call("/sitemap.xml", "HEAD")).text()).toBe("");
+    expect((await call("/api/me")).headers.get("x-robots-tag")).toBe(
+      "noindex, nofollow",
+    );
+    expect((await call("/mcp")).headers.get("x-robots-tag")).toBe(
+      "noindex, nofollow",
+    );
+    const redirect = await call("/en?example=1");
+    expect(redirect.status).toBe(308);
+    expect(redirect.headers.get("location")).toBe(`${origin}/en/?example=1`);
   });
 });

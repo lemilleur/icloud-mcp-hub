@@ -8,7 +8,7 @@ This document records completed checks and outstanding work, rather than guarant
 
 | Check | Result | What it establishes |
 | --- | --- | --- |
-| `npm test` | 107 tests across 14 files passed | Covered behavior works with mocked Apple services and local SQL/PGlite |
+| `npm test` | 109 tests across 14 files passed | Covered behavior works with mocked Apple services and local SQL/PGlite |
 | `npm audit --audit-level=moderate` | 0 known vulnerabilities | npm's advisory database reported no findings for the installed dependency tree at the time of the request |
 | `npm run typecheck`, `npm run lint`, `npm run build` | Passed for the same code | Type checking, static rules and compilation succeed |
 | Public `/help/alice` guide | Checked without login on desktop and mobile | The page is accessible and images load; this does not verify Alice's access to iCloud |

@@ -121,3 +121,9 @@ Some clients accept a complete HTTP header value instead of a template. Those us
 Alice instead uses **the literal `Bearer {token}` template and a separate Account token field**, as shown above.
 
 Official reference: [Plugins in Alice AI](https://alice.yandex.ru/support/ru/assistant/chat/plugins).
+
+## Action labels in permission prompts
+
+The server sends Russian display names in both MCP `title` and `annotations.title`, such as “Создать событие в календаре” (Create a calendar event). Technical identifiers such as `create_event` and `delete_event` remain stable.
+
+The client decides which field to display in its confirmation UI. A string such as `icloud-mcp-hub-…__create_event` is Alice’s presentation of the identifier; the server cannot control that prompt or guarantee title support. Reconnect the plugin or start a new conversation after updating. If identifiers remain visible, Alice needs to support display titles. Destructive-operation hints and permission enforcement remain unchanged.

@@ -44,3 +44,5 @@ The public user guide is available at `/help/alice` on your domain without authe
 The optional legacy mode without `DATABASE_URL` still uses `/data/users.json` and [CLI administration](setup-hosted.en.md); it does not provide the dashboard. Existing file users are not imported automatically.
 
 EasyPanel references: [App](https://easypanel.io/docs/services/app), [Postgres](https://easypanel.io/docs/services/postgres).
+
+Public landing and guide HTML is generated at build time. See [search setup](seo.en.md) for ownership verification variables, indexing and catalog application materials.

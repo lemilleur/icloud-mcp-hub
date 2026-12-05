@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+- Send Russian display titles in both MCP title fields for all 27 tools, preserving identifiers and safety hints. Permission prompt rendering remains client-controlled.
+
+
+- Add a public iCloud plugin landing page for Alice AI, separate Russian/English URLs and pre-rendered public HTML.
+- Add sitemap, robots.txt, canonical, hreflang, Open Graph, structured data, private-route noindex and optional search ownership meta tags.
+- Convert screenshots to WebP at build time; document search setup and catalog application materials. Billing remains unchanged.
+
+
 - Clarify Russian/English dashboard, error and empty-state copy; stop displaying unknown internal event codes to users.
 - Add illustrated help to the Apple connection form and token issuance dialog; make the agent guide expandable and remove the outdated header example.
 

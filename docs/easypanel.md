@@ -44,3 +44,5 @@ TRUST_PROXY=1
 Прежний режим без `DATABASE_URL` использует `/data/users.json` и [управление CLI](setup-hosted.md), без кабинета. Файловые пользователи автоматически не импортируются.
 
 Документация EasyPanel: [App](https://easypanel.io/docs/services/app), [Postgres](https://easypanel.io/docs/services/postgres).
+
+Публичная главная и инструкция генерируются при сборке. Настройка индексации, переменные подтверждения Яндекс/Google и материалы для каталога описаны в [инструкции по поиску](seo.md).

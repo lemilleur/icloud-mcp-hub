@@ -7,6 +7,7 @@ import {
   DESTRUCTIVE_ANNOTATIONS,
   READ_ONLY_ANNOTATIONS,
   WRITE_ANNOTATIONS,
+  displayTool,
   errorResult,
   jsonResult,
 } from "./common.js";
@@ -15,7 +16,9 @@ const mailboxArg = z
   .string()
   .min(1)
   .optional()
-  .describe("Mailbox path. Defaults to INBOX. Aliases: Sent, Trash, Junk, Drafts.");
+  .describe(
+    "Mailbox path. Defaults to INBOX. Aliases: Sent, Trash, Junk, Drafts.",
+  );
 
 export function registerMailTools(
   server: McpServer,
@@ -26,11 +29,10 @@ export function registerMailTools(
   server.registerTool(
     "list_mailboxes",
     {
-      title: "List iCloud mailboxes",
+      ...displayTool("Показать папки почты iCloud", READ_ONLY_ANNOTATIONS),
       description:
         "List folders in iCloud Mail (INBOX, Sent Messages, Deleted Messages, Drafts, …) with message counts.",
       inputSchema: z.object({}),
-      annotations: READ_ONLY_ANNOTATIONS,
     },
     async () => {
       try {
@@ -44,7 +46,7 @@ export function registerMailTools(
   server.registerTool(
     "search_messages",
     {
-      title: "Search iCloud messages",
+      ...displayTool("Найти письма в iCloud", READ_ONLY_ANNOTATIONS),
       description:
         "Search a mailbox (default INBOX) by from, to, subject, body, dates, and unread. Newest first. Reads use EXAMINE + BODY.PEEK so they do not mark messages seen.",
       inputSchema: z.object({
@@ -58,7 +60,6 @@ export function registerMailTools(
         unread: z.boolean().optional(),
         limit: z.number().int().min(1).max(100).optional(),
       }),
-      annotations: READ_ONLY_ANNOTATIONS,
     },
     async (args) => {
       try {
@@ -73,14 +74,13 @@ export function registerMailTools(
   server.registerTool(
     "list_recent_messages",
     {
-      title: "List recent iCloud messages",
+      ...displayTool("Показать последние письма", READ_ONLY_ANNOTATIONS),
       description: "Newest messages in a mailbox, optionally since a date.",
       inputSchema: z.object({
         mailbox: mailboxArg,
         limit: z.number().int().min(1).max(100).optional(),
         since: z.string().optional(),
       }),
-      annotations: READ_ONLY_ANNOTATIONS,
     },
     async (args) => {
       try {
@@ -95,7 +95,7 @@ export function registerMailTools(
   server.registerTool(
     "get_message",
     {
-      title: "Get one iCloud message",
+      ...displayTool("Прочитать письмо", READ_ONLY_ANNOTATIONS),
       description:
         "Fetch one message by IMAP UID. Returns headers (including Message-ID for replies), plain-text body, and attachment names/sizes without downloading files. Does not mark the message as seen.",
       inputSchema: z.object({
@@ -103,7 +103,6 @@ export function registerMailTools(
         mailbox: mailboxArg,
         maxBodyChars: z.number().int().min(1).max(80_000).optional(),
       }),
-      annotations: READ_ONLY_ANNOTATIONS,
     },
     async (args) => {
       try {
@@ -118,11 +117,13 @@ export function registerMailTools(
     server.registerTool(
       "send_email",
       {
-        title: "Send iCloud email",
+        ...displayTool("Отправить письмо", WRITE_ANNOTATIONS),
         description:
           "[WRITE] Send an email via iCloud SMTP (smtp.mail.me.com:587 STARTTLS). Supports to/cc/bcc, plain text, optional HTML, In-Reply-To/References threading, and attachments from local file paths. Requires allow-send (default true unless read-only).",
         inputSchema: z.object({
-          to: z.union([z.string(), z.array(z.string())]).describe("To recipients."),
+          to: z
+            .union([z.string(), z.array(z.string())])
+            .describe("To recipients."),
           cc: z.union([z.string(), z.array(z.string())]).optional(),
           bcc: z.union([z.string(), z.array(z.string())]).optional(),
           subject: z.string(),
@@ -131,11 +132,12 @@ export function registerMailTools(
           replyToMessageId: z
             .string()
             .optional()
-            .describe("Original Message-ID for In-Reply-To (from get_message)."),
+            .describe(
+              "Original Message-ID for In-Reply-To (from get_message).",
+            ),
           references: z.string().optional(),
           attachmentPaths: z.array(z.string()).optional(),
         }),
-        annotations: WRITE_ANNOTATIONS,
       },
       async (args) => {
         try {
@@ -151,15 +153,15 @@ export function registerMailTools(
     server.registerTool(
       "mark_message",
       {
-        title: "Mark message read/unread or flagged",
-        description: "[WRITE] Set or clear \\Seen and/or \\Flagged. Requires allow-mail-write.",
+        ...displayTool("Изменить отметки письма", WRITE_ANNOTATIONS),
+        description:
+          "[WRITE] Set or clear \\Seen and/or \\Flagged. Requires allow-mail-write.",
         inputSchema: z.object({
           uid: z.number().int().positive(),
           mailbox: mailboxArg,
           seen: z.boolean().optional(),
           flagged: z.boolean().optional(),
         }),
-        annotations: WRITE_ANNOTATIONS,
       },
       async (args) => {
         try {
@@ -172,14 +174,13 @@ export function registerMailTools(
     server.registerTool(
       "move_message",
       {
-        title: "Move a message between folders",
+        ...displayTool("Переместить письмо в другую папку", WRITE_ANNOTATIONS),
         description: "[WRITE] IMAP MOVE. Requires allow-mail-write.",
         inputSchema: z.object({
           uid: z.number().int().positive(),
           from: mailboxArg,
           to: z.string().min(1),
         }),
-        annotations: WRITE_ANNOTATIONS,
       },
       async (args) => {
         try {
@@ -192,10 +193,10 @@ export function registerMailTools(
     server.registerTool(
       "create_mailbox",
       {
-        title: "Create an iCloud mailbox",
-        description: "[WRITE] Create a new IMAP folder. Requires allow-mail-write.",
+        ...displayTool("Создать папку в почте", WRITE_ANNOTATIONS),
+        description:
+          "[WRITE] Create a new IMAP folder. Requires allow-mail-write.",
         inputSchema: z.object({ name: z.string().min(1) }),
-        annotations: WRITE_ANNOTATIONS,
       },
       async (args) => {
         try {
@@ -208,8 +209,9 @@ export function registerMailTools(
     server.registerTool(
       "save_draft",
       {
-        title: "Save a draft to iCloud Drafts",
-        description: "[WRITE] APPEND to Drafts with \\Draft. Requires allow-mail-write.",
+        ...displayTool("Сохранить черновик письма", WRITE_ANNOTATIONS),
+        description:
+          "[WRITE] APPEND to Drafts with \\Draft. Requires allow-mail-write.",
         inputSchema: z.object({
           to: z.union([z.string(), z.array(z.string())]).optional(),
           cc: z.union([z.string(), z.array(z.string())]).optional(),
@@ -218,7 +220,6 @@ export function registerMailTools(
           text: z.string(),
           html: z.string().optional(),
         }),
-        annotations: WRITE_ANNOTATIONS,
       },
       async (args) => {
         try {
@@ -242,14 +243,13 @@ export function registerMailTools(
     server.registerTool(
       "trash_message",
       {
-        title: "Move a message to Trash",
+        ...displayTool("Переместить письмо в корзину", DESTRUCTIVE_ANNOTATIONS),
         description:
           "[WRITE] Moves the message to Deleted Messages. Requires allow-delete (default false).",
         inputSchema: z.object({
           uid: z.number().int().positive(),
           mailbox: mailboxArg,
         }),
-        annotations: DESTRUCTIVE_ANNOTATIONS,
       },
       async (args) => {
         try {
@@ -265,13 +265,16 @@ export function registerMailTools(
     server.registerTool(
       "expunge_message",
       {
-        title: "Permanently expunge a message",
-        description: "[WRITE] Irreversible IMAP expunge. Requires allow-expunge (default false).",
+        ...displayTool(
+          "Удалить письмо без возможности восстановления",
+          DESTRUCTIVE_ANNOTATIONS,
+        ),
+        description:
+          "[WRITE] Irreversible IMAP expunge. Requires allow-expunge (default false).",
         inputSchema: z.object({
           uid: z.number().int().positive(),
           mailbox: mailboxArg,
         }),
-        annotations: DESTRUCTIVE_ANNOTATIONS,
       },
       async (args) => {
         try {

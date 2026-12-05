@@ -5,15 +5,28 @@ import { afterEach, describe, expect, it } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { buildConfig } from "../src/config.js";
-import { decryptSecret, encryptSecret, importEncryptionKey } from "../src/hosted/crypto.js";
+import {
+  decryptSecret,
+  encryptSecret,
+  importEncryptionKey,
+} from "../src/hosted/crypto.js";
 import { FileUserStore } from "../src/hosted/file-store.js";
 import { authenticateRequest, findUserByToken } from "../src/hosted/auth.js";
 import { handleFetch, type HostedRuntime } from "../src/hosted/http.js";
 import { MemoryKv, KvUserStore } from "../src/hosted/kv-store.js";
 import { MemoryUserStore } from "../src/hosted/memory-store.js";
 import { TokenRateLimiter } from "../src/hosted/rate-limit.js";
-import { generateBearerToken, hashToken, timingSafeEqualHex } from "../src/hosted/token.js";
-import { addUser, permissionsFromFlags, revokeUser, rotateToken } from "../src/hosted/users.js";
+import {
+  generateBearerToken,
+  hashToken,
+  timingSafeEqualHex,
+} from "../src/hosted/token.js";
+import {
+  addUser,
+  permissionsFromFlags,
+  revokeUser,
+  rotateToken,
+} from "../src/hosted/users.js";
 import { createDavApp } from "../src/mcp/dav-app.js";
 import { createApp } from "../src/server.js";
 
@@ -48,7 +61,9 @@ describe("bearer tokens", () => {
     const hash = await hashToken(token);
     expect(hash).toHaveLength(64);
     expect(timingSafeEqualHex(hash, await hashToken(token))).toBe(true);
-    expect(timingSafeEqualHex(hash, await hashToken(generateBearerToken()))).toBe(false);
+    expect(
+      timingSafeEqualHex(hash, await hashToken(generateBearerToken())),
+    ).toBe(false);
   });
 });
 
@@ -65,7 +80,9 @@ describe("user store + auth", () => {
     expect(stored?.tokenHash).toBe(await hashToken(created.token));
     expect(JSON.stringify(stored)).not.toContain("aaaa-bbbb-cccc-dddd");
     expect(JSON.stringify(stored)).not.toContain(created.token);
-    expect(await findUserByToken(store, created.token)).toMatchObject({ id: "alice" });
+    expect(await findUserByToken(store, created.token)).toMatchObject({
+      id: "alice",
+    });
     expect(await findUserByToken(store, generateBearerToken())).toBeNull();
   });
 
@@ -82,7 +99,9 @@ describe("user store + auth", () => {
     const rotated = await rotateToken(store, "bob");
     expect(rotated.token).not.toBe(created.token);
     expect(await findUserByToken(store, created.token)).toBeNull();
-    expect(await findUserByToken(store, rotated.token)).toMatchObject({ id: "bob" });
+    expect(await findUserByToken(store, rotated.token)).toMatchObject({
+      id: "bob",
+    });
   });
 
   it("persists users in a JSON file without leaking secrets", async () => {
@@ -99,7 +118,9 @@ describe("user store + auth", () => {
     expect(disk).not.toContain("file-secret-pass");
     expect(disk).not.toContain(created.token);
     const reloaded = new FileUserStore(file);
-    expect(await findUserByToken(reloaded, created.token)).toMatchObject({ id: "filey" });
+    expect(await findUserByToken(reloaded, created.token)).toMatchObject({
+      id: "filey",
+    });
   });
 
   it("round-trips through the KV adapter", async () => {
@@ -111,15 +132,22 @@ describe("user store + auth", () => {
       appPassword: "kv-secret-pass",
     });
     expect((await store.list()).map((user) => user.id)).toEqual(["kv"]);
-    expect(await findUserByToken(store, created.token)).toMatchObject({ email: "kv@icloud.com" });
+    expect(await findUserByToken(store, created.token)).toMatchObject({
+      email: "kv@icloud.com",
+    });
   });
 });
 
 describe("per-user permissions", () => {
   it("requires explicit opt-in to every hosted write capability", () => {
     expect(permissionsFromFlags({})).toEqual({
-      readOnly: false, allowSend: false, allowMailWrite: false,
-      allowCalendarWrite: false, allowContactsWrite: false, allowDelete: false, allowExpunge: false,
+      readOnly: false,
+      allowSend: false,
+      allowMailWrite: false,
+      allowCalendarWrite: false,
+      allowContactsWrite: false,
+      allowDelete: false,
+      allowExpunge: false,
     });
   });
 
@@ -138,9 +166,13 @@ describe("per-user permissions", () => {
         throw new Error("imap should not connect during tools/list");
       },
     });
-    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    const [clientTransport, serverTransport] =
+      InMemoryTransport.createLinkedPair();
     const client = new Client({ name: "test", version: "0.0.0" });
-    await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
+    await Promise.all([
+      server.connect(serverTransport),
+      client.connect(clientTransport),
+    ]);
     const { tools } = await client.listTools();
     const names = tools.map((tool) => tool.name);
     expect(names).toContain("list_mailboxes");
@@ -158,7 +190,10 @@ describe("per-user permissions", () => {
       email: "send@icloud.com",
       appPassword: "pass-pass-pass-pass",
       services: ["mail"],
-      permissions: permissionsFromFlags({ allowSend: true, allowDelete: false }),
+      permissions: permissionsFromFlags({
+        allowSend: true,
+        allowDelete: false,
+      }),
     });
     const { server } = createApp({
       config,
@@ -166,13 +201,70 @@ describe("per-user permissions", () => {
         throw new Error("imap should not connect during tools/list");
       },
     });
-    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    const [clientTransport, serverTransport] =
+      InMemoryTransport.createLinkedPair();
     const client = new Client({ name: "test", version: "0.0.0" });
-    await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
+    await Promise.all([
+      server.connect(serverTransport),
+      client.connect(clientTransport),
+    ]);
     const names = (await client.listTools()).tools.map((tool) => tool.name);
     expect(names).toContain("send_email");
     expect(names).not.toContain("trash_message");
     await client.close();
+  });
+
+  it("exposes readable display names without changing identifiers or safety hints", async () => {
+    const { server } = createApp({
+      config: buildConfig({
+        email: "display@icloud.com",
+        appPassword: "pass-pass-pass-pass",
+        services: ["calendar", "contacts", "mail"],
+        permissions: permissionsFromFlags({
+          allowCalendarWrite: true,
+          allowDelete: true,
+          allowMailWrite: true,
+          allowContactsWrite: true,
+          allowSend: true,
+        }),
+      }),
+      imapFactory: () => {
+        throw new Error("tools/list must not access mail");
+      },
+    });
+    const [clientTransport, serverTransport] =
+      InMemoryTransport.createLinkedPair();
+    const client = new Client({ name: "display-test", version: "0.0.0" });
+    await Promise.all([
+      server.connect(serverTransport),
+      client.connect(clientTransport),
+    ]);
+    try {
+      const { tools } = await client.listTools();
+      expect(tools.find((tool) => tool.name === "create_event")).toMatchObject({
+        title: "Создать событие в календаре",
+        annotations: {
+          title: "Создать событие в календаре",
+          readOnlyHint: false,
+          destructiveHint: false,
+        },
+      });
+      expect(tools.find((tool) => tool.name === "delete_event")).toMatchObject({
+        title: "Удалить событие из календаря",
+        annotations: { destructiveHint: true },
+      });
+      expect(
+        tools.find((tool) => tool.name === "list_calendars"),
+      ).toMatchObject({
+        annotations: { readOnlyHint: true, destructiveHint: false },
+      });
+      for (const tool of tools) {
+        expect(tool.title).toMatch(/[А-Яа-яЁё]/u);
+        expect(tool.annotations?.title).toBe(tool.title);
+      }
+    } finally {
+      await client.close();
+    }
   });
 });
 
@@ -210,7 +302,10 @@ describe("hosted HTTP", () => {
 
   it("requires a bearer token on /mcp and serves /healthz without one", async () => {
     const { runtime: hosted } = await runtime();
-    const health = await handleFetch(new Request("http://127.0.0.1/healthz"), hosted);
+    const health = await handleFetch(
+      new Request("http://127.0.0.1/healthz"),
+      hosted,
+    );
     expect(health.status).toBe(200);
     const body = (await health.json()) as { mail: boolean; platform: string };
     expect(body.mail).toBe(false);
@@ -239,7 +334,10 @@ describe("hosted HTTP", () => {
 
   it("does not set CORS headers on OPTIONS", async () => {
     const { runtime: hosted } = await runtime();
-    const response = await handleFetch(new Request("http://127.0.0.1/mcp", { method: "OPTIONS" }), hosted);
+    const response = await handleFetch(
+      new Request("http://127.0.0.1/mcp", { method: "OPTIONS" }),
+      hosted,
+    );
     expect(response.status).toBe(405);
     expect(response.headers.get("access-control-allow-origin")).toBeNull();
   });
@@ -276,7 +374,10 @@ describe("hosted HTTP", () => {
 
   it("authenticateRequest rejects missing headers", async () => {
     const store = new MemoryUserStore();
-    const result = await authenticateRequest(new Request("http://127.0.0.1/mcp"), store);
+    const result = await authenticateRequest(
+      new Request("http://127.0.0.1/mcp"),
+      store,
+    );
     expect(result.ok).toBe(false);
   });
 });

@@ -1,3 +1,10 @@
+import type { ToolAnnotations } from "@modelcontextprotocol/sdk/types.js";
+
+// Keep protocol identifiers stable; clients can display title or annotations.title.
+export function displayTool(title: string, annotations: ToolAnnotations) {
+  return { title, annotations: { ...annotations, title } };
+}
+
 export const READ_ONLY_ANNOTATIONS = {
   readOnlyHint: true,
   destructiveHint: false,
@@ -20,10 +27,15 @@ export const DESTRUCTIVE_ANNOTATIONS = {
 } as const;
 
 export function jsonResult(data: unknown) {
-  return { content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }] };
+  return {
+    content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }],
+  };
 }
 
 export function errorResult(error: unknown) {
   const message = error instanceof Error ? error.message : String(error);
-  return { isError: true as const, content: [{ type: "text" as const, text: message }] };
+  return {
+    isError: true as const,
+    content: [{ type: "text" as const, text: message }],
+  };
 }

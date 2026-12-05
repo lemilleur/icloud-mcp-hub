@@ -23,7 +23,7 @@ export interface DavAppDependencies {
 export function createDavApp(deps: DavAppDependencies): IcloudApp {
   const { config } = deps;
   const server = new McpServer(
-    { name: PACKAGE_NAME, version: PACKAGE_VERSION },
+    { name: PACKAGE_NAME, title: "iCloud MCP Hub", version: PACKAGE_VERSION },
     { maxToolInputElements: MAX_TOOL_INPUT_ELEMENTS },
   );
   const app: IcloudApp = { server, config };

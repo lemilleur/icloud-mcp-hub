@@ -17,7 +17,10 @@ import { createDavFetch, type DavFetch } from "./dav/http.js";
 import { ImapSession } from "./imap-session.js";
 import { IcloudMailService } from "./mail-service.js";
 import type { IcloudApp } from "./mcp/app-types.js";
-import { registerCalendarTools, registerContactTools } from "./mcp/dav-tools.js";
+import {
+  registerCalendarTools,
+  registerContactTools,
+} from "./mcp/dav-tools.js";
 import { registerMailTools } from "./mcp/mail-tools.js";
 import { SmtpMailer, type MailSender } from "./smtp.js";
 import type { ImapConnectionFactory } from "./types.js";
@@ -46,7 +49,7 @@ export function createApp(deps: AppDependencies = {}): FullIcloudApp {
   const config = deps.config ?? loadConfig(deps.env ?? process.env);
   const mailSupported = deps.mailSupported ?? true;
   const server = new McpServer(
-    { name: PACKAGE_NAME, version: PACKAGE_VERSION },
+    { name: PACKAGE_NAME, title: "iCloud MCP Hub", version: PACKAGE_VERSION },
     { maxToolInputElements: MAX_TOOL_INPUT_ELEMENTS },
   );
   const app: FullIcloudApp = { server, config };
@@ -59,7 +62,11 @@ export function createApp(deps: AppDependencies = {}): FullIcloudApp {
         !config.permissions.allowExpunge)
         ? "read-only"
         : "read-write";
-    const session = new ImapSession(mailAccountFromConfig(config), deps.imapFactory, policy);
+    const session = new ImapSession(
+      mailAccountFromConfig(config),
+      deps.imapFactory,
+      policy,
+    );
     const mail = new IcloudMailService(session, config.permissions);
     const smtp = new SmtpMailer(config, deps.mailSender);
     app.session = session;
@@ -104,7 +111,9 @@ export function createApp(deps: AppDependencies = {}): FullIcloudApp {
   return app;
 }
 
-export async function startStdioServer(env: NodeJS.ProcessEnv = process.env): Promise<void> {
+export async function startStdioServer(
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<void> {
   const { server, session } = createApp({ env });
   const transport = new StdioServerTransport();
   const shutdown = async () => {

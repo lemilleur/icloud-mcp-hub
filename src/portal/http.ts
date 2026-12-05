@@ -40,6 +40,7 @@ const headers = {
   "x-content-type-options": "nosniff",
   "referrer-policy": "same-origin",
   "x-frame-options": "DENY",
+  "x-robots-tag": "noindex, nofollow",
   "permissions-policy": "camera=(), microphone=(), geolocation=()",
   "content-security-policy":
     "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
@@ -49,6 +50,8 @@ export interface PortalHttpOptions {
   publicUrl: string;
   csrfKey: Uint8Array;
   staticDirectory?: string;
+  googleSiteVerification?: string;
+  yandexVerification?: string;
 }
 export function createPortalHandler(
   model: PortalModel,
@@ -104,7 +107,52 @@ export function createPortalHandler(
   }
   return async (request: Request, peer: string): Promise<Response> => {
     const url = new URL(request.url);
-    if (url.pathname === "/mcp") return mcp(request, peer);
+    if (url.pathname === "/mcp") {
+      const response = await mcp(request, peer);
+      response.headers.set("x-robots-tag", "noindex, nofollow");
+      return response;
+    }
+    const publicPaths = ["/", "/help/alice", "/en/", "/en/help/alice"];
+    const indexable = publicPaths.includes(url.pathname);
+    const escape = (text: string) =>
+      text
+        .replaceAll("&", "&amp;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;");
+    if (["GET", "HEAD"].includes(request.method)) {
+      const normalized =
+        url.pathname === "/en"
+          ? "/en/"
+          : ["/help/alice/", "/en/help/alice/"].includes(url.pathname)
+            ? url.pathname.slice(0, -1)
+            : null;
+      if (normalized)
+        return new Response(null, {
+          status: 308,
+          headers: {
+            ...headers,
+            location: `${publicUrl}${normalized}${url.search}`,
+          },
+        });
+      if (url.pathname === "/robots.txt" || url.pathname === "/sitemap.xml") {
+        const sitemap = url.pathname === "/sitemap.xml";
+        // Private pages remain crawlable so crawlers can see noindex. Authentication
+        // protects data; robots.txt is not an access-control mechanism.
+        const text = sitemap
+          ? `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${publicPaths.map((route) => `<url><loc>${escape(publicUrl + route)}</loc></url>`).join("")}</urlset>`
+          : `User-agent: *\nAllow: /\n\nSitemap: ${publicUrl}/sitemap.xml\n`;
+        return new Response(request.method === "HEAD" ? null : text, {
+          headers: {
+            ...headers,
+            "content-type": sitemap
+              ? "application/xml; charset=utf-8"
+              : "text/plain; charset=utf-8",
+            "cache-control": "public, max-age=300",
+          },
+        });
+      }
+    }
     if (url.pathname === "/healthz" && request.method === "GET") {
       try {
         await model.pool.query("SELECT 1");
@@ -122,9 +170,17 @@ export function createPortalHandler(
         return json(405, { error: { code: "METHOD_NOT_ALLOWED" } });
       const directory = options.staticDirectory ?? path.resolve("dist/public");
       let file = "index.html";
-      if (url.pathname.startsWith("/assets/")) {
+      if (indexable) {
+        file = `pages/${url.pathname === "/" ? "index" : url.pathname.replace(/^\/|\/$/gu, "").replaceAll("/", "-")}.html`;
+      } else if (
+        ["/favicon.svg", "/social-preview.png", "/plugin-icon.png"].includes(
+          url.pathname,
+        )
+      ) {
+        file = url.pathname.slice(1);
+      } else if (url.pathname.startsWith("/assets/")) {
         if (
-          !/^\/assets\/[a-zA-Z0-9_.-]+\.(?:js|css|woff2?|png|svg)$/u.test(
+          !/^\/assets\/[a-zA-Z0-9_.-]+\.(?:js|css|woff2?|png|webp|svg)$/u.test(
             url.pathname,
           )
         )
@@ -147,6 +203,44 @@ export function createPortalHandler(
       }
       try {
         const bytes = await readFile(path.join(directory, file));
+        const html = path.extname(file) === ".html";
+        let content: typeof bytes | string = bytes;
+        if (html) {
+          content = bytes
+            .toString("utf8")
+            .replaceAll("https://hub-public-origin.invalid", escape(publicUrl));
+          if (indexable) {
+            const verification = [
+              options.googleSiteVerification
+                ? `<meta name="google-site-verification" content="${escape(options.googleSiteVerification)}" />`
+                : "",
+              options.yandexVerification
+                ? `<meta name="yandex-verification" content="${escape(options.yandexVerification)}" />`
+                : "",
+            ].join("");
+            content = content.replace("</head>", `${verification}</head>`);
+          }
+          if (!indexable) {
+            const titles: Record<string, string> = {
+              "/login": "Вход",
+              "/register": "Регистрация",
+              "/overview": "Личный кабинет",
+              "/connection": "Аккаунт Apple",
+              "/services": "Функции",
+              "/agent": "Подключение агента",
+              "/settings": "Настройки",
+            };
+            content = content
+              .replace(
+                /<title>[^<]*<\/title>/u,
+                `<title>${titles[url.pathname] ?? "Личный кабинет"} | iCloud MCP Hub</title>`,
+              )
+              .replace(
+                "</head>",
+                '<meta name="robots" content="noindex, nofollow" /></head>',
+              );
+          }
+        }
         const extension = path.extname(file);
         const type =
           (
@@ -156,17 +250,21 @@ export function createPortalHandler(
               ".css": "text/css; charset=utf-8",
               ".svg": "image/svg+xml",
               ".png": "image/png",
+              ".webp": "image/webp",
               ".woff2": "font/woff2",
               ".woff": "font/woff",
             } as Record<string, string>
           )[extension] ?? "application/octet-stream";
-        return new Response(request.method === "HEAD" ? null : bytes, {
+        return new Response(request.method === "HEAD" ? null : content, {
           headers: {
             ...headers,
+            "x-robots-tag":
+              indexable || !html ? "index, follow" : "noindex, nofollow",
             "content-type": type,
-            "cache-control":
-              file === "index.html"
-                ? "no-store"
+            "cache-control": html
+              ? "no-store"
+              : !file.startsWith("assets/")
+                ? "public, max-age=300"
                 : "public, max-age=31536000, immutable",
           },
         });

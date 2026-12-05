@@ -7,6 +7,7 @@ import {
   DESTRUCTIVE_ANNOTATIONS,
   READ_ONLY_ANNOTATIONS,
   WRITE_ANNOTATIONS,
+  displayTool,
   errorResult,
   jsonResult,
 } from "./common.js";
@@ -19,15 +20,17 @@ export function registerCalendarTools(
   const calendarArg = z
     .string()
     .optional()
-    .describe("Calendar display name or href. Defaults to the primary VEVENT calendar.");
+    .describe(
+      "Calendar display name or href. Defaults to the primary VEVENT calendar.",
+    );
 
   server.registerTool(
     "list_calendars",
     {
-      title: "List iCloud calendars",
-      description: "List CalDAV calendars that hold VEVENT objects (not Reminders/VTODO).",
+      ...displayTool("Показать календари iCloud", READ_ONLY_ANNOTATIONS),
+      description:
+        "List CalDAV calendars that hold VEVENT objects (not Reminders/VTODO).",
       inputSchema: z.object({}),
-      annotations: READ_ONLY_ANNOTATIONS,
     },
     async () => {
       try {
@@ -41,7 +44,7 @@ export function registerCalendarTools(
   server.registerTool(
     "list_events",
     {
-      title: "List calendar events",
+      ...displayTool("Показать события в календаре", READ_ONLY_ANNOTATIONS),
       description:
         "List events in a date range. Recurring events are expanded. Times are converted into ICLOUD_TIMEZONE unless you pass timezone.",
       inputSchema: z.object({
@@ -51,7 +54,6 @@ export function registerCalendarTools(
         timezone: z.string().optional(),
         limit: z.number().int().min(1).max(500).optional(),
       }),
-      annotations: READ_ONLY_ANNOTATIONS,
     },
     async (args) => {
       try {
@@ -66,7 +68,7 @@ export function registerCalendarTools(
   server.registerTool(
     "get_event",
     {
-      title: "Get a calendar event",
+      ...displayTool("Открыть событие в календаре", READ_ONLY_ANNOTATIONS),
       description: "Fetch one event by href (preferred) or uid.",
       inputSchema: z.object({
         href: z.string().optional(),
@@ -74,7 +76,6 @@ export function registerCalendarTools(
         calendar: calendarArg,
         timezone: z.string().optional(),
       }),
-      annotations: READ_ONLY_ANNOTATIONS,
     },
     async (args) => {
       try {
@@ -88,15 +89,16 @@ export function registerCalendarTools(
   server.registerTool(
     "list_invitations",
     {
-      title: "List calendar invitations",
+      ...displayTool("Показать приглашения на встречи", READ_ONLY_ANNOTATIONS),
       description:
         "List scheduling REQUEST objects / NEEDS-ACTION attendees from the CalDAV schedule inbox when iCloud exposes it.",
       inputSchema: z.object({ timezone: z.string().optional() }),
-      annotations: READ_ONLY_ANNOTATIONS,
     },
     async (args) => {
       try {
-        return jsonResult({ invitations: await calendar.listInvitations(args.timezone) });
+        return jsonResult({
+          invitations: await calendar.listInvitations(args.timezone),
+        });
       } catch (error) {
         return errorResult(error);
       }
@@ -107,10 +109,10 @@ export function registerCalendarTools(
     server.registerTool(
       "create_calendar",
       {
-        title: "Create an iCloud calendar",
-        description: "[WRITE] MKCALENDAR a new VEVENT calendar. Requires ICLOUD_ALLOW_CALENDAR_WRITE.",
+        ...displayTool("Создать календарь iCloud", WRITE_ANNOTATIONS),
+        description:
+          "[WRITE] MKCALENDAR a new VEVENT calendar. Requires ICLOUD_ALLOW_CALENDAR_WRITE.",
         inputSchema: z.object({ name: z.string().min(1) }),
-        annotations: WRITE_ANNOTATIONS,
       },
       async (args) => {
         try {
@@ -123,7 +125,7 @@ export function registerCalendarTools(
     server.registerTool(
       "create_event",
       {
-        title: "Create a calendar event",
+        ...displayTool("Создать событие в календаре", WRITE_ANNOTATIONS),
         description:
           "[WRITE] Create a VEVENT via CalDAV PUT. Optional attendees (mailto) are written as ATTENDEE with RSVP=TRUE; iCloud CalDAV scheduling sends the invites. Requires ICLOUD_ALLOW_CALENDAR_WRITE.",
         inputSchema: z.object({
@@ -145,7 +147,6 @@ export function registerCalendarTools(
             )
             .optional(),
         }),
-        annotations: WRITE_ANNOTATIONS,
       },
       async (args) => {
         try {
@@ -158,8 +159,9 @@ export function registerCalendarTools(
     server.registerTool(
       "update_event",
       {
-        title: "Update a calendar event",
-        description: "[WRITE] PATCH fields on an existing VEVENT (CalDAV PUT). Requires ICLOUD_ALLOW_CALENDAR_WRITE.",
+        ...displayTool("Изменить событие в календаре", WRITE_ANNOTATIONS),
+        description:
+          "[WRITE] PATCH fields on an existing VEVENT (CalDAV PUT). Requires ICLOUD_ALLOW_CALENDAR_WRITE.",
         inputSchema: z.object({
           href: z.string(),
           etag: z.string().optional(),
@@ -170,9 +172,10 @@ export function registerCalendarTools(
           timezone: z.string().optional(),
           location: z.string().optional(),
           notes: z.string().optional(),
-          attendees: z.array(z.object({ email: z.string(), name: z.string().optional() })).optional(),
+          attendees: z
+            .array(z.object({ email: z.string(), name: z.string().optional() }))
+            .optional(),
         }),
-        annotations: WRITE_ANNOTATIONS,
       },
       async (args) => {
         try {
@@ -185,14 +188,13 @@ export function registerCalendarTools(
     server.registerTool(
       "respond_to_invitation",
       {
-        title: "RSVP to a calendar invitation",
+        ...displayTool("Ответить на приглашение на встречу", WRITE_ANNOTATIONS),
         description:
           "[WRITE] Set your ATTENDEE PARTSTAT to ACCEPTED, DECLINED, or TENTATIVE on the invitation resource. Requires ICLOUD_ALLOW_CALENDAR_WRITE.",
         inputSchema: z.object({
           href: z.string(),
           partstat: z.enum(["ACCEPTED", "DECLINED", "TENTATIVE"]),
         }),
-        annotations: WRITE_ANNOTATIONS,
       },
       async (args) => {
         try {
@@ -208,10 +210,10 @@ export function registerCalendarTools(
     server.registerTool(
       "delete_event",
       {
-        title: "Delete a calendar event",
-        description: "[WRITE] DELETE a VEVENT resource. Requires ICLOUD_ALLOW_DELETE (default false).",
+        ...displayTool("Удалить событие из календаря", DESTRUCTIVE_ANNOTATIONS),
+        description:
+          "[WRITE] DELETE a VEVENT resource. Requires ICLOUD_ALLOW_DELETE (default false).",
         inputSchema: z.object({ href: z.string() }),
-        annotations: DESTRUCTIVE_ANNOTATIONS,
       },
       async (args) => {
         try {
@@ -232,13 +234,13 @@ export function registerContactTools(
   server.registerTool(
     "list_contacts",
     {
-      title: "List iCloud contacts",
-      description: "Search/list CardDAV contacts (people, not groups). Optional FN/email substring filter.",
+      ...displayTool("Найти контакты iCloud", READ_ONLY_ANNOTATIONS),
+      description:
+        "Search/list CardDAV contacts (people, not groups). Optional FN/email substring filter.",
       inputSchema: z.object({
         query: z.string().optional(),
         limit: z.number().int().min(1).max(200).optional(),
       }),
-      annotations: READ_ONLY_ANNOTATIONS,
     },
     async (args) => {
       try {
@@ -251,10 +253,12 @@ export function registerContactTools(
   server.registerTool(
     "list_contact_groups",
     {
-      title: "List iCloud contact groups",
-      description: "List CardDAV groups (X-ADDRESSBOOKSERVER-KIND: group) when the address book has them.",
-      inputSchema: z.object({ limit: z.number().int().min(1).max(200).optional() }),
-      annotations: READ_ONLY_ANNOTATIONS,
+      ...displayTool("Показать группы контактов", READ_ONLY_ANNOTATIONS),
+      description:
+        "List CardDAV groups (X-ADDRESSBOOKSERVER-KIND: group) when the address book has them.",
+      inputSchema: z.object({
+        limit: z.number().int().min(1).max(200).optional(),
+      }),
     },
     async (args) => {
       try {
@@ -269,13 +273,12 @@ export function registerContactTools(
   server.registerTool(
     "get_contact",
     {
-      title: "Get a contact",
+      ...displayTool("Открыть контакт", READ_ONLY_ANNOTATIONS),
       description: "Fetch one vCard by href or uid.",
       inputSchema: z.object({
         href: z.string().optional(),
         uid: z.string().optional(),
       }),
-      annotations: READ_ONLY_ANNOTATIONS,
     },
     async (args) => {
       try {
@@ -290,8 +293,9 @@ export function registerContactTools(
     server.registerTool(
       "create_contact",
       {
-        title: "Create a contact",
-        description: "[WRITE] PUT a new vCard into the iCloud address book. Requires ICLOUD_ALLOW_CONTACTS_WRITE.",
+        ...displayTool("Создать контакт", WRITE_ANNOTATIONS),
+        description:
+          "[WRITE] PUT a new vCard into the iCloud address book. Requires ICLOUD_ALLOW_CONTACTS_WRITE.",
         inputSchema: z.object({
           fn: z.string().min(1).describe("Full name."),
           emails: z.array(z.string()).optional(),
@@ -299,7 +303,6 @@ export function registerContactTools(
           org: z.string().optional(),
           note: z.string().optional(),
         }),
-        annotations: WRITE_ANNOTATIONS,
       },
       async (args) => {
         try {
@@ -312,8 +315,9 @@ export function registerContactTools(
     server.registerTool(
       "update_contact",
       {
-        title: "Update a contact or group",
-        description: "[WRITE] Replace fields on an existing vCard. Requires ICLOUD_ALLOW_CONTACTS_WRITE.",
+        ...displayTool("Изменить контакт или группу", WRITE_ANNOTATIONS),
+        description:
+          "[WRITE] Replace fields on an existing vCard. Requires ICLOUD_ALLOW_CONTACTS_WRITE.",
         inputSchema: z.object({
           href: z.string(),
           fn: z.string().optional(),
@@ -321,9 +325,11 @@ export function registerContactTools(
           phones: z.array(z.string()).optional(),
           org: z.string().optional(),
           note: z.string().optional(),
-          members: z.array(z.string()).optional().describe("Group member UIDs."),
+          members: z
+            .array(z.string())
+            .optional()
+            .describe("Group member UIDs."),
         }),
-        annotations: WRITE_ANNOTATIONS,
       },
       async (args) => {
         try {
@@ -336,14 +342,13 @@ export function registerContactTools(
     server.registerTool(
       "create_contact_group",
       {
-        title: "Create a contact group",
+        ...displayTool("Создать группу контактов", WRITE_ANNOTATIONS),
         description:
           "[WRITE] Create an iCloud CardDAV group (X-ADDRESSBOOKSERVER-KIND). Requires ICLOUD_ALLOW_CONTACTS_WRITE.",
         inputSchema: z.object({
           name: z.string().min(1),
           memberUids: z.array(z.string()).optional(),
         }),
-        annotations: WRITE_ANNOTATIONS,
       },
       async (args) => {
         try {
@@ -359,10 +364,10 @@ export function registerContactTools(
     server.registerTool(
       "delete_contact",
       {
-        title: "Delete a contact or group",
-        description: "[WRITE] DELETE a vCard resource. Requires ICLOUD_ALLOW_DELETE (default false).",
+        ...displayTool("Удалить контакт или группу", DESTRUCTIVE_ANNOTATIONS),
+        description:
+          "[WRITE] DELETE a vCard resource. Requires ICLOUD_ALLOW_DELETE (default false).",
         inputSchema: z.object({ href: z.string() }),
-        annotations: DESTRUCTIVE_ANNOTATIONS,
       },
       async (args) => {
         try {

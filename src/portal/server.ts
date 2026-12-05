@@ -55,7 +55,12 @@ export async function startPortalServer(env: NodeJS.ProcessEnv): Promise<void> {
   );
   const handler = createPortalHandler(
     model,
-    { publicUrl, csrfKey: parseEncryptionKeyBytes(rawKey) },
+    {
+      publicUrl,
+      csrfKey: parseEncryptionKeyBytes(rawKey),
+      googleSiteVerification: readEnv(env, "GOOGLE_SITE_VERIFICATION"),
+      yandexVerification: readEnv(env, "YANDEX_SITE_VERIFICATION"),
+    },
     (request, peer) => handleFetch(request, runtime, peer),
   );
   const server = await startNodeHttpServer(runtime, {

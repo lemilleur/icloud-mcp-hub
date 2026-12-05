@@ -2,7 +2,7 @@
 
 [Русский](README.md) · [English](README.en.md)
 
-Self-hosted access to **iCloud Calendar, Contacts and Mail** from AI agents through the Model Context Protocol. Run locally over stdio or provide an HTTPS endpoint with a separate token and permissions for each user.
+**iCloud plugin for Alice AI** and self-hosted access to **iCloud Calendar, Contacts and Mail** from AI agents through the Model Context Protocol. Run locally over stdio or provide an HTTPS endpoint with a separate token and permissions for each user.
 
 **Author of this fork: WebCreww. License: MIT.** Based on [Michal Sevcik's original project](https://github.com/eruveo/icloud-mail-calendar-contacts-mcp). Original attribution and Git history are preserved.
 
@@ -15,13 +15,13 @@ Russian is the primary documentation language. Choose **English** at the beginni
 1. Open the [project website](https://apple.webcreww.ru) and create a Hub account.
 2. Connect your Apple Account using a dedicated app-specific password, never your main Apple password.
 3. Select the services and permissions your agent may use, then create a personal MCP token.
-4. Add a plugin to Alice AI using the [illustrated guide](https://apple.webcreww.ru/help/alice): Act → Plugins → + beside Search. The MCP endpoint is `https://apple.webcreww.ru/mcp`.
+4. Add a plugin to Alice AI using the [illustrated guide](https://apple.webcreww.ru/en/help/alice): Act → Plugins → + beside Search. The MCP endpoint is `https://apple.webcreww.ru/mcp`.
 
 The guide is public and requires no login. Users of the hosted service do not need Node.js or Docker. To run your own server, use [EasyPanel](docs/easypanel.en.md) or the quick start below.
 
 Data returned to an agent is processed by its provider, and the server operator can technically decrypt stored Apple credentials. Read-only access prevents changes, but does not prevent copying returned data. See the [security model](SECURITY.en.md).
 
-**Verification status, December 5, 2026:** 107 tests passed and npm audit reported no known dependency vulnerabilities. Daybreak could not run because of a plan restriction; independent review and the complete Alice → MCP → iCloud acceptance test remain unfinished. This is not a public-launch certification. [Detailed status](docs/security-review.en.md).
+**Verification status, December 5, 2026:** 109 tests passed and npm audit reported no known dependency vulnerabilities. Daybreak could not run because of a plan restriction; independent review and the complete Alice → MCP → iCloud acceptance test remain unfinished. This is not a public-launch certification. [Detailed status](docs/security-review.en.md).
 
 ## Features
 
@@ -82,7 +82,7 @@ The JSON wrapper depends on the agent. Never put tokens in URLs or chat messages
 
 ## Documentation
 
-- [Connect Alice AI — public guide, no login required](https://apple.webcreww.ru/help/alice)
+- [Connect Alice AI — public guide, no login required](https://apple.webcreww.ru/en/help/alice)
 
 - [Dashboard, PostgreSQL and security model](docs/dashboard.en.md)
 
@@ -90,6 +90,7 @@ The JSON wrapper depends on the agent. Never put tokens in URLs or chat messages
 | --- | --- | --- |
 | Hosted setup, users, permissions, tokens | [Guide](docs/setup-hosted.en.md) | [Инструкция](docs/setup-hosted.md) |
 | Alice AI: form fields and HTTP header | [Guide](docs/setup-alice.en.md) | [Инструкция](docs/setup-alice.md) |
+| Search and the Alice AI plugin catalog | [Guide](docs/seo.en.md) | [Инструкция](docs/seo.md) |
 | EasyPanel | [Guide](docs/easypanel.en.md) | [Инструкция](docs/easypanel.md) |
 | Local stdio | [Guide](docs/setup-local.en.md) | [Инструкция](docs/setup-local.md) |
 | Other agent hosts | [Guide](docs/setup-grok-bot.en.md) | [Инструкция](docs/setup-grok-bot.md) |
@@ -106,6 +107,7 @@ npm run typecheck
 npm run lint
 npm test
 npm run build
+npm run check:public
 npm audit
 ```
 

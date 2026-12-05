@@ -41,12 +41,13 @@
   "scripts": {
     "build": "npm run build:web && npm run build:server",
     "build:server": "tsc -p tsconfig.build.json && node -e \"require('node:fs').chmodSync('dist/index.js', 0o755)\"",
-    "build:web": "vite build",
-    "dev:web": "vite",
+    "build:web": "node scripts/prepare-images.mjs && vite build && node scripts/prerender.mjs",
+    "dev:web": "node scripts/prepare-images.mjs && vite",
     "clean": "rm -rf dist",
     "lint": "eslint src test web vite.config.ts",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.web.json",
+    "check:public": "node scripts/check-public.mjs",
     "serve": "node dist/index.js serve"
   },
   "keywords": [
@@ -86,6 +87,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^10.16.0",
     "prettier": "^3.10.2",
+    "sharp": "^0.35.6",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.74.0",
     "vite": "^8.4.1",

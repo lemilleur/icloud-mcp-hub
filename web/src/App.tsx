@@ -38,12 +38,14 @@ import {
   type Permissions,
 } from "./api";
 import { copy, type Language, type Text } from "./i18n";
-import aliceFormImage from "./assets/alice-new-plugin.png";
-import aliceOpenPluginsImage from "./assets/alice-open-plugins.png";
-import aliceBearerImportantImage from "./assets/alice-bearer-important.png";
-import applePasswordSettingsImage from "./assets/apple-app-password-settings.png";
-import applePasswordCreateImage from "./assets/apple-app-password-create.png";
-import hubAppleConnectionImage from "./assets/hub-apple-connection.png";
+import aliceFormImage from "./generated/alice-new-plugin.webp";
+import aliceOpenPluginsImage from "./generated/alice-open-plugins.webp";
+import aliceBearerImportantImage from "./generated/alice-bearer-important.webp";
+import applePasswordSettingsImage from "./generated/apple-app-password-settings.webp";
+import applePasswordCreateImage from "./generated/apple-app-password-create.webp";
+import hubAppleConnectionImage from "./generated/hub-apple-connection.webp";
+import { LandingPage } from "./LandingPage";
+import { isPublicPath, updatePageMetadata } from "./seo";
 
 const serviceNames: Service[] = ["calendar", "contacts", "mail"];
 const commonTimezones = [
@@ -414,20 +416,36 @@ function CheckResults({
   );
 }
 
-export function App() {
+export function App({
+  initialPath = window.location.pathname,
+  initialOrigin = window.location.origin,
+}: { initialPath?: string; initialOrigin?: string } = {}) {
   const [lang, setLang] = useState<Language>(() =>
-    localStorage.getItem("hub-language") === "en" ? "en" : "ru",
+    isPublicPath(initialPath)
+      ? initialPath.startsWith("/en/")
+        ? "en"
+        : "ru"
+      : localStorage.getItem("hub-language") === "en"
+        ? "en"
+        : "ru",
   );
   const [data, setData] = useState<Dashboard | null>(null),
     [loading, setLoading] = useState(true);
-  const [location, setLocation] = useState(window.location.pathname),
+  const [location, setLocation] = useState(initialPath),
     [error, setError] = useState(""),
     [notice, setNotice] = useState("");
   const [help, setHelp] = useState(false),
     [busyLogout, setBusyLogout] = useState(false);
   const t = copy[lang];
-  const isPublicAliceGuide = location === "/help/alice";
+  const isPublicAliceGuide =
+    location === "/help/alice" || location === "/en/help/alice";
+  const isLanding = location === "/" || location === "/en/";
+  const guidePath = lang === "en" ? "/en/help/alice" : "/help/alice";
   const go: Go = (path) => {
+    if (isPublicPath(location) || isPublicPath(path)) {
+      window.location.assign(path);
+      return;
+    }
     window.history.pushState({}, "", path);
     setLocation(path);
     setError("");
@@ -447,6 +465,9 @@ export function App() {
     setData(next);
     return next;
   };
+  useEffect(() => {
+    updatePageMetadata(location);
+  }, [location]);
   useEffect(() => {
     void api<Dashboard>("/me")
       .then(setData)
@@ -483,7 +504,11 @@ export function App() {
         {lang === "ru" ? "К содержимому" : "Skip to content"}
       </a>
       <header className="topbar">
-        <Link go={go} href={data ? "/overview" : "/login"} className="wordmark">
+        <Link
+          go={go}
+          href={data ? "/overview" : lang === "en" ? "/en/" : "/"}
+          className="wordmark"
+        >
           <CloudIcon size={28} weight="fill" aria-hidden="true" />
           <span>
             iCloud <span className="wordmark-sub">MCP Hub</span>
@@ -493,13 +518,33 @@ export function App() {
           <button
             type="button"
             className="language-button"
-            onClick={() => setLang(lang === "ru" ? "en" : "ru")}
+            onClick={() => {
+              if (isPublicPath(location)) {
+                go(
+                  lang === "ru"
+                    ? isLanding
+                      ? "/en/"
+                      : "/en/help/alice"
+                    : isLanding
+                      ? "/"
+                      : "/help/alice",
+                );
+              } else setLang(lang === "ru" ? "en" : "ru");
+            }}
             aria-label={
               lang === "ru" ? "Switch to English" : "Переключить на русский"
             }
           >
             {lang === "ru" ? "EN" : "RU"}
           </button>
+          {isPublicPath(location) && (
+            <a
+              className="public-account-link"
+              href={data ? "/overview" : "/login"}
+            >
+              {data ? (lang === "ru" ? "Кабинет" : "Account") : t.login}
+            </a>
+          )}
           <button
             type="button"
             className="icon-button"
@@ -546,13 +591,25 @@ export function App() {
           )}
         </div>
       </header>
-      {isPublicAliceGuide ? (
+      {isLanding ? (
+        <LandingPage lang={lang} signedIn={Boolean(data)} />
+      ) : isPublicAliceGuide ? (
         <main id="main" className="main-container public-alice-guide">
           {error && (
             <div className="alert error" role="alert">
               {error}
             </div>
           )}
+          <nav
+            className="guide-breadcrumb"
+            aria-label={lang === "ru" ? "Навигация" : "Breadcrumb"}
+          >
+            <a href={lang === "en" ? "/en/" : "/"}>iCloud MCP Hub</a>
+            <span aria-hidden="true"> / </span>
+            <span>
+              {lang === "ru" ? "Подключение к Алисе AI" : "Connect to Alice AI"}
+            </span>
+          </nav>
           <Heading title={t.alicePublicTitle} />
           <div className="guide-start-actions">
             <Link
@@ -571,7 +628,7 @@ export function App() {
           <AliceGuide
             t={t}
             report={report}
-            mcpUrl={data?.mcpUrl ?? `${window.location.origin}/mcp`}
+            mcpUrl={data?.mcpUrl ?? `${initialOrigin}/mcp`}
             showExamples
             showHeader={false}
           />
@@ -656,7 +713,7 @@ export function App() {
         <span>
           {t.brand} · {t.footer}
         </span>
-        <Link href="/help/alice" go={go}>
+        <Link href={guidePath} go={go}>
           {t.aliceGuideLink}
         </Link>
         <button type="button" onClick={() => setHelp(true)}>
@@ -686,7 +743,7 @@ export function App() {
           </div>
           <p className="muted">{t.independent}</p>
           <Link
-            href="/help/alice"
+            href={guidePath}
             className="help-guide-link"
             go={(path) => {
               setHelp(false);
