@@ -337,11 +337,11 @@ function CopyButton({
     </Button>
   );
 }
-function Heading({ title, subtitle }: { title: string; subtitle: string }) {
+function Heading({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <div className="page-heading">
       <h1>{title}</h1>
-      <p>{subtitle}</p>
+      {subtitle && <p>{subtitle}</p>}
     </div>
   );
 }
@@ -544,7 +544,7 @@ export function App() {
               {error}
             </div>
           )}
-          <Heading title={t.alicePublicTitle} subtitle={t.alicePublicIntro} />
+          <Heading title={t.alicePublicTitle} />
           <div className="guide-start-actions">
             <Link
               href={data ? "/agent" : "/register"}
@@ -564,6 +564,7 @@ export function App() {
             report={report}
             mcpUrl={data?.mcpUrl ?? `${window.location.origin}/mcp`}
             showExamples
+            showHeader={false}
           />
         </main>
       ) : loading ? (
@@ -1502,19 +1503,26 @@ function AliceGuide({
   report,
   mcpUrl,
   showExamples = false,
+  showHeader = true,
 }: {
   t: Text;
   report: Report;
   mcpUrl: string;
   showExamples?: boolean;
+  showHeader?: boolean;
 }) {
+  const StepHeading = showHeader ? "h3" : "h2";
   return (
     <section className="alice-guide">
-      <h2>{t.aliceTitle}</h2>
-      <p>{t.aliceIntro}</p>
+      {showHeader && (
+        <>
+          <h2>{t.aliceTitle}</h2>
+          <p>{t.aliceIntro}</p>
+        </>
+      )}
       <ol className="alice-steps">
         <li>
-          <h3>{t.aliceStepToken}</h3>
+          <StepHeading>{t.aliceStepToken}</StepHeading>
           <p>{t.aliceStepTokenHelp}</p>
           <p className="field-hint">{t.aliceTokenAlready}</p>
           <details className="optional-instruction">
@@ -1553,7 +1561,7 @@ function AliceGuide({
           </details>
         </li>
         <li>
-          <h3>{t.aliceStepForm}</h3>
+          <StepHeading>{t.aliceStepForm}</StepHeading>
           <p>{t.aliceStepFormHelp}</p>
           <ol className="instructions">
             <li>{t.aliceNavigateAct}</li>
@@ -1629,7 +1637,7 @@ function AliceGuide({
           </details>
         </li>
         <li>
-          <h3>{t.aliceStepAdvanced}</h3>
+          <StepHeading>{t.aliceStepAdvanced}</StepHeading>
           <p>{t.aliceStepAdvancedHelp}</p>
           <aside
             className="alice-auth-important"
@@ -1688,7 +1696,7 @@ function AliceGuide({
           </dl>
         </li>
         <li>
-          <h3>{t.aliceStepPaste}</h3>
+          <StepHeading>{t.aliceStepPaste}</StepHeading>
           <dl className="connection-fields">
             <div>
               <dt>{t.aliceAccountToken}</dt>
@@ -1699,7 +1707,7 @@ function AliceGuide({
           <p className="field-hint">{t.agentSecretsHint}</p>
         </li>
         <li>
-          <h3>{t.aliceStepTest}</h3>
+          <StepHeading>{t.aliceStepTest}</StepHeading>
           <p>{t.aliceStepTestHelp}</p>
           <div className="alice-test-request">
             <code>{t.aliceTestPrompt}</code>

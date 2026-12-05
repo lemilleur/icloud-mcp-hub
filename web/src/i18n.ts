@@ -162,9 +162,7 @@ export const copy = {
       "Для клиента с готовым HTTP-заголовком скопируйте это значение целиком. В поле API-токена Алисы нужен только сам токен без Bearer: префикс добавит её шаблон.",
     aliceTitle: "Как подключить Алису AI: 5 шагов",
     aliceGuideLink: "Как подключить Алису AI",
-    alicePublicTitle: "Подключите свой iCloud к Алисе AI",
-    alicePublicIntro:
-      "Инструкция для пользователей: от регистрации до первого запроса. Её можно читать без входа. Оставьте эту страницу открытой, а сайт и Алису откройте в соседних вкладках.",
+    alicePublicTitle: "Как подключить Алису AI",
     aliceGetStarted: "Зарегистрироваться",
     aliceOpenDashboard: "Открыть мой кабинет",
     aliceScreenshotForm: "Пример: форма «Новый плагин» в Алисе AI",
@@ -172,26 +170,25 @@ export const copy = {
       "Пример: «Дополнительно», API-токен и поле «Токен аккаунта»",
     aliceScreenshotZoom: "Открыть скриншот крупнее",
     appleScreenshotSettings:
-      "Apple Account: откройте «Вход и безопасность» → «Пароли приложений». Личные данные на примере скрыты.",
+      "Apple Account → «Вход и безопасность» → «Пароли приложений».",
     appleScreenshotCreate:
-      "Нажмите синий «+», на который указывает стрелка, чтобы создать новый пароль приложения. Личные данные скрыты.",
-    aliceStepToken: "Получите токен на этом сайте",
+      "Нажмите синий «+», чтобы создать пароль приложения.",
+    aliceStepToken: "Создайте токен в кабинете",
     aliceStepTokenHelp:
-      "В разделе «Аккаунт Apple» подключите свой аккаунт. В разделе «Функции» включите нужные службы. Затем здесь, в «Подключении агента», нажмите «Создать токен» и скопируйте всю строку кнопкой рядом с ней. Сохраните её: повторно открыть полный токен нельзя.",
+      "Войдите в кабинет. В разделе «Аккаунт Apple» подключите свой аккаунт, в «Функциях» включите нужные службы. Откройте «Подключение агента», нажмите «Создать токен» и скопируйте его. Сохраните токен: повторно посмотреть его нельзя.",
     aliceTokenAlready:
       "Если токен уже сохранён, используйте его. Пароль Apple, пароль приложения и короткий префикс токена с точками сюда не подходят.",
     aliceStepForm: "Откройте форму в Алисе",
-    aliceStepFormHelp:
-      "Откройте Алису AI в новой вкладке и войдите в свой аккаунт Яндекса. Чтобы добавить наш сервер, выполните три действия:",
+    aliceStepFormHelp: "Откройте Алису AI и войдите в свой аккаунт Яндекса.",
     aliceNavigateAct: "Слева вверху нажмите «Действуй!» рядом с «Чат».",
     aliceNavigatePlugins:
       "В левом меню нажмите «Плагины». Вверху страницы должна быть выбрана вкладка «Плагины», а не «Навыки».",
     aliceNavigateAdd:
-      "Нажмите круглый «+» справа от строки «Поиск». Откроется окно «Новый плагин» — заполните его по таблице ниже. Значения можно копировать кнопками.",
+      "Нажмите «+» справа от поиска. В окне «Новый плагин» заполните поля по таблице ниже.",
     aliceAlreadyOnPlugins:
-      "Если у вас уже открыт экран, как на скриншоте ниже, сразу нажмите «+» справа от поиска. Искать iCloud MCP Hub среди готовых плагинов не нужно: вы добавляете его сами.",
+      "Если список плагинов уже открыт, нажмите «+» справа от поиска.",
     aliceScreenshotNavigation:
-      "Куда нажимать: 1 — «Действуй!», 2 — «Плагины» слева, 3 — «+» справа от поиска. Личная история скрыта.",
+      "1 — «Действуй!», 2 — «Плагины», 3 — «+» справа от поиска.",
     openAlice: "Открыть Алису AI",
     aliceStepAdvanced: "Раскройте «Дополнительно»",
     aliceStepAdvancedHelp:
@@ -216,7 +213,7 @@ export const copy = {
       "При ошибке авторизации проверьте, что в «Токене аккаунта» стоит полный токен без Bearer, а в шаблоне — буквально Bearer {token}. Если токен потерян, перевыпустите его в кабинете: старый перестанет работать. Если Алиса не видит календари, проверьте подключение Apple, службу «Календари» и включён ли плагин в разговоре.",
     otherClients: "Другие MCP-клиенты: JSON и готовый HTTP-заголовок",
     aliceIntro:
-      "Сначала получите личный токен здесь, затем заполните одну форму в Алисе. Разбираться в MCP не нужно — просто следуйте шагам и копируйте указанные значения.",
+      "Создайте плагин в Алисе и укажите адрес сервера и свой MCP-токен.",
     aliceName: "Название",
     aliceDescription: "Описание (обязательно)",
     aliceDescriptionValue:
@@ -235,7 +232,7 @@ export const copy = {
     aliceTemplateWrong:
       "Оставить только {token} — ошибка: сервер не примет такой заголовок. В шаблоне должно быть Bearer {token}, а в поле «Токен аккаунта» — только ваш полный MCP-токен, без Bearer.",
     aliceScreenshotImportant:
-      "Правильное заполнение: в выделенном поле — Bearer {token}; сам MCP-токен вводится отдельно ниже. Это учебный пример, настоящего токена на нём нет.",
+      "Шаблон — Bearer {token}. MCP-токен вводится отдельно в поле ниже.",
     aliceFinish:
       "Выберите Streamable HTTP и API-токен, затем укажите имя и шаблон заголовка ниже. OAuth для этого сервера не используется. Иконка необязательна; при загрузке нужен PNG от 256 × 256 пикселей.",
     agentSecretsHint:
@@ -483,36 +480,33 @@ export const copy = {
       "Copy this complete value for clients accepting a ready-made HTTP header. Alice's API token field requires only the token without Bearer: its template adds the prefix.",
     aliceTitle: "Connect Alice AI in 5 steps",
     aliceGuideLink: "How to connect Alice AI",
-    alicePublicTitle: "Connect your iCloud to Alice AI",
-    alicePublicIntro:
-      "A user guide from registration to your first request, available without signing in. Keep this page open and use neighboring tabs for the dashboard and Alice.",
+    alicePublicTitle: "Connect Alice AI",
     aliceGetStarted: "Create an account",
     aliceOpenDashboard: "Open my dashboard",
     aliceScreenshotForm: "Example: Alice AI's New plugin form",
     aliceScreenshotAuth: "Example: Advanced, API token and Account token field",
     aliceScreenshotZoom: "Open the larger screenshot",
     appleScreenshotSettings:
-      "Apple Account: open Sign-In and Security → App-Specific Passwords. Personal details are hidden in this example.",
+      "Apple Account → Sign-In and Security → App-Specific Passwords.",
     appleScreenshotCreate:
-      "Click the blue + indicated by the arrow to create a new app-specific password. Personal details are hidden.",
-    aliceStepToken: "Get your token on this site",
+      "Click the blue + to create an app-specific password.",
+    aliceStepToken: "Create a token in your dashboard",
     aliceStepTokenHelp:
-      "Connect your account under Apple Account. Enable the services you need under Features. Then return to Connect an agent, click Create token and copy the complete string using its copy button. Save it: the full token cannot be displayed again.",
+      "Sign in to your dashboard. Connect your account under Apple Account and enable the services you need under Features. Open Connect an agent, click Create token and copy it. Save the token: it cannot be displayed again.",
     aliceTokenAlready:
       "If you already saved your token, use it. Your Apple password, app password and the masked token prefix do not work here.",
     aliceStepForm: "Open Alice's plugin form",
-    aliceStepFormHelp:
-      "Open Alice AI in a new tab and sign in to your Yandex account. To add our server, follow these three steps:",
+    aliceStepFormHelp: "Open Alice AI and sign in to your Yandex account.",
     aliceNavigateAct:
       "At the top left, choose Act / Действуй! next to Chat / Чат.",
     aliceNavigatePlugins:
       "Choose Plugins / Плагины in the left menu. The top tab should also be Plugins / Плагины, rather than Skills / Навыки.",
     aliceNavigateAdd:
-      "Click the round + immediately to the right of Search / Поиск. The New plugin / Новый плагин window opens. Fill it in using the table below; copy buttons provide the exact values.",
+      "Click + beside Search / Поиск. Fill in New plugin / Новый плагин using the table below.",
     aliceAlreadyOnPlugins:
-      "If your screen already matches the screenshot below, click + beside Search. You are adding a custom plugin, so you do not need to find iCloud MCP Hub in the existing plugin list.",
+      "If the plugin list is already open, click + beside Search.",
     aliceScreenshotNavigation:
-      "Where to click: 1 — Act / Действуй!, 2 — Plugins / Плагины in the sidebar, 3 — + beside Search. Personal history is hidden.",
+      "1 — Act / Действуй!, 2 — Plugins / Плагины, 3 — + beside Search.",
     openAlice: "Open Alice AI",
     aliceStepAdvanced: "Expand Advanced",
     aliceStepAdvancedHelp:
@@ -536,7 +530,7 @@ export const copy = {
       "For authentication errors, check that Account token contains the complete token without Bearer and the template contains the literal Bearer {token}. Replace a lost token in Hub; the old token will stop working. For missing calendars, check your Apple connection, the Calendar service and whether the plugin is enabled in the conversation.",
     otherClients: "Other MCP clients: JSON and complete HTTP header",
     aliceIntro:
-      "First get your personal token here, then fill in one form in Alice. No MCP knowledge is needed: follow the steps and copy the specified values.",
+      "Create a plugin in Alice and enter the server address and your MCP token.",
     aliceName: "Name",
     aliceDescription: "Description (required)",
     aliceDescriptionValue:
@@ -555,7 +549,7 @@ export const copy = {
     aliceTemplateWrong:
       "Using only {token} is incorrect: the server will reject that header. The template must contain Bearer {token}; Account token must contain only your full MCP token, without Bearer.",
     aliceScreenshotImportant:
-      "Correct setup: the highlighted field contains Bearer {token}; enter your MCP token separately below. This tutorial example contains no real token.",
+      "Template: Bearer {token}. Enter your MCP token in the separate field below.",
     aliceFinish:
       "Select Streamable HTTP and API token, then enter the header name and template below. This server does not use OAuth. The icon is optional; uploads must be PNG, at least 256 × 256 pixels.",
     agentSecretsHint:

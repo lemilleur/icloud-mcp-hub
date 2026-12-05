@@ -1215,7 +1215,7 @@ code {
   background: #edf5ff;
   font-weight: 600;
 }
-.alice-steps > li > h3 {
+.alice-steps > li > :is(h2, h3) {
   margin: 0 0 12px;
   font-size: 1.1rem;
   line-height: 1.5;
